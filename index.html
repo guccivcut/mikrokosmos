@@ -150,15 +150,280 @@ paths=[];draw();
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const records=[
- {song:'Butterfly',obj:'Butterfly Nebula · NGC 6302',short:'NGC 6302',photo:'assets/butterfly.jpg.png',source:'https://science.nasa.gov/asset/hubble/ngc-6302-the-butterfly-nebula/',credit:'NASA · ESA · J. Kastner (RIT)',note:'The two wide wings of gas inspired a pair of original animated star paths.',type:'butterfly',points:[[[49,74],[38,52],[22,36],[12,22],[31,25],[46,54],[49,74],[53,53],[70,24],[88,18],[78,47],[62,62],[49,74]],[[49,74],[38,87],[19,99],[11,126],[32,107],[49,74],[63,95],[85,117],[76,88],[49,74]]]},
- {song:'Black Swan',obj:'Swan Nebula · Messier 17',short:'M17',photo:'assets/swan.jpg.png',source:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/',credit:'NASA · ESA · ACS Science Team',note:'A restrained ribbon of starlight follows the sweeping nebular cloud.',type:'swan',points:[[[15,100],[26,88],[40,91],[57,97],[72,91],[77,77],[75,61],[82,46],[90,39],[92,46]],[[14,101],[24,115],[44,121],[64,114],[78,104]]]},
- {song:'Heartbeat',obj:'Heart Nebula · IC 1805',short:'IC 1805',photo:'assets/heart.jpg.jpeg',source:'https://science.nasa.gov/photojournal/heart-and-soul/',credit:'NASA · JPL-Caltech · UCLA',note:'The glowing contour sketches the Heart Nebula’s familiar outline.',type:'heart',points:[[[50,114],[29,91],[15,66],[20,45],[35,37],[50,55],[65,37],[82,46],[85,67],[70,93],[50,114]]]},
- {song:'Blue & Grey',obj:'Blue Horsehead Reflection Nebula · IC 4592',short:'IC 4592',photo:'assets/blue-horsehead.jpg.jpg',source:'https://science.nasa.gov/image-article/apod-2021-july-5-ic-4592-the-blue-horsehead-reflection-nebula/',credit:'Adam Block · Steward Observatory (NASA APOD host)',note:'A horse-like line follows the blue nebula’s visible contour.',type:'horse',points:[[[31,117],[35,96],[34,77],[42,59],[53,49],[63,35],[71,34],[75,43],[69,47],[71,57],[61,61],[57,71],[62,83],[54,100],[45,115]]]},
- {song:'Whalien 52',obj:'Whale Galaxy · NGC 4631',short:'NGC 4631',photo:'assets/whale.jpg.jpg',source:'https://science.nasa.gov/image-detail/c32-1/',credit:'NASA · ESA',note:'A long, quiet path follows the galaxy’s whale-like silhouette.',type:'whale',points:[[[10,80],[19,68],[33,59],[52,56],[72,64],[87,71],[94,60]],[[10,80],[25,89],[47,93],[69,86],[87,71],[94,90]]]},
- {song:'Sea',obj:'Lagoon Nebula · Messier 8',short:'M8',photo:'assets/lagoon.jpg.jpg',source:'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/',credit:'NASA · ESA · STScI',note:'Two flowing waves trace ridges in this stellar nursery.',type:'waves',points:[[[7,77],[21,64],[34,72],[47,54],[61,59],[76,44],[92,56]],[[9,104],[21,95],[35,105],[50,90],[68,98],[83,85],[94,93]]]},
- {song:'Merry-Go-Round',obj:'Cartwheel Galaxy · ESO 350-40',short:'Cartwheel',photo:'assets/cartwheel.jpg.png',source:'https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/',credit:'NASA · ESA · CSA · STScI',note:'A wheel of stars traces the impact-made ring and its spokes.',type:'wheel',points:[[[50,25],[68,31],[82,49],[83,71],[68,93],[50,100],[30,94],[17,73],[18,51],[32,31],[50,25]],[[50,61],[50,25]],[[50,61],[82,49]],[[50,61],[68,93]],[[50,61],[17,73]]]},
- {song:'Magic Shop',obj:'Mystic Mountain · Carina Nebula',short:'Carina Nebula',photo:'assets/mystic-mountain.jpg.jpg',source:'https://science.nasa.gov/image-detail/hubble-mystic-mountains-visible-light/',credit:'NASA · ESA · M. Livio · Hubble 20th Anniversary Team',note:'A gentle climb of light follows the highest luminous peaks.',type:'mountain',points:[[[13,121],[23,100],[30,87],[36,105],[45,84],[49,51],[53,36],[57,60],[66,78],[71,98],[79,87],[88,119]]]},
+const records = [
+  {
+    song: 'Butterfly',
+    obj: 'Butterfly Nebula · NGC 6302',
+    short: 'NGC 6302',
+    photo: 'assets/butterfly.jpg.png',
+    source: 'https://science.nasa.gov/asset/hubble/ngc-6302-the-butterfly-nebula/',
+    credit: 'NASA · ESA · J. Kastner (RIT)',
+    note: 'A refined butterfly outline inspired by the nebula’s bright wings.',
+    type: 'butterfly',
+    points: [
+      [
+        [50, 82],
+        [38, 58],
+        [24, 36],
+        [15, 20],
+        [30, 28],
+        [44, 50],
+        [50, 82]
+      ],
+      [
+        [50, 82],
+        [62, 58],
+        [76, 34],
+        [88, 20],
+        [72, 30],
+        [57, 51],
+        [50, 82]
+      ],
+      [
+        [50, 82],
+        [37, 97],
+        [24, 113],
+        [18, 130],
+        [33, 120],
+        [45, 101],
+        [50, 82]
+      ],
+      [
+        [50, 82],
+        [63, 97],
+        [77, 115],
+        [84, 131],
+        [69, 120],
+        [56, 101],
+        [50, 82]
+      ]
+    ]
+  },
+
+  {
+    song: 'Black Swan',
+    obj: 'Swan Nebula · Messier 17',
+    short: 'M17',
+    photo: 'assets/swan.jpg.png',
+    source: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-17/',
+    credit: 'NASA · ESA · ACS Science Team',
+    note: 'A cleaner swan-like ribbon with a curved neck and lifted head.',
+    type: 'swan',
+    points: [
+      [
+        [17, 101],
+        [30, 92],
+        [47, 94],
+        [63, 102],
+        [74, 97],
+        [78, 84],
+        [72, 72],
+        [76, 58],
+        [85, 46],
+        [92, 39]
+      ],
+      [
+        [17, 101],
+        [28, 115],
+        [45, 121],
+        [63, 117],
+        [78, 105]
+      ]
+    ]
+  },
+
+  {
+    song: 'Heartbeat',
+    obj: 'Heart Nebula · IC 1805',
+    short: 'IC 1805',
+    photo: 'assets/heart.jpg.jpeg',
+    source: 'https://science.nasa.gov/photojournal/heart-and-soul/',
+    credit: 'NASA · JPL-Caltech · UCLA',
+    note: 'A crisper heart outline traced to sit more neatly in the card.',
+    type: 'heart',
+    points: [
+      [
+        [50, 113],
+        [33, 98],
+        [20, 77],
+        [20, 55],
+        [32, 41],
+        [46, 45],
+        [50, 56],
+        [54, 45],
+        [68, 40],
+        [80, 54],
+        [81, 78],
+        [68, 99],
+        [50, 113]
+      ]
+    ]
+  },
+
+  {
+    song: 'Blue & Grey',
+    obj: 'Blue Horsehead Reflection Nebula · IC 4592',
+    short: 'IC 4592',
+    photo: 'assets/blue-horsehead.jpg.jpg',
+    source: 'https://science.nasa.gov/image-article/apod-2021-july-5-ic-4592-the-blue-horsehead-reflection-nebula/',
+    credit: 'Adam Block · Steward Observatory (NASA APOD host)',
+    note: 'A simplified horse-head profile with a cleaner neck and jaw.',
+    type: 'horse',
+    points: [
+      [
+        [34, 120],
+        [36, 103],
+        [37, 85],
+        [44, 67],
+        [55, 54],
+        [67, 43],
+        [76, 43],
+        [79, 53],
+        [72, 57],
+        [74, 67],
+        [66, 73],
+        [61, 86],
+        [64, 98],
+        [57, 110],
+        [47, 120]
+      ]
+    ]
+  },
+
+  {
+    song: 'Whalien 52',
+    obj: 'Whale Galaxy · NGC 4631',
+    short: 'NGC 4631',
+    photo: 'assets/whale.jpg.jpg',
+    source: 'https://science.nasa.gov/image-detail/c32-1/',
+    credit: 'NASA · ESA',
+    note: 'A sleeker whale body with a long back and soft lower curve.',
+    type: 'whale',
+    points: [
+      [
+        [12, 82],
+        [27, 69],
+        [45, 60],
+        [63, 60],
+        [79, 67],
+        [91, 74],
+        [95, 65]
+      ],
+      [
+        [12, 82],
+        [28, 92],
+        [48, 96],
+        [67, 91],
+        [83, 82],
+        [91, 74],
+        [96, 90]
+      ]
+    ]
+  },
+
+  {
+    song: 'Sea',
+    obj: 'Lagoon Nebula · Messier 8',
+    short: 'M8',
+    photo: 'assets/lagoon.jpg.jpg',
+    source: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/',
+    credit: 'NASA · ESA · STScI',
+    note: 'Two flowing wave-lines inspired by the lagoon-like ridges.',
+    type: 'waves',
+    points: [
+      [
+        [8, 74],
+        [21, 64],
+        [34, 70],
+        [47, 57],
+        [60, 62],
+        [76, 48],
+        [92, 58]
+      ],
+      [
+        [10, 102],
+        [23, 93],
+        [37, 100],
+        [52, 88],
+        [67, 94],
+        [82, 82],
+        [94, 88]
+      ]
+    ]
+  },
+
+  {
+    song: 'Merry-Go-Round',
+    obj: 'Cartwheel Galaxy · ESO 350-40',
+    short: 'Cartwheel',
+    photo: 'assets/cartwheel.jpg.png',
+    source: 'https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/',
+    credit: 'NASA · ESA · CSA · STScI',
+    note: 'A more balanced ring and spokes inspired by the Cartwheel Galaxy.',
+    type: 'wheel',
+    points: [
+      [
+        [50, 27],
+        [67, 33],
+        [80, 48],
+        [82, 69],
+        [69, 88],
+        [50, 96],
+        [31, 88],
+        [18, 69],
+        [20, 48],
+        [33, 33],
+        [50, 27]
+      ],
+      [
+        [50, 61],
+        [50, 27]
+      ],
+      [
+        [50, 61],
+        [80, 48]
+      ],
+      [
+        [50, 61],
+        [69, 88]
+      ],
+      [
+        [50, 61],
+        [18, 69]
+      ],
+      [
+        [50, 61],
+        [33, 33]
+      ]
+    ]
+  },
+
+  {
+    song: 'Magic Shop',
+    obj: 'Mystic Mountain · Carina Nebula',
+    short: 'Carina Nebula',
+    photo: 'assets/mystic-mountain.jpg.jpg',
+    source: 'https://science.nasa.gov/image-detail/hubble-mystic-mountains-visible-light/',
+    credit: 'NASA · ESA · M. Livio · Hubble 20th Anniversary Team',
+    note: 'A cleaner mountain silhouette following the major illuminated peaks.',
+    type: 'mountain',
+    points: [
+      [
+        [14, 122],
+        [23, 102],
+        [31, 84],
+        [37, 100],
+        [46, 76],
+        [51, 49],
+        [55, 36],
+        [58, 57],
+        [66, 79],
+        [72, 97],
+        [80, 85],
+        [88, 121]
+      ]
+    ]
+  }
 ];
 const palettes=[
  {name:'Moon',a:'#faf5e9',b:'#cbb6e4',c:'#fdf8ff',gold:'#f9f6f0'},
