@@ -149,6 +149,31 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 /* Mikrokosmos: Butterfly filaments, softly lit */
 #edition-card.butterfly-edition #edition-stars path{stroke:#fff3e4;stroke-width:.19;opacity:.66;filter:drop-shadow(0 0 .7px #ffe8ca)}
 #edition-card.butterfly-edition #edition-stars circle{opacity:.89;filter:drop-shadow(0 0 .85px #fff5e2)}
+
+/* Frame-selected starlight; Butterfly body and wing filaments share one palette */
+#edition-card #edition-stars path:not(.butterfly-body),
+#edition-card #edition-stars path.butterfly-body {
+ stroke:var(--constellation-line,#f8e6d7);
+ filter:drop-shadow(0 0 .7px var(--constellation-glow,#f8e6d7));
+}
+#edition-card #edition-stars circle,
+#edition-card #edition-stars ellipse {
+ fill:var(--constellation-star,#fff8e8);
+ filter:drop-shadow(0 0 1.15px var(--constellation-glow,#fff8e8));
+}
+#edition-card.butterfly-edition #edition-stars .butterfly-body {
+ fill:none;
+ stroke:var(--constellation-line,#f8e6d7);
+ stroke-width:.29;
+ opacity:.94;
+}
+#edition-card.butterfly-edition #edition-stars .butterfly-body-fill {
+ fill:var(--constellation-star,#fff8e8);
+ fill-opacity:.18;
+ stroke:var(--constellation-line,#f8e6d7);
+ stroke-width:.27;
+}
+
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -268,9 +293,9 @@ const records = [
     photo: 'assets/butterfly.jpg.png',
     source: 'https://science.nasa.gov/asset/hubble/ngc-6302-the-butterfly-nebula/',
     credit: 'NASA · ESA · J. Kastner (RIT)',
-    note: 'Six delicate trails follow the real nebula’s diagonal streams of glowing gas; the stars trace its filaments rather than a symmetrical butterfly silhouette.',
+    note: 'Six luminous trails grow from the butterfly’s slender central body, tracing the real nebula’s diagonal streams of gas.',
     type: 'butterfly',
-    points: [[[48,74],[47,61],[48,51],[55,43],[64,34],[70,25],[75,17]],[[53,72],[61,63],[69,57],[77,51],[86,43],[94,34]],[[44,77],[35,70],[25,65],[16,61],[8,57]],[[45,84],[37,89],[30,95],[23,104],[17,114],[10,123]],[[49,84],[46,95],[41,106],[34,116],[25,125],[16,132]],[[56,81],[66,86],[75,90],[85,91],[93,89]]]
+    points: [[[50,74],[47,61],[48,51],[55,43],[64,34],[70,25],[75,17]],[[51,76],[61,63],[69,57],[77,51],[86,43],[94,34]],[[49,76],[35,70],[25,65],[16,61],[8,57]],[[49,79],[37,89],[30,95],[23,104],[17,114],[10,123]],[[50,81],[46,95],[41,106],[34,116],[25,125],[16,132]],[[52,79],[66,86],[75,90],[85,91],[93,89]]]
   },
 
   {
@@ -514,6 +539,20 @@ function star(x, y, r = 0.62) {
     return `<circle cx="${x}" cy="${y}" r="${r}"/>`;
 }
 
+
+function butterflyBodySVG(){
+  // Narrow body centered on the actual bright core of NGC 6302.
+  return '<g class="butterfly-body-group" aria-hidden="true">'+
+  '<path class="butterfly-body" d="M50 71 Q49.1 67 47.7 65.7 M50 71 Q50.9 67 52.3 65.7"/>'+
+  '<circle cx="50" cy="72.1" r="1.22"/>'+
+  '<path class="butterfly-body-fill" d="M50 74 C47.8 74.4 48.2 82.7 50 89.5 C51.8 82.7 52.2 74.4 50 74 Z"/>'+
+  '</g>';
+}
+function editionSVG(){
+  const r=records[current];
+  const body=r.type==='butterfly'&&progress>=-.5?butterflyBodySVG():'';
+  return body+svgPaths(r.points,progress);
+}
 function svgPaths(paths, limit = Infinity, mini = false) {
     let output = "";
     let step = 0;
@@ -571,16 +610,20 @@ $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll(
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(145deg,${p.a},${p.b},${p.a})"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=svgPaths(r.points,progress);if(!keepImage)paintImage()}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
-function startEditionAnimation(){cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=svgPaths(allPaths(),progress);if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
+function startEditionAnimation(){cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
 $('reset-edition').onclick=()=>{cancelAnimationFrame(raf);progress=Infinity;render(true)};
 $('edition-upload').onchange=e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;if(photoOverride?.url)URL.revokeObjectURL(photoOverride.url);photoOverride={url:URL.createObjectURL(f),name:f.name};render()};
 function round(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function canvasStar(ctx,x,y,sz,col){ctx.save();ctx.fillStyle='#fffef8';ctx.shadowColor=col;ctx.shadowBlur=sz*2.8;ctx.beginPath();ctx.moveTo(x,y-sz*1.6);ctx.quadraticCurveTo(x+sz*.14,y-sz*.1,x+sz,y);ctx.quadraticCurveTo(x+sz*.14,y+sz*.1,x,y+sz*1.6);ctx.quadraticCurveTo(x-sz*.14,y+sz*.1,x-sz,y);ctx.quadraticCurveTo(x-sz*.14,y-sz*.1,x,y-sz*1.6);ctx.fill();ctx.restore()}
+function canvasStar(ctx,x,y,sz,col){ctx.save();ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=sz*2.8;ctx.beginPath();ctx.moveTo(x,y-sz*1.6);ctx.quadraticCurveTo(x+sz*.14,y-sz*.1,x+sz,y);ctx.quadraticCurveTo(x+sz*.14,y+sz*.1,x,y+sz*1.6);ctx.quadraticCurveTo(x-sz*.14,y+sz*.1,x-sz,y);ctx.quadraticCurveTo(x-sz*.14,y-sz*.1,x,y-sz*1.6);ctx.fill();ctx.restore()}
 function imageReady(src){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function exportCard(back=false){let r=records[current],p=palettes[frame];let w=900,h=1350,c=document.createElement('canvas');c.width=w;c.height=h;let x=c.getContext('2d');let gradient=x.createLinearGradient(0,0,w,h);gradient.addColorStop(0,p.a);gradient.addColorStop(.5,p.b);gradient.addColorStop(1,p.a);x.fillStyle=gradient;x.fillRect(0,0,w,h);x.fillStyle='#130c20';x.fillRect(18,18,w-36,h-36);
-function finish(im){if(back){x.fillStyle=p.b;x.fillRect(30,30,840,1290);x.fillStyle='#fff4ef';x.textAlign='center';x.font='52px Georgia';x.fillText('Mikrokosmos',450,225);x.font='italic 78px Georgia';x.fillText(r.song,450,780);x.font='26px Arial';x.fillText(r.obj,450,842);x.font='18px Arial';x.fillText('Astronomical photograph: '+r.credit,450,1250)}else{let iw=im.width,ih=im.height,k=Math.max(840/iw,1290/ih),dw=iw*k,dh=ih*k;x.save();x.beginPath();x.rect(30,30,840,1290);x.clip();x.filter='brightness(75%) saturate(88%) blur(2px)';x.drawImage(im,450-dw/2,675-dh/2,dw,dh);x.restore();x.fillStyle='#09071399';x.fillRect(30,30,840,172);x.fillRect(30,1122,840,198);x.strokeStyle=p.gold;x.lineWidth=r.type==='butterfly'?1.15:1.45;x.lineCap='round';x.shadowColor=p.gold;x.shadowBlur=6;const sx=v=>30+v*8.4,sy=v=>30+v*8.6;for(let path of r.points){x.beginPath();path.forEach((pt,i)=>{let xx=sx(pt[0]),yy=sy(pt[1]);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();for(let pt of path)canvasStar(x,sx(pt[0]),sy(pt[1]),5,p.gold)}x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';x.font='49px Georgia';x.fillText('Mikrokosmos',450,120);x.font='italic 82px Georgia';x.fillText(r.song,450,1228);x.font='21px Arial';x.fillText(r.obj,450,1273)}x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(43,43,814,1264);let a=document.createElement('a');a.download=`mikrokosmos-${r.song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${p.name.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${back?'back':'front'}.png`;try{a.href=c.toDataURL('image/png');a.click();c.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`${r.song} · ${p.name} · ${back?'back':'front'}`,'png').catch(()=>{})},'image/png');$('edition-status').textContent='PNG downloaded and added to My Mikrokosmos on this browser.'}catch(e){$('edition-status').textContent='The remote image blocks export here. Download it from NASA, then use the upload control to export.'}}
+function finish(im){if(back){x.fillStyle=p.b;x.fillRect(30,30,840,1290);x.fillStyle='#fff4ef';x.textAlign='center';x.font='52px Georgia';x.fillText('Mikrokosmos',450,225);x.font='italic 78px Georgia';x.fillText(r.song,450,780);x.font='26px Arial';x.fillText(r.obj,450,842);x.font='18px Arial';x.fillText('Astronomical photograph: '+r.credit,450,1250)}else{let iw=im.width,ih=im.height,k=Math.max(840/iw,1290/ih),dw=iw*k,dh=ih*k;x.save();x.beginPath();x.rect(30,30,840,1290);x.clip();x.filter='brightness(75%) saturate(88%) blur(2px)';x.drawImage(im,450-dw/2,675-dh/2,dw,dh);x.restore();x.fillStyle='#09071399';x.fillRect(30,30,840,172);x.fillRect(30,1122,840,198);x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.15:1.45;x.lineCap='round';x.shadowColor=p.a;x.shadowBlur=6;const sx=v=>30+v*8.4,sy=v=>30+v*8.6;for(let path of r.points){x.beginPath();path.forEach((pt,i)=>{let xx=sx(pt[0]),yy=sy(pt[1]);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();for(let pt of path)canvasStar(x,sx(pt[0]),sy(pt[1]),5,p.c)}if(r.type==='butterfly'){x.save();x.lineWidth=2.8;x.strokeStyle=p.c;x.fillStyle=p.c;x.shadowColor=p.a;x.shadowBlur=7;
+x.beginPath();x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(49.1),sy(67),sx(47.7),sy(65.7));x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(50.9),sy(67),sx(52.3),sy(65.7));x.stroke();
+x.beginPath();x.arc(sx(50),sy(72.1),10,0,Math.PI*2);x.fill();
+x.beginPath();x.moveTo(sx(50),sy(74));x.bezierCurveTo(sx(47.8),sy(74.4),sx(48.2),sy(82.7),sx(50),sy(89.5));x.bezierCurveTo(sx(51.8),sy(82.7),sx(52.2),sy(74.4),sx(50),sy(74));x.closePath();x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();x.restore();}
+x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';x.font='49px Georgia';x.fillText('Mikrokosmos',450,120);x.font='italic 82px Georgia';x.fillText(r.song,450,1228);x.font='21px Arial';x.fillText(r.obj,450,1273)}x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(43,43,814,1264);let a=document.createElement('a');a.download=`mikrokosmos-${r.song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${p.name.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${back?'back':'front'}.png`;try{a.href=c.toDataURL('image/png');a.click();c.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`${r.song} · ${p.name} · ${back?'back':'front'}`,'png').catch(()=>{})},'image/png');$('edition-status').textContent='PNG downloaded and added to My Mikrokosmos on this browser.'}catch(e){$('edition-status').textContent='The remote image blocks export here. Download it from NASA, then use the upload control to export.'}}
 if(back){finish();return}imageReady(photoOverride?.url||r.photo).then(finish).catch(()=>{$('edition-status').textContent='NASA image inaccessible for export. Please download it from the source link and upload it below.'})}
 $('edition-download').onclick=()=>exportCard(false);$('edition-download-back').onclick=()=>exportCard(true);
 render();
