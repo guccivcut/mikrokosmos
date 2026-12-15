@@ -191,6 +191,26 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 /* Butterfly body follows the nebula's lower-left → upper-right axis */
 .back-butterfly{width:112px;height:150px;max-width:100%;display:block;margin:auto;color:var(--constellation-line);filter:drop-shadow(0 0 6px var(--constellation-glow))}
 .edition-back-ornament:has(.back-butterfly){margin:4px 0 0;line-height:1}
+
+/* Continuous Butterfly constellation — lavender light, 4-point stars, left tilt */
+#edition-stars .four-point-star,
+.back-butterfly .four-point-star {
+  fill:var(--constellation-star,#fff1df)!important;
+  stroke:none!important;
+  filter:drop-shadow(0 0 1.5px var(--constellation-glow,#c9a0ef));
+}
+#edition-stars .butterfly-body,
+#edition-stars .butterfly-body-fill,
+#edition-stars .butterfly-body-antennae,
+.back-butterfly .butterfly-body,
+.back-butterfly .butterfly-body-fill,
+.back-butterfly .butterfly-body-antennae {
+  fill:none;stroke:var(--constellation-line,#fff1df);stroke-width:.43;stroke-linecap:round;stroke-linejoin:round;
+}
+#edition-stars .butterfly-body-fill,
+.back-butterfly .butterfly-body-fill { fill:var(--constellation-line,#fff1df);fill-opacity:.19; }
+.back-butterfly .four-point-star{fill:currentColor!important}
+.back-butterfly path:not(.four-point-star){stroke:currentColor}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -312,7 +332,7 @@ const records = [
     credit: 'NASA · ESA · J. Kastner (RIT)',
     note: 'Six luminous trails grow from the butterfly’s slender central body, tracing the real nebula’s diagonal streams of gas.',
     type: 'butterfly',
-    points: [[[50,74],[47,61],[48,51],[55,43],[64,34],[70,25],[75,17]],[[51,76],[61,63],[69,57],[77,51],[86,43],[94,34]],[[49,76],[35,70],[25,65],[16,61],[8,57]],[[49,79],[37,89],[30,95],[23,104],[17,114],[10,123]],[[50,81],[46,95],[41,106],[34,116],[25,125],[16,132]],[[52,79],[66,86],[75,90],[85,91],[93,89]]]
+    points: [[[50,78],[47,61],[48,51],[55,43],[64,34],[70,25],[75,17]],[[50,78],[61,63],[69,57],[77,51],[86,43],[94,34]],[[50,78],[35,70],[25,65],[16,61],[8,57]],[[50,78],[37,89],[30,95],[23,104],[17,114],[10,123]],[[50,78],[46,95],[41,106],[34,116],[25,125],[16,132]],[[50,78],[66,86],[75,90],[85,91],[93,89]]]
   },
 
   {
@@ -553,17 +573,32 @@ let current=0,frame=0,progress=Infinity,raf=0,photoOverride=null,showingEditionB
 function allPaths(){return records[current].points}
 
 function star(x, y, r = 0.62) {
-    return `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  // Four-pointed sparkle, NOT a circular dot.
+  const a = r * 1.9, b = r * .26;
+  return '<path class="four-point-star" d="M '+x+' '+(y-a)+
+    ' Q '+(x+b)+' '+(y-b)+' '+(x+a)+' '+y+
+    ' Q '+(x+b)+' '+(y+b)+' '+x+' '+(y+a)+
+    ' Q '+(x-b)+' '+(y+b)+' '+(x-a)+' '+y+
+    ' Q '+(x-b)+' '+(y-b)+' '+x+' '+(y-a)+' Z"/>';
 }
 
-
 function butterflyBodySVG(){
-  // Narrow body centered on the actual bright core of NGC 6302.
-  return '<g class="butterfly-body-group" transform="rotate(35 50 78)" aria-hidden="true">'+
-  '<path class="butterfly-body" d="M50 71 Q49.1 67 47.7 65.7 M50 71 Q50.9 67 52.3 65.7"/>'+
-  '<circle cx="50" cy="72.1" r="1.22"/>'+
-  '<path class="butterfly-body-fill" d="M50 74 C47.8 74.4 48.2 82.7 50 89.5 C51.8 82.7 52.2 74.4 50 74 Z"/>'+
+  // Shared center: all six star trails connect here.
+  // Tilt LEFT, following the diagonal of the nebula.
+  return '<g class="butterfly-body-group" transform="rotate(-35 50 78)" aria-hidden="true">'+
+    '<path class="butterfly-body" d="M50 68 Q49 72 50 76 C49.8 82 50 89 50 95"/>'+
+    '<path class="butterfly-body-fill" d="M50 73 C47.8 76 48.4 86 50 94 C51.6 86 52.2 76 50 73 Z"/>'+
+    '<path class="butterfly-body-antennae" d="M50 69 Q46.2 64 44.1 62 M50 69 Q53.8 64 55.9 62"/>'+
+    star(50,69,1.1)+
   '</g>';
+}
+function butterflyBackSVG(){
+  // Preview back uses identical connected trails, left-leaning body,
+  // and four-pointed stars; never circles or disconnected motifs.
+  return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="Connected butterfly constellation with tilted body">'+
+    butterflyBodySVG()+
+    svgPaths(records[0].points,Infinity,true)+
+    '</svg>';
 }
 function editionSVG(){
   const r=records[current];
@@ -573,7 +608,8 @@ function editionSVG(){
 function svgPaths(paths, limit = Infinity, mini = false) {
     let output = "";
     let step = 0;
-
+    const seenStars = new Set();
+    const mark = (p)=>{const key=p[0]+','+p[1];if(seenStars.has(key))return '';seenStars.add(key);return star(p[0],p[1],radius)};
     const radius = mini ? 0.53 : 0.65;
 
     for (const path of paths) {
@@ -581,7 +617,7 @@ function svgPaths(paths, limit = Infinity, mini = false) {
 
         // Illuminate the first star.
         if (limit >= step) {
-            output += star(path[0][0], path[0][1], radius);
+            output += mark(path[0]);
         }
 
         step++;
@@ -610,7 +646,7 @@ function svgPaths(paths, limit = Infinity, mini = false) {
 
             // Light the next star after the line arrives.
             if (limit >= step) {
-                output += star(b[0], b[1], radius);
+                output += mark(b);
             }
 
             step++;
@@ -627,7 +663,7 @@ $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll(
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(145deg,${p.a},${p.b},${p.a})"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=r.type==='butterfly'?'<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="Butterfly motif with tilted body"><g transform="rotate(35 50 78)"><path d="M50 71 Q49.1 67 47.7 65.7 M50 71 Q50.9 67 52.3 65.7" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="50" cy="72.1" r="1.22" fill="currentColor"/><path d="M50 74 C47.8 74.4 48.2 82.7 50 89.5 C51.8 82.7 52.2 74.4 50 74 Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width=".9"/></g><path d="M49 76 Q34 58 16 57 M51 76 Q67 49 91 34 M49 81 Q33 104 13 122 M52 79 Q74 93 93 89" fill="none" stroke="currentColor" stroke-width=".45" opacity=".7"/></svg>':'✦';$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=r.type==='butterfly'?butterflyBackSVG():'✦';$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
 function startEditionAnimation(){showingEditionBack=false;$('edition-back-preview').hidden=true;cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
 $('reset-edition').onclick=()=>{showingEditionBack=false;cancelAnimationFrame(raf);progress=Infinity;render(true)};
@@ -657,16 +693,21 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
    x.font='bold 21px Montserrat,Arial';x.fillText('MIKROKOSMOS · CELESTIAL COLLECTION',450,245);
    x.shadowColor=p.a;x.shadowBlur=35;
    if(r.type==='butterfly'){
-     // Same butterfly body axis on the back artwork and its downloaded PNG.
-     x.save();x.translate(450,464);x.scale(5,5);x.rotate(35*Math.PI/180);x.translate(-50,-78);
-     x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=1;
-     x.beginPath();x.moveTo(50,71);x.quadraticCurveTo(49.1,67,47.7,65.7);
-     x.moveTo(50,71);x.quadraticCurveTo(50.9,67,52.3,65.7);x.stroke();
-     x.beginPath();x.arc(50,72.1,1.22,0,Math.PI*2);x.fill();
-     x.beginPath();x.moveTo(50,74);
-     x.bezierCurveTo(47.8,74.4,48.2,82.7,50,89.5);
-     x.bezierCurveTo(51.8,82.7,52.2,74.4,50,74);x.closePath();
-     x.globalAlpha=.25;x.fill();x.globalAlpha=1;x.stroke();x.restore();
+     x.save();x.translate(450,464);x.scale(5,5);x.rotate(-35*Math.PI/180);x.translate(-50,-78);
+     x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=.75;
+     x.beginPath();x.moveTo(50,68);x.quadraticCurveTo(49,72,50,76);x.bezierCurveTo(49.8,82,50,89,50,95);x.stroke();
+     x.beginPath();x.moveTo(50,73);x.bezierCurveTo(47.8,76,48.4,86,50,94);
+     x.bezierCurveTo(51.6,86,52.2,76,50,73);x.closePath();
+     x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();
+     x.beginPath();x.moveTo(50,69);x.quadraticCurveTo(46.2,64,44.1,62);
+     x.moveTo(50,69);x.quadraticCurveTo(53.8,64,55.9,62);x.stroke();
+     canvasStar(x,50,69,1.2,p.c);x.restore();
+     // Every wing starts at the shared center: one joined constellation.
+     x.save();x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=.95;x.shadowBlur=5;
+     for(const path of r.points){
+       x.beginPath();path.forEach((pt,i)=>i?x.lineTo(450+(pt[0]-50)*5,464+(pt[1]-78)*5):x.moveTo(450,464));x.stroke();
+       for(const pt of path)canvasStar(x,450+(pt[0]-50)*5,464+(pt[1]-78)*5,1.1,p.c);
+     }x.restore();
    }else{x.font='90px Georgia';x.fillText('✦',450,480)}
    x.shadowBlur=0;
    x.fillStyle='#fff4f0';x.font='italic 97px Georgia';x.fillText(r.song,450,670,750);
@@ -706,15 +747,18 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      }
    }
    if(r.type==='butterfly'&&limit>=0){
-     x.save();x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=2.5;x.shadowColor=p.a;x.shadowBlur=8;
-     x.translate(sx(50),sy(78));x.rotate(35*Math.PI/180);x.translate(-sx(50),-sy(78));
-     x.beginPath();x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(49.1),sy(67),sx(47.7),sy(65.7));
-     x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(50.9),sy(67),sx(52.3),sy(65.7));x.stroke();
-     x.beginPath();x.arc(sx(50),sy(72.1),9,0,Math.PI*2);x.fill();
-     x.beginPath();x.moveTo(sx(50),sy(74));
-     x.bezierCurveTo(sx(47.8),sy(74.4),sx(48.2),sy(82.7),sx(50),sy(89.5));
-     x.bezierCurveTo(sx(51.8),sy(82.7),sx(52.2),sy(74.4),sx(50),sy(74));x.closePath();
-     x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();x.restore();
+     x.save();x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=2.3;x.shadowColor=p.a;x.shadowBlur=8;
+     x.translate(sx(50),sy(78));x.rotate(-35*Math.PI/180);x.translate(-sx(50),-sy(78));
+     x.beginPath();x.moveTo(sx(50),sy(68));x.quadraticCurveTo(sx(49),sy(72),sx(50),sy(76));
+     x.bezierCurveTo(sx(49.8),sy(82),sx(50),sy(89),sx(50),sy(95));x.stroke();
+     x.beginPath();x.moveTo(sx(50),sy(73));
+     x.bezierCurveTo(sx(47.8),sy(76),sx(48.4),sy(86),sx(50),sy(94));
+     x.bezierCurveTo(sx(51.6),sy(86),sx(52.2),sy(76),sx(50),sy(73));x.closePath();
+     x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();
+     x.beginPath();x.moveTo(sx(50),sy(69));x.quadraticCurveTo(sx(46.2),sy(64),sx(44.1),sy(62));
+     x.moveTo(sx(50),sy(69));x.quadraticCurveTo(sx(53.8),sy(64),sx(55.9),sy(62));x.stroke();
+     canvasStar(x,sx(50),sy(69),8,p.c);
+     x.restore();
    }
    x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';
    x.font='48px Georgia';x.fillText('Mikrokosmos',450,120);
