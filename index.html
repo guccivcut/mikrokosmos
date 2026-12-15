@@ -223,15 +223,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-stars .four-point-star{filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
 .back-butterfly{height:150px;width:112px}
 
-/* M17 Swan Nebula: reveal the swan already suggested by its luminous gas.
-   Wing spans the blue lower-left cloud; the gold right-hand plume is the neck. */
-#edition-card.swan-edition #edition-stars .constellation-thread{
- stroke-width:.22;opacity:.85;
- filter:drop-shadow(0 0 1px var(--constellation-glow));
-}
-#edition-card.swan-edition #edition-stars .four-point-star{
- opacity:.94;
-}
+/* Black Swan: one organic wing, rounded body and S-neck, anchored to M17. */
+#edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.24;opacity:.87;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
+#edition-card.swan-edition #edition-stars .four-point-star{opacity:.95}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -369,7 +363,7 @@ const records = [
     namingSource: 'https://www.eso.org/public/unitedkingdom/news/eso0925/',
     namingCredit: 'European Southern Observatory',
     type: 'swan',
-    points: [[[6,81],[13,73],[25,65],[38,57],[51,52],[64,51],[73,56],[78,65],[79,70],[83,63],[85,53],[85,46],[88,39],[92,36],[96,38],[98,41]],[[98,41],[92,42],[89,48],[90,54],[86,66],[80,78],[72,86],[61,92],[47,98],[33,101],[19,101],[9,96],[5,89],[6,81]],[[6,81],[17,78],[30,73],[44,69],[58,69],[70,73],[80,78]],[[10,90],[23,85],[37,79],[52,77],[65,80],[72,86]]]
+    points: [[[11,82],[23,71],[37,63],[51,58],[64,59],[73,67]],[[11,82],[24,80],[39,74],[54,73],[68,79],[74,87]],[[11,82],[17,94],[30,103],[45,106],[61,100],[74,87]],[[74,87],[80,78],[84,65],[84,57],[80,50],[74,47],[68,49],[65,53]],[[65,53],[70,54],[75,59],[77,66],[76,76],[74,87]]]
   },
 
   {
