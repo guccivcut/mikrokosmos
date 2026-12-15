@@ -222,6 +222,10 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-stars path:not(.four-point-star):not(.butterfly-body-fill){stroke-width:.23;opacity:.77;filter:drop-shadow(0 0 1px var(--constellation-glow,#ddd))}
 #edition-stars .four-point-star{filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
 .back-butterfly{height:150px;width:112px}
+
+/* M17: follow actual horizontal cloud filaments; no swan silhouette */
+#edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.19;opacity:.64;filter:drop-shadow(0 0 .65px var(--constellation-glow))}
+#edition-card.swan-edition #edition-stars .four-point-star{opacity:.88}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -359,7 +363,7 @@ const records = [
     namingSource: 'https://www.eso.org/public/unitedkingdom/news/eso0925/',
     namingCredit: 'European Southern Observatory',
     type: 'swan',
-    points: [[[12,97],[18,88],[28,82],[40,80],[52,86],[62,91],[68,89],[72,81],[76,70],[76,57],[80,46],[87,39],[93,40]],[[12,97],[20,107],[32,110],[45,107],[58,101],[68,89]],[[28,82],[34,75],[44,70],[56,67],[65,71],[72,81]],[[76,70],[81,62],[86,52],[91,45]]]
+    points: [[[6,75],[16,68],[28,60],[39,54],[48,47],[59,44],[70,46],[79,51]],[[4,82],[16,79],[28,74],[39,69],[50,64],[60,62],[69,66],[78,71]],[[13,94],[23,90],[34,85],[45,81],[55,79],[63,84],[70,91]],[[21,55],[30,47],[41,42],[50,38],[62,38],[72,42]]]
   },
 
   {
@@ -536,7 +540,7 @@ function editionBackMotif(r){
  if(r.type==='butterfly')return butterflyBackSVG();
  return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="'+r.obj.replaceAll('"','&quot;')+' constellation"><g>'+svgPaths(r.points,Infinity,true)+'</g></svg>';
 }
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=editionBackMotif(r);$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=editionBackMotif(r);$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').classList.toggle('swan-edition',r.type==='swan');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
 function startEditionAnimation(){showingEditionBack=false;$('edition-back-preview').hidden=true;cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
 $('reset-edition').onclick=()=>{showingEditionBack=false;cancelAnimationFrame(raf);progress=Infinity;render(true)};
@@ -612,7 +616,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
    shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
    const sx=v=>v*9,sy=v=>v*9;
-   x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
+   x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
    let step=0;const seenStars=new Set();
    const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8,p.c)};
    for(const path of r.points){
