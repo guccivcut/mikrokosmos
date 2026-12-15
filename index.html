@@ -223,8 +223,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-stars .four-point-star{filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
 .back-butterfly{height:150px;width:112px}
 
-/* Black Swan: one organic wing, rounded body and S-neck, anchored to M17. */
-#edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.24;opacity:.87;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
+/* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
+#edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
 #edition-card.swan-edition #edition-stars .four-point-star{opacity:.95}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
@@ -363,7 +363,8 @@ const records = [
     namingSource: 'https://www.eso.org/public/unitedkingdom/news/eso0925/',
     namingCredit: 'European Southern Observatory',
     type: 'swan',
-    points: [[[11,82],[23,71],[37,63],[51,58],[64,59],[73,67]],[[11,82],[24,80],[39,74],[54,73],[68,79],[74,87]],[[11,82],[17,94],[30,103],[45,106],[61,100],[74,87]],[[74,87],[80,78],[84,65],[84,57],[80,50],[74,47],[68,49],[65,53]],[[65,53],[70,54],[75,59],[77,66],[76,76],[74,87]]]
+    // M17: open filaments follow the blue gas and the golden ionization ridge.
+    points: [[[72,86],[78,78],[81,66],[80,56],[77,48],[76,42],[79,38],[83,39],[87,42]],[[72,86],[65,73],[54,65],[40,61],[25,62],[12,69]],[[72,86],[60,78],[47,73],[33,72],[20,76],[9,80]],[[72,86],[60,86],[49,82],[38,80],[26,84],[16,87]],[[72,86],[60,94],[47,100],[36,105],[24,111],[15,119]],[[72,86],[66,97],[56,108],[48,118],[40,125]],[[72,86],[69,77],[70,66],[73,55],[77,48]]]
   },
 
   {
@@ -508,9 +509,13 @@ function partialCubic(seg,t){
  const ab=mix(seg.a,seg.c1),bc=mix(seg.c1,seg.c2),cd=mix(seg.c2,seg.b);
  const abc=mix(ab,bc),bcd=mix(bc,cd);return {a:seg.a,c1:ab,c2:abc,b:mix(abc,bcd)};
 }
+function swanStarScale(pt){
+  const k=pt.join(',');
+  return k==='72,86'?1.95:['79,38','87,42','12,69','40,61','47,100','40,125'].includes(k)?1.3:.83;
+}
 function svgPaths(paths,limit=Infinity,mini=false){
  let output='',step=0;const seen=new Set(),radius=mini?.48:.58;
- const mark=p=>{const key=p.join(',');if(seen.has(key))return '';seen.add(key);return star(p[0],p[1],radius)};
+ const mark=p=>{const key=p.join(',');if(seen.has(key))return '';seen.add(key);return star(p[0],p[1],radius*(paths===records[1].points?swanStarScale(p):1))};
  for(const path of paths){
    if(!path.length)continue;
    if(limit>=step)output+=mark(path[0]);
@@ -593,7 +598,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        x.beginPath();
        path.forEach((pt,i)=>{if(!i){x.moveTo(pt[0],pt[1])}else{const c=cubicSegment(path,i);x.bezierCurveTo(...c.c1,...c.c2,...c.b)}});
        x.stroke();
-       for(const pt of path)canvasStar(x,pt[0],pt[1],.9,p.c);
+       for(const pt of path)canvasStar(x,pt[0],pt[1],.9*(r.type==='swan'?swanStarScale(pt):1),p.c);
      }
      x.restore();
    }
@@ -618,7 +623,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
    const sx=v=>v*9,sy=v=>v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
    let step=0;const seenStars=new Set();
-   const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8,p.c)};
+   const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8*(r.type==='swan'?swanStarScale(pt):1),p.c)};
    for(const path of r.points){
      if(!path.length)continue;
      if(limit>=step)markStar(path[0]);
