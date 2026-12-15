@@ -216,6 +216,12 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-name-heading{display:block;font:600 9px Montserrat,Arial,sans-serif;letter-spacing:1.7px;color:#c8b6c8;margin-bottom:10px}
 .edition-name-story #edition-copy{margin:0 0 8px;font-size:14px;line-height:1.7;color:#efe0eb}
 .edition-naming-link{display:inline-block;font-size:11px;text-decoration:underline;text-underline-offset:3px;color:#dbb9e7}
+
+/* Align artwork to the photographed card, not a reduced inner rectangle. */
+#edition-stars{inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;filter:none}
+#edition-stars path:not(.four-point-star):not(.butterfly-body-fill){stroke-width:.23;opacity:.77;filter:drop-shadow(0 0 1px var(--constellation-glow,#ddd))}
+#edition-stars .four-point-star{filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
+.back-butterfly{height:150px;width:112px}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -353,27 +359,7 @@ const records = [
     namingSource: 'https://www.eso.org/public/unitedkingdom/news/eso0925/',
     namingCredit: 'European Southern Observatory',
     type: 'swan',
-    points: [
-      [
-        [17, 101],
-        [30, 92],
-        [47, 94],
-        [63, 102],
-        [74, 97],
-        [78, 84],
-        [72, 72],
-        [76, 58],
-        [85, 46],
-        [92, 39]
-      ],
-      [
-        [17, 101],
-        [28, 115],
-        [45, 121],
-        [63, 117],
-        [78, 105]
-      ]
-    ]
+    points: [[[12,97],[18,88],[28,82],[40,80],[52,86],[62,91],[68,89],[72,81],[76,70],[76,57],[80,46],[87,39],[93,40]],[[12,97],[20,107],[32,110],[45,107],[58,101],[68,89]],[[28,82],[34,75],[44,70],[56,67],[65,71],[72,81]],[[76,70],[81,62],[86,52],[91,45]]]
   },
 
   {
@@ -387,23 +373,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2023-february-14-the-heart-and-soul-nebulas/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'heart',
-    points: [
-      [
-        [50, 113],
-        [33, 98],
-        [20, 77],
-        [20, 55],
-        [32, 41],
-        [46, 45],
-        [50, 56],
-        [54, 45],
-        [68, 40],
-        [80, 54],
-        [81, 78],
-        [68, 99],
-        [50, 113]
-      ]
-    ]
+    points: [[[51,56],[45,49],[36,46],[27,49],[20,56],[17,67],[20,80],[27,94],[38,107],[51,117],[62,109],[74,96],[81,82],[84,67],[79,55],[71,48],[61,46],[56,50],[51,56]],[[27,49],[35,42],[44,44],[51,56]],[[51,117],[62,107],[71,92],[76,77]]]
   },
 
   {
@@ -417,25 +387,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2021-july-5-ic-4592-the-blue-horsehead-reflection-nebula/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'horse',
-    points: [
-      [
-        [34, 120],
-        [36, 103],
-        [37, 85],
-        [44, 67],
-        [55, 54],
-        [67, 43],
-        [76, 43],
-        [79, 53],
-        [72, 57],
-        [74, 67],
-        [66, 73],
-        [61, 86],
-        [64, 98],
-        [57, 110],
-        [47, 120]
-      ]
-    ]
+    points: [[[10,79],[15,69],[23,61],[33,56],[42,48],[51,44],[60,39],[68,32],[75,27],[78,38],[80,46],[84,51]],[[10,79],[18,86],[27,88],[37,84],[46,83],[55,90],[61,101],[70,100],[76,90],[80,77],[77,66],[68,63],[60,67]],[[33,56],[37,66],[47,68],[56,62],[65,54],[73,52],[80,46]],[[61,101],[55,112],[44,120]]]
   },
 
   {
@@ -449,26 +401,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2002-march-29-ngc-4631-the-whale-galaxy/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'whale',
-    points: [
-      [
-        [12, 82],
-        [27, 69],
-        [45, 60],
-        [63, 60],
-        [79, 67],
-        [91, 74],
-        [95, 65]
-      ],
-      [
-        [12, 82],
-        [28, 92],
-        [48, 96],
-        [67, 91],
-        [83, 82],
-        [91, 74],
-        [96, 90]
-      ]
-    ]
+    points: [[[9,76],[19,75],[30,77],[41,79],[54,82],[67,85],[80,88],[90,88]],[[9,76],[16,85],[29,89],[41,92],[55,95],[69,97],[80,94],[90,88]],[[19,75],[27,82],[42,85],[55,88],[67,91],[80,88]],[[82,92],[94,78],[91,89],[96,102],[82,92]]]
   },
 
   {
@@ -482,26 +415,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2003-september-8-stars-and-dust-of-the-lagoon-nebula/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'waves',
-    points: [
-      [
-        [8, 74],
-        [21, 64],
-        [34, 70],
-        [47, 57],
-        [60, 62],
-        [76, 48],
-        [92, 58]
-      ],
-      [
-        [10, 102],
-        [23, 93],
-        [37, 100],
-        [52, 88],
-        [67, 94],
-        [82, 82],
-        [94, 88]
-      ]
-    ]
+    points: [[[10,56],[20,48],[29,46],[39,49],[48,46],[59,42],[70,45],[79,42],[90,50]],[[10,75],[18,68],[29,72],[38,66],[47,73],[57,68],[66,72],[76,64],[88,67]],[[13,93],[24,91],[35,95],[47,89],[60,97],[71,90],[83,95],[92,87]],[[24,48],[25,58],[34,65],[42,61],[49,73]]]
   },
 
   {
@@ -515,41 +429,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/',
     namingCredit: 'NASA / James Webb Space Telescope',
     type: 'wheel',
-    points: [
-      [
-        [50, 27],
-        [67, 33],
-        [80, 48],
-        [82, 69],
-        [69, 88],
-        [50, 96],
-        [31, 88],
-        [18, 69],
-        [20, 48],
-        [33, 33],
-        [50, 27]
-      ],
-      [
-        [50, 61],
-        [50, 27]
-      ],
-      [
-        [50, 61],
-        [80, 48]
-      ],
-      [
-        [50, 61],
-        [69, 88]
-      ],
-      [
-        [50, 61],
-        [18, 69]
-      ],
-      [
-        [50, 61],
-        [33, 33]
-      ]
-    ]
+    points: [[[63,37],[75,41],[83,49],[88,62],[88,77],[81,91],[70,103],[55,108],[40,104],[30,93],[25,80],[26,64],[34,51],[47,42],[63,37]],[[56,75],[63,37]],[[56,75],[83,49]],[[56,75],[88,77]],[[56,75],[70,103]],[[56,75],[40,104]],[[56,75],[25,80]],[[56,75],[34,51]],[[52,71],[56,68],[61,72],[60,78],[55,82],[51,79],[52,71]]]
   },
 
   {
@@ -563,22 +443,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-detail/38426715186-1c2c403ca2-o/',
     namingCredit: 'NASA / Hubble',
     type: 'mountain',
-    points: [
-      [
-        [14, 122],
-        [23, 102],
-        [31, 84],
-        [37, 100],
-        [46, 76],
-        [51, 49],
-        [55, 36],
-        [58, 57],
-        [66, 79],
-        [72, 97],
-        [80, 85],
-        [88, 121]
-      ]
-    ]
+    points: [[[9,109],[17,101],[25,90],[32,78],[38,74],[43,80],[46,93],[49,108]],[[42,94],[48,79],[53,62],[57,46],[62,35],[65,48],[67,60],[70,79],[75,96],[80,100]],[[66,98],[73,91],[79,87],[83,94],[87,105],[94,110]],[[18,103],[30,104],[39,110],[49,108],[60,107],[70,109],[83,105]]]
   }
 ];
 const palettes=[
@@ -626,55 +491,37 @@ function editionSVG(){
   const body=r.type==='butterfly'&&progress>=-.5?butterflyBodySVG():'';
   return body+svgPaths(r.points,progress);
 }
-function svgPaths(paths, limit = Infinity, mini = false) {
-    let output = "";
-    let step = 0;
-    const seenStars = new Set();
-    const mark = (p)=>{const key=p[0]+','+p[1];if(seenStars.has(key))return '';seenStars.add(key);return star(p[0],p[1],radius)};
-    const radius = mini ? 0.53 : 0.65;
 
-    for (const path of paths) {
-        if (!path.length) continue;
-
-        // Illuminate the first star.
-        if (limit >= step) {
-            output += mark(path[0]);
-        }
-
-        step++;
-
-        // Draw each connecting line progressively.
-        for (let i = 1; i < path.length; i++) {
-            const a = path[i - 1];
-            const b = path[i];
-
-            const fraction = Math.max(
-                0,
-                Math.min(1, limit - (step - 1))
-            );
-
-            if (fraction > 0) {
-                const endX = a[0] + (b[0] - a[0]) * fraction;
-                const endY = a[1] + (b[1] - a[1]) * fraction;
-
-                output += `
-                    <path d="
-                        M ${a[0]} ${a[1]}
-                        L ${endX} ${endY}
-                    "/>
-                `;
-            }
-
-            // Light the next star after the line arrives.
-            if (limit >= step) {
-                output += mark(b);
-            }
-
-            step++;
-        }
-    }
-
-    return output;
+function cubicSegment(path,i){
+ const a=path[i-1],b=path[i],p=path[Math.max(0,i-2)],n=path[Math.min(path.length-1,i+1)];
+ const t=.22;
+ return {a,b,c1:[a[0]+(b[0]-p[0])*t,a[1]+(b[1]-p[1])*t],
+              c2:[b[0]-(n[0]-a[0])*t,b[1]-(n[1]-a[1])*t]};
+}
+function partialCubic(seg,t){
+ // de Casteljau: mathematically exact first part of the cubic at t.
+ const mix=(p,q)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+ const ab=mix(seg.a,seg.c1),bc=mix(seg.c1,seg.c2),cd=mix(seg.c2,seg.b);
+ const abc=mix(ab,bc),bcd=mix(bc,cd);return {a:seg.a,c1:ab,c2:abc,b:mix(abc,bcd)};
+}
+function svgPaths(paths,limit=Infinity,mini=false){
+ let output='',step=0;const seen=new Set(),radius=mini?.48:.58;
+ const mark=p=>{const key=p.join(',');if(seen.has(key))return '';seen.add(key);return star(p[0],p[1],radius)};
+ for(const path of paths){
+   if(!path.length)continue;
+   if(limit>=step)output+=mark(path[0]);
+   step++;
+   for(let i=1;i<path.length;i++){
+     const fraction=Math.max(0,Math.min(1,limit-(step-1)));
+     if(fraction>0){
+       const c=partialCubic(cubicSegment(path,i),fraction);
+       output+='<path class="constellation-thread" d="M '+c.a.join(' ')+' C '+c.c1.join(' ')+', '+c.c2.join(' ')+', '+c.b.join(' ')+'"/>';
+     }
+     if(limit>=step)output+=mark(path[i]);
+     step++;
+   }
+ }
+ return output;
 }
 function tile(r,i){return `<button class="edition-tile" data-edition="${i}" aria-label="Open ${r.song} and play its constellation"><div class="edition-thumb"><img src="${r.photo.replaceAll('"','&quot;')}" alt="Astronomical photograph: ${r.obj}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity='.08'"><div class="edition-thumb-label">${r.song}</div></div><div class="edition-tile-details"><span>${r.obj}</span><b>View edition →</b></div></button>`}
 $('edition-grid').innerHTML=records.map(tile).join('');
@@ -684,7 +531,12 @@ $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll(
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(145deg,${p.a},${p.b},${p.a})"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=r.type==='butterfly'?butterflyBackSVG():'✦';$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
+
+function editionBackMotif(r){
+ if(r.type==='butterfly')return butterflyBackSVG();
+ return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="'+r.obj.replaceAll('"','&quot;')+' constellation"><g>'+svgPaths(r.points,Infinity,true)+'</g></svg>';
+}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=editionBackMotif(r);$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
 function startEditionAnimation(){showingEditionBack=false;$('edition-back-preview').hidden=true;cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
 $('reset-edition').onclick=()=>{showingEditionBack=false;cancelAnimationFrame(raf);progress=Infinity;render(true)};
@@ -729,7 +581,18 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        x.beginPath();path.forEach((pt,i)=>i?x.lineTo(450+(pt[0]-50)*5,464+(pt[1]-78)*5):x.moveTo(450,464));x.stroke();
        for(const pt of path)canvasStar(x,450+(pt[0]-50)*5,464+(pt[1]-78)*5,1.1,p.c);
      }x.restore();
-   }else{x.font='90px Georgia';x.fillText('✦',450,480)}
+    }else{
+     // Scaled-down real constellation on the rear instead of a generic symbol.
+     x.save();x.translate(230,280);x.scale(4.4,4.4);
+     x.strokeStyle=p.c;x.lineWidth=.35;x.shadowColor=p.a;x.shadowBlur=2;
+     for(const path of r.points){
+       x.beginPath();
+       path.forEach((pt,i)=>{if(!i){x.moveTo(pt[0],pt[1])}else{const c=cubicSegment(path,i);x.bezierCurveTo(...c.c1,...c.c2,...c.b)}});
+       x.stroke();
+       for(const pt of path)canvasStar(x,pt[0],pt[1],.9,p.c);
+     }
+     x.restore();
+   }
    x.shadowBlur=0;
    x.fillStyle='#fff4f0';x.font='italic 97px Georgia';x.fillText(r.song,450,670,750);
    x.font='27px Arial';x.fillText(r.obj,450,744,760);
@@ -748,22 +611,22 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
    shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');
    shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
-   const sx=v=>30+v*8.4,sy=v=>30+v*8.6;
-   x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.12:1.5;
-   x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
-   let step=0;
+   const sx=v=>v*9,sy=v=>v*9;
+   x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
+   let step=0;const seenStars=new Set();
+   const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8,p.c)};
    for(const path of r.points){
      if(!path.length)continue;
-     if(limit>=step)canvasStar(x,sx(path[0][0]),sy(path[0][1]),4.5,p.c);
+     if(limit>=step)markStar(path[0]);
      step++;
      for(let i=1;i<path.length;i++){
-       const a=path[i-1],b=path[i];
        const fraction=Math.max(0,Math.min(1,limit-(step-1)));
        if(fraction>0){
-         x.beginPath();x.moveTo(sx(a[0]),sy(a[1]));
-         x.lineTo(sx(a[0]+(b[0]-a[0])*fraction),sy(a[1]+(b[1]-a[1])*fraction));x.stroke();
+         const c=partialCubic(cubicSegment(path,i),fraction);
+         x.beginPath();x.moveTo(sx(c.a[0]),sy(c.a[1]));
+         x.bezierCurveTo(sx(c.c1[0]),sy(c.c1[1]),sx(c.c2[0]),sy(c.c2[1]),sx(c.b[0]),sy(c.b[1]));x.stroke();
        }
-       if(limit>=step)canvasStar(x,sx(b[0]),sy(b[1]),4.5,p.c);
+       if(limit>=step)markStar(path[i]);
        step++;
      }
    }
