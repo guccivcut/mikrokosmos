@@ -174,6 +174,19 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
  stroke-width:.27;
 }
 
+
+/* Edition card back: same colors and dimensions as the front */
+.edition-card { --edition-back-deep:#160e27; --edition-back-soft:#51335e; --constellation-line:#fff4df; --constellation-glow:#d1a6ee; }
+.edition-back[hidden]{display:none!important}
+.edition-back{position:absolute;inset:0;z-index:8;background:radial-gradient(ellipse at 48% 34%,var(--edition-back-soft),var(--edition-back-deep) 68%);display:flex;padding:18px;color:#fff3ed;text-align:center;align-items:stretch;justify-content:center}
+.edition-back-inner{border:1px solid color-mix(in srgb,var(--constellation-line) 58%,transparent);border-radius:9px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 13px}
+.edition-back-eyebrow{font:600 8px Montserrat,Arial,sans-serif;letter-spacing:2px;line-height:1.8;color:var(--constellation-line)}
+.edition-back-ornament{font-size:47px;color:var(--constellation-line);text-shadow:0 0 22px var(--constellation-glow);margin:22px 0 4px}
+.edition-back-song{font:italic 49px 'Cormorant Garamond',Georgia,serif;line-height:1.05}
+.edition-back-astro{font:13px 'DM Sans',Arial,sans-serif;color:#f3e8f1;line-height:1.65}
+.edition-back-divider{width:45%;border-top:1px solid var(--constellation-line);opacity:.55;margin:20px 0}
+.edition-back-credit{font-size:10px;color:#e3d7e5;max-width:85%;line-height:1.6}
+.edition-back-footer{font:600 7px Montserrat,Arial,sans-serif;letter-spacing:1.7px;margin-top:45px;color:#e7d6e8;line-height:1.6}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -182,7 +195,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 <section class="page" id="shop"><div class="eyebrow">BTS songs, written in starlight</div><div class="shop-header"><div><h1 class="page-heading">Mikrokosmos Shop</h1><p class="lead">Eight astronomical editions inspired by BTS songs. Genuine NASA imagery, individually drawn celestial paths, and the frame of your choice.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><div class="inline-note">The celestial collection is open to explore. Choose a frame, download a card, or create your own constellation.</div><div class="shop-grid" hidden="" id="gallery"></div><div class="edition-grid" id="edition-grid"></div><p class="shop-hint">Select a celestial edition to watch its constellation illuminate, one star at a time.</p></section>
 <section class="page" id="studio"><div class="eyebrow">Create something of your own</div><h1 class="page-heading">Create Your Mikrokosmos</h1><div class="studio-layout"><div class="preview"><canvas aria-label="Photocard canvas, add and move stars" height="1350" id="card" width="900"></canvas><div class="buttons"><button class="btn alt" id="front">Front</button><button class="btn alt" id="back">Back</button><button class="btn" id="play">Animate constellation</button></div><div class="buttons"><button class="btn" id="dlfront">Download front PNG</button><button class="btn alt" id="dlback">Download back PNG</button><button class="btn" id="dlanimated">Download animated WebM</button></div><p class="hint">Download a still PNG or an animated WebM video. Finished downloads also appear in My Mikrokosmos on this browser.</p></div><div class="panel studio-panel"><div class="modebar" hidden><button class="btn alt" id="preset">Member preset</button><button class="btn on" id="diy">Make my own</button></div><p class="hint" id="modehelp">Upload your own background, place stars and draw independent lines. Choose a frame, animate your constellation, and download your artwork.</p><div class="field" hidden><label for="member">Member</label><select id="member"></select></div><div class="field"><div class="fieldname">Frame theme · preview colors match the card frame</div><div class="theme-grid" id="themes"></div></div><div class="field"><label for="bgfile">Upload background (real NASA photo or your own image)</label><input accept="image/png,image/jpeg,image/webp" id="bgfile" type="file"/></div><div class="field"><label for="guidefile">Upload tracing photo (optional)</label><input accept="image/png,image/jpeg,image/webp" id="guidefile" type="file"/></div><div class="buttons"><button class="btn alt slim" id="showguide">Show tracing guide: off</button><button class="btn alt slim" id="seebg">Load NASA photograph</button></div><div class="field"><label for="blur">Background blur: <span id="blurval">3</span> px</label><input id="blur" max="9" min="0" type="range" value="3"/></div><div class="field"><div class="fieldname">Star editor</div><div class="buttons"><button class="btn slim" id="add">Place star</button><button class="btn alt slim" id="move">Move star</button><button class="btn alt slim" id="erase">Erase star</button><button class="btn alt slim" id="path">New line</button><button class="btn alt slim" id="undo">Undo / Backspace</button><button class="btn alt slim" id="clear">Clear</button></div><p class="hint">You choose the star positions. Tap anywhere in the artwork. Start a new line to create independent constellation shapes. Your canvas starts completely empty.</p></div><div class="status" id="status" role="status">Upload a background to begin, then tap the card to place your first star.</div></div></div></section>
 <section class="page" id="mine"><div class="eyebrow">Your collection</div><h1 class="page-heading">My Mikrokosmos</h1><div class="panel"><h2>Your saved creations</h2><p>Cards you download are saved here too, in this browser on this device. No account is needed. Clearing your browser data, switching devices, or using private browsing can remove these saved cards—keep your downloaded files safe.</p><div id="my-cards" class="my-cards"><p class="hint">Your collection will appear here after you download a card.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div></section>
-<section class="page" id="edition"><div class="edition-bar"><button class="btn alt" id="back-shop">← Back to Mikrokosmos Shop</button><span class="eyebrow" id="edition-number">Celestial edition</span></div><div class="edition-layout"><div class="edition-photo-wrap"><div aria-label="Animated Mikrokosmos photocard preview" class="edition-card" id="edition-card"><div class="edition-image" id="edition-image"></div><div class="edition-shade"></div><svg aria-hidden="true" id="edition-stars" preserveaspectratio="none" viewbox="0 0 100 150"></svg><div class="edition-frame-inner"></div><div class="edition-card-top">Mikrokosmos</div><div class="edition-card-bottom"><span id="edition-song">Butterfly</span><small id="edition-object">Butterfly Nebula · NGC 6302</small></div></div><div class="edition-playbar"><button class="btn" id="play-edition">Play the constellation</button><button class="btn alt" id="reset-edition">Show complete</button></div></div><div class="panel edition-detail"><p class="eyebrow">Mikrokosmos · Celestial series</p><h2 id="edition-title">Butterfly</h2><p id="edition-copy">An astronomical object paired with BTS music.</p><div class="edition-fact"><span>ASTRONOMICAL OBJECT</span><strong id="edition-astro"></strong></div><div class="edition-fact"><span>PHOTOGRAPH CREDIT</span><strong id="edition-credit"></strong></div><label style="margin-top:20px">Choose your frame</label><div class="edition-themes" id="edition-themes"></div><div class="edition-actions"><button class="btn" id="edition-download">Download front PNG</button><button class="btn alt" id="edition-download-back">Download back PNG</button></div><p class="hint" id="edition-status" role="status">Press play to see the star-to-star animation.</p><label class="file-note" for="edition-upload">If NASA blocks the image here, upload the photograph from its source page to enable reliable PNG export.</label><input accept="image/jpeg,image/png,image/webp" id="edition-upload" type="file"/><a class="nasa-link" id="edition-nasa" rel="noopener noreferrer" target="_blank">View original NASA photograph and credit ↗</a><p class="hint">Download previews are available while the points system is on hold.</p></div></div></section></main><aside class="music"><strong>Soundtrack to Mikrokosmos</strong><a href="https://music.apple.com/us/search?term=BTS%20Mikrokosmos" rel="noopener" target="_blank">Apple Music</a><a href="https://open.spotify.com/search/BTS%20Mikrokosmos" rel="noopener" target="_blank">Spotify</a></aside><footer>Independent ARMY fan project. Not affiliated with BTS, NASA, Apple, or Spotify. The site background points to a real NASA Hubble photo of the Tarantula Nebula, loaded from NASA if available. NASA image is not bundled. Astronomical image usage and credits must be reviewed before public distribution.</footer>
+<section class="page" id="edition"><div class="edition-bar"><button class="btn alt" id="back-shop">← Back to Mikrokosmos Shop</button><span class="eyebrow" id="edition-number">Celestial edition</span></div><div class="edition-layout"><div class="edition-photo-wrap"><div aria-label="Animated Mikrokosmos photocard preview" class="edition-card" id="edition-card"><div class="edition-image" id="edition-image"></div><div class="edition-shade"></div><svg aria-hidden="true" id="edition-stars" preserveaspectratio="none" viewbox="0 0 100 150"></svg><div class="edition-frame-inner"></div><div class="edition-back" id="edition-back-preview" hidden aria-label="Back of the photocard"><div class="edition-back-inner"><div class="edition-back-eyebrow">MIKROKOSMOS · CELESTIAL COLLECTION</div><div class="edition-back-ornament">✦</div><div class="edition-back-song" id="back-song">Butterfly</div><div class="edition-back-astro" id="back-astro">Butterfly Nebula · NGC 6302</div><div class="edition-back-divider"></div><div class="edition-back-credit" id="back-credit">NASA · ESA</div><div class="edition-back-footer">A LITTLE UNIVERSE OF YOUR OWN · 보라해</div></div></div><div class="edition-card-top">Mikrokosmos</div><div class="edition-card-bottom"><span id="edition-song">Butterfly</span><small id="edition-object">Butterfly Nebula · NGC 6302</small></div></div><div class="edition-playbar"><button class="btn alt" id="preview-edition-front">View front</button><button class="btn alt" id="preview-edition-back">View back</button><button class="btn" id="play-edition">Play the constellation</button><button class="btn alt" id="reset-edition">Show complete</button></div></div><div class="panel edition-detail"><p class="eyebrow">Mikrokosmos · Celestial series</p><h2 id="edition-title">Butterfly</h2><p id="edition-copy">An astronomical object paired with BTS music.</p><div class="edition-fact"><span>ASTRONOMICAL OBJECT</span><strong id="edition-astro"></strong></div><div class="edition-fact"><span>PHOTOGRAPH CREDIT</span><strong id="edition-credit"></strong></div><label style="margin-top:20px">Choose your frame</label><div class="edition-themes" id="edition-themes"></div><div class="edition-actions"><button class="btn" id="edition-download">Download front PNG</button><button class="btn alt" id="edition-download-back">Download back PNG</button><button class="btn" id="edition-download-animated">Download animated WebM</button></div><p class="hint" id="edition-status" role="status">Press play to see the star-to-star animation.</p><label class="file-note" for="edition-upload">Optional: replace the photograph locally if an image fails to load.</label><input accept="image/jpeg,image/png,image/webp" id="edition-upload" type="file"/><a class="nasa-link" id="edition-nasa" rel="noopener noreferrer" target="_blank">View original NASA photograph and credit ↗</a><p class="hint">The back shows the edition title, astronomical object, source credit and matching frame. Animated WebM records the front with its sequential constellation.</p></div></div></section></main><aside class="music"><strong>Soundtrack to Mikrokosmos</strong><a href="https://music.apple.com/us/search?term=BTS%20Mikrokosmos" rel="noopener" target="_blank">Apple Music</a><a href="https://open.spotify.com/search/BTS%20Mikrokosmos" rel="noopener" target="_blank">Spotify</a></aside><footer>Independent ARMY fan project. Not affiliated with BTS, NASA, Apple, or Spotify. The site background points to a real NASA Hubble photo of the Tarantula Nebula, loaded from NASA if available. NASA image is not bundled. Astronomical image usage and credits must be reviewed before public distribution.</footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -532,7 +545,7 @@ const palettes=[
  {name:'Purple Ocean',a:'#9780ed',b:'#3e267a',c:'#e0e3ff',gold:'#fbf4fa'},
  {name:'APOBANGPO',a:'#e6c38e',b:'#7e3c9d',c:'#f8e9db',gold:'#fff7de'}
 ];
-let current=0,frame=0,progress=Infinity,raf=0,photoOverride=null;
+let current=0,frame=0,progress=Infinity,raf=0,photoOverride=null,showingEditionBack=false;
 function allPaths(){return records[current].points}
 
 function star(x, y, r = 0.62) {
@@ -604,28 +617,152 @@ function svgPaths(paths, limit = Infinity, mini = false) {
 }
 function tile(r,i){return `<button class="edition-tile" data-edition="${i}" aria-label="Open ${r.song} and play its constellation"><div class="edition-thumb"><img src="${r.photo.replaceAll('"','&quot;')}" alt="Astronomical photograph: ${r.obj}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity='.08'"><div class="edition-thumb-label">${r.song}</div></div><div class="edition-tile-details"><span>${r.obj}</span><b>View edition →</b></div></button>`}
 $('edition-grid').innerHTML=records.map(tile).join('');
-function choose(index){current=index;photoOverride=null;progress=-1;cancelAnimationFrame(raf);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='edition'));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='shop'));render();window.scrollTo(0,0);requestAnimationFrame(()=>startEditionAnimation())}
+function choose(index){current=index;photoOverride=null;showingEditionBack=false;progress=-1;cancelAnimationFrame(raf);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='edition'));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='shop'));render();window.scrollTo(0,0);requestAnimationFrame(()=>startEditionAnimation())}
 $('edition-grid').addEventListener('click',e=>{const tile=e.target.closest('[data-edition]');if(tile)choose(+tile.dataset.edition)});
 $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='shop'));window.scrollTo(0,0)};
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(145deg,${p.a},${p.b},${p.a})"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent=r.note;$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
-function startEditionAnimation(){cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
-$('reset-edition').onclick=()=>{cancelAnimationFrame(raf);progress=Infinity;render(true)};
+function startEditionAnimation(){showingEditionBack=false;$('edition-back-preview').hidden=true;cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
+$('reset-edition').onclick=()=>{showingEditionBack=false;cancelAnimationFrame(raf);progress=Infinity;render(true)};
+$('preview-edition-front').onclick=()=>{showingEditionBack=false;render(true)};
+$('preview-edition-back').onclick=()=>{cancelAnimationFrame(raf);showingEditionBack=true;render(true)};
 $('edition-upload').onchange=e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;if(photoOverride?.url)URL.revokeObjectURL(photoOverride.url);photoOverride={url:URL.createObjectURL(f),name:f.name};render()};
 function round(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function canvasStar(ctx,x,y,sz,col){ctx.save();ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=sz*2.8;ctx.beginPath();ctx.moveTo(x,y-sz*1.6);ctx.quadraticCurveTo(x+sz*.14,y-sz*.1,x+sz,y);ctx.quadraticCurveTo(x+sz*.14,y+sz*.1,x,y+sz*1.6);ctx.quadraticCurveTo(x-sz*.14,y+sz*.1,x-sz,y);ctx.quadraticCurveTo(x-sz*.14,y-sz*.1,x,y-sz*1.6);ctx.fill();ctx.restore()}
 function imageReady(src){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
-function exportCard(back=false){let r=records[current],p=palettes[frame];let w=900,h=1350,c=document.createElement('canvas');c.width=w;c.height=h;let x=c.getContext('2d');let gradient=x.createLinearGradient(0,0,w,h);gradient.addColorStop(0,p.a);gradient.addColorStop(.5,p.b);gradient.addColorStop(1,p.a);x.fillStyle=gradient;x.fillRect(0,0,w,h);x.fillStyle='#130c20';x.fillRect(18,18,w-36,h-36);
-function finish(im){if(back){x.fillStyle=p.b;x.fillRect(30,30,840,1290);x.fillStyle='#fff4ef';x.textAlign='center';x.font='52px Georgia';x.fillText('Mikrokosmos',450,225);x.font='italic 78px Georgia';x.fillText(r.song,450,780);x.font='26px Arial';x.fillText(r.obj,450,842);x.font='18px Arial';x.fillText('Astronomical photograph: '+r.credit,450,1250)}else{let iw=im.width,ih=im.height,k=Math.max(840/iw,1290/ih),dw=iw*k,dh=ih*k;x.save();x.beginPath();x.rect(30,30,840,1290);x.clip();x.filter='brightness(75%) saturate(88%) blur(2px)';x.drawImage(im,450-dw/2,675-dh/2,dw,dh);x.restore();x.fillStyle='#09071399';x.fillRect(30,30,840,172);x.fillRect(30,1122,840,198);x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.15:1.45;x.lineCap='round';x.shadowColor=p.a;x.shadowBlur=6;const sx=v=>30+v*8.4,sy=v=>30+v*8.6;for(let path of r.points){x.beginPath();path.forEach((pt,i)=>{let xx=sx(pt[0]),yy=sy(pt[1]);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();for(let pt of path)canvasStar(x,sx(pt[0]),sy(pt[1]),5,p.c)}if(r.type==='butterfly'){x.save();x.lineWidth=2.8;x.strokeStyle=p.c;x.fillStyle=p.c;x.shadowColor=p.a;x.shadowBlur=7;
-x.beginPath();x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(49.1),sy(67),sx(47.7),sy(65.7));x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(50.9),sy(67),sx(52.3),sy(65.7));x.stroke();
-x.beginPath();x.arc(sx(50),sy(72.1),10,0,Math.PI*2);x.fill();
-x.beginPath();x.moveTo(sx(50),sy(74));x.bezierCurveTo(sx(47.8),sy(74.4),sx(48.2),sy(82.7),sx(50),sy(89.5));x.bezierCurveTo(sx(51.8),sy(82.7),sx(52.2),sy(74.4),sx(50),sy(74));x.closePath();x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();x.restore();}
-x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';x.font='49px Georgia';x.fillText('Mikrokosmos',450,120);x.font='italic 82px Georgia';x.fillText(r.song,450,1228);x.font='21px Arial';x.fillText(r.obj,450,1273)}x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(43,43,814,1264);let a=document.createElement('a');a.download=`mikrokosmos-${r.song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${p.name.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}-${back?'back':'front'}.png`;try{a.href=c.toDataURL('image/png');a.click();c.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`${r.song} · ${p.name} · ${back?'back':'front'}`,'png').catch(()=>{})},'image/png');$('edition-status').textContent='PNG downloaded and added to My Mikrokosmos on this browser.'}catch(e){$('edition-status').textContent='The remote image blocks export here. Download it from NASA, then use the upload control to export.'}}
-if(back){finish();return}imageReady(photoOverride?.url||r.photo).then(finish).catch(()=>{$('edition-status').textContent='NASA image inaccessible for export. Please download it from the source link and upload it below.'})}
-$('edition-download').onclick=()=>exportCard(false);$('edition-download-back').onclick=()=>exportCard(true);
+
+/* One canvas renderer for shop PNG front/back and animated front: faithful to on-page star coordinates */
+function editionSlug(){return records[current].song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}
+function framedCanvas(){const c=document.createElement('canvas');c.width=900;c.height=1350;return c}
+function drawEditionCard(c,im,back=false,limit=Infinity){
+ const x=c.getContext('2d'),r=records[current],p=palettes[frame],w=c.width,h=c.height;
+ x.clearRect(0,0,w,h);
+ const rim=x.createLinearGradient(0,0,w,h);
+ rim.addColorStop(0,p.a);rim.addColorStop(.5,p.b);rim.addColorStop(1,p.a);
+ x.fillStyle=rim;x.fillRect(0,0,w,h);
+ x.fillStyle='#130c20';x.fillRect(18,18,w-36,h-36);
+ if(back){
+   const g=x.createRadialGradient(450,430,40,450,690,950);
+   g.addColorStop(0,p.a);g.addColorStop(.7,p.b);g.addColorStop(1,'#0d0916');
+   x.fillStyle=g;x.fillRect(30,30,840,1290);
+   x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(56,56,788,1238);
+   x.fillStyle=p.c;x.textAlign='center';
+   x.font='bold 21px Montserrat,Arial';x.fillText('MIKROKOSMOS · CELESTIAL COLLECTION',450,245);
+   x.shadowColor=p.a;x.shadowBlur=35;x.font='90px Georgia';x.fillText('✦',450,480);x.shadowBlur=0;
+   x.fillStyle='#fff4f0';x.font='italic 97px Georgia';x.fillText(r.song,450,670,750);
+   x.font='27px Arial';x.fillText(r.obj,450,744,760);
+   x.strokeStyle=p.c;x.beginPath();x.moveTo(315,815);x.lineTo(585,815);x.stroke();
+   x.fillStyle='#e9dce6';x.font='20px Arial';x.fillText('Astronomical photograph:',450,905);
+   x.font='19px Arial';x.fillText(r.credit,450,953,740);
+   x.font='bold 17px Arial';x.fillText('A LITTLE UNIVERSE OF YOUR OWN · 보라해',450,1160,760);
+ }else{
+   if(im){
+     const k=Math.max(840/im.width,1290/im.height),dw=im.width*k,dh=im.height*k;
+     x.save();x.beginPath();x.rect(30,30,840,1290);x.clip();
+     x.filter='brightness(83%) saturate(92%)';
+     x.drawImage(im,450-dw/2,675-dh/2,dw,dh);x.restore();
+   }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
+   const shade=x.createLinearGradient(0,30,0,1320);
+   shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');
+   shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');
+   x.fillStyle=shade;x.fillRect(30,30,840,1290);
+   const sx=v=>30+v*8.4,sy=v=>30+v*8.6;
+   x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.12:1.5;
+   x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
+   let step=0;
+   for(const path of r.points){
+     if(!path.length)continue;
+     if(limit>=step)canvasStar(x,sx(path[0][0]),sy(path[0][1]),4.5,p.c);
+     step++;
+     for(let i=1;i<path.length;i++){
+       const a=path[i-1],b=path[i];
+       const fraction=Math.max(0,Math.min(1,limit-(step-1)));
+       if(fraction>0){
+         x.beginPath();x.moveTo(sx(a[0]),sy(a[1]));
+         x.lineTo(sx(a[0]+(b[0]-a[0])*fraction),sy(a[1]+(b[1]-a[1])*fraction));x.stroke();
+       }
+       if(limit>=step)canvasStar(x,sx(b[0]),sy(b[1]),4.5,p.c);
+       step++;
+     }
+   }
+   if(r.type==='butterfly'&&limit>=0){
+     x.save();x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=2.5;x.shadowColor=p.a;x.shadowBlur=8;
+     x.beginPath();x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(49.1),sy(67),sx(47.7),sy(65.7));
+     x.moveTo(sx(50),sy(71));x.quadraticCurveTo(sx(50.9),sy(67),sx(52.3),sy(65.7));x.stroke();
+     x.beginPath();x.arc(sx(50),sy(72.1),9,0,Math.PI*2);x.fill();
+     x.beginPath();x.moveTo(sx(50),sy(74));
+     x.bezierCurveTo(sx(47.8),sy(74.4),sx(48.2),sy(82.7),sx(50),sy(89.5));
+     x.bezierCurveTo(sx(51.8),sy(82.7),sx(52.2),sy(74.4),sx(50),sy(74));x.closePath();
+     x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();x.restore();
+   }
+   x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';
+   x.font='48px Georgia';x.fillText('Mikrokosmos',450,120);
+   x.font='italic 80px Georgia';x.fillText(r.song,450,1228,770);
+   x.font='20px Arial';x.fillText(r.obj,450,1273,780);
+ }
+ x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(43,43,814,1264);
+}
+async function downloadEditionPNG(back){
+ const r=records[current],p=palettes[frame],c=framedCanvas();
+ try{
+   const im=back?null:await imageReady(photoOverride?.url||r.photo);
+   drawEditionCard(c,im,back,Infinity);
+   const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('PNG encode failed')),'image/png'));
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-'+(back?'back':'front')+'.png';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   if(window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,r.song+' · '+p.name+' · '+(back?'back':'front'),'png').catch(()=>{});
+   $('edition-status').textContent=(back?'Back':'Front')+' PNG downloaded and added to My Mikrokosmos.';
+ }catch(e){$('edition-status').textContent='Could not download PNG. Check that the photograph is loaded, or upload it again.'}
+}
+let shopRecording=false;
+async function downloadEditionAnimated(){
+ if(shopRecording)return;
+ const button=$('edition-download-animated'),r=records[current],p=palettes[frame];
+ if(!window.MediaRecorder){$('edition-status').textContent='Animated WebM recording is unsupported here. Use desktop Chrome or Edge.';return}
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ if(!mime){$('edition-status').textContent='Your browser cannot record WebM. Try Chrome or Edge.';return}
+ shopRecording=true;button.disabled=true;
+ let stream=null;let restored=false;
+ try{
+   const im=await imageReady(photoOverride?.url||r.photo);
+   const c=framedCanvas(),n=total(),chunks=[];
+   drawEditionCard(c,im,false,-.5);
+   stream=c.captureStream(30);
+   const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3200000});
+   const done=new Promise((resolve,reject)=>{
+     recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+     recorder.onerror=e=>reject(new Error('Recorder error'));
+     recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/webm'}));
+   });
+   recorder.start();
+   $('edition-status').textContent='Recording animated photocard… keep this tab open.';
+   const duration=n*420+1250,start=performance.now();
+   await new Promise(resolve=>{
+     function tick(now){
+       const elapsed=now-start;
+       const limit=Math.min(n,elapsed/420-.5);
+       drawEditionCard(c,im,false,limit);
+       if(elapsed<duration)requestAnimationFrame(tick);
+       else resolve();
+     }
+     requestAnimationFrame(tick);
+   });
+   if(recorder.state!=='inactive')recorder.stop();
+   const blob=await done;
+   if(!blob.size)throw new Error('Empty recording');
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-animated.webm';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   if(window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,r.song+' · '+p.name+' · animated','webm').catch(()=>{});
+   $('edition-status').textContent='Animated WebM downloaded; saved in My Mikrokosmos on this browser.';
+ }catch(e){$('edition-status').textContent='Animated download failed. Try Chrome or Edge and keep the tab open while recording.'}
+ finally{if(stream)stream.getTracks().forEach(t=>t.stop());shopRecording=false;button.disabled=false}
+}
+$('edition-download').onclick=()=>downloadEditionPNG(false);$('edition-download-back').onclick=()=>downloadEditionPNG(true);$('edition-download-animated').onclick=downloadEditionAnimated;
 render();
 })();
 </script>
