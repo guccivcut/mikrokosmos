@@ -228,7 +228,13 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.heart-edition .edition-image::before,#edition-card.horse-edition .edition-image::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(18px) brightness(.38);transform:scale(1.12)}
 #edition-card.heart-edition .edition-image img,#edition-card.horse-edition .edition-image img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);object-fit:contain;height:auto;max-width:none;mask-image:linear-gradient(to bottom,transparent,black 7%,black 93%,transparent)}
 #edition-card.heart-edition .edition-image img{width:110%}
-#edition-card.horse-edition .edition-image img{width:100%}
+#edition-card.horse-edition .edition-image img{
+    width:86%;
+    height:auto;
+    max-height:none;
+    object-fit:contain;
+    mask-image:none;
+}
 #edition-card.heart-edition #edition-stars{transform:scale(.88);transform-origin:center}
 /* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
 #edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
@@ -385,7 +391,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2023-february-14-the-heart-and-soul-nebulas/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'heart',
-    points: [[[57,50],[44,47],[32,43],[20,43],[12,46],[5,53],[3,61],[3,73],[7,86],[16,96],[27,103],[40,107],[54,110],[70,113],[86,114],[91,103],[91,91],[89.5,80.25],[88,69.5],[86.5,58.75],[85,48],[82,42],[75,39],[66,43],[57,50]]]
+    points: [[[57,56],[44,47],[32,43],[20,43],[12,46],[5,53],[3,61],[3,73],[7,86],[16,96],[27,103],[40,107],[54,110],[70,113],[86,114],[91,103],[91,91],[89.5,80.25],[88,69.5],[86.5,58.75],[85,48],[82,42],[75,39],[66,43],[57,56]]]
   },
 
   {
@@ -625,14 +631,26 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      if(r.type==='heart'||r.type==='horse'){
        x.filter='blur(36px) brightness(34%) saturate(92%)';
        x.drawImage(im,450-dw*.56,675-dh*.56,dw*1.12,dh*1.12);
-       const fit=r.type==='heart'?k*.88:Math.min(840/im.width,1290/im.height);
+       const fit=r.type==='heart'?k*.88:Math.min(840/im.width,1290/im.height)*.86;
        const fw=im.width*fit,fh=im.height*fit;
        const layer=document.createElement('canvas');layer.width=900;layer.height=1350;
        const lx=layer.getContext('2d');lx.filter='brightness(83%) saturate(92%)';
-       lx.drawImage(im,450-fw/2,675-fh/2,fw,fh);lx.filter='none';lx.globalCompositeOperation='destination-in';
-       const fade=lx.createLinearGradient(0,675-fh/2,0,675+fh/2);
-       fade.addColorStop(0,'transparent');fade.addColorStop(.07,'black');fade.addColorStop(.93,'black');fade.addColorStop(1,'transparent');
-       lx.fillStyle=fade;lx.fillRect(0,0,900,1350);x.filter='none';x.drawImage(layer,0,0);
+       lx.drawImage(im,450-fw/2,675-fh/2,fw,fh);
+lx.filter='none';
+
+if(r.type==='heart'){
+    lx.globalCompositeOperation='destination-in';
+    const fade=lx.createLinearGradient(0,675-fh/2,0,675+fh/2);
+    fade.addColorStop(0,'transparent');
+    fade.addColorStop(.07,'black');
+    fade.addColorStop(.93,'black');
+    fade.addColorStop(1,'transparent');
+    lx.fillStyle=fade;
+    lx.fillRect(0,0,900,1350);
+}
+
+x.filter='none';
+x.drawImage(layer,0,0);
      }else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}x.restore();
    }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
    const shade=x.createLinearGradient(0,30,0,1320);
