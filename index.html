@@ -630,22 +630,63 @@ function seaGrade(im){
  }x.putImageData(a,0,0);seaGradeCache.set(im,c);return c;
  }catch(e){return im}
 }
-function springPhoto(ctx,im,l,t,w,h){
- const iw=im.width,ih=im.height,scale=w/iw,ph=ih*scale,top=(h-ph)/2;
- ctx.save();ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip();ctx.translate(l,t);
- ctx.fillStyle='#23182d';ctx.fillRect(0,0,w,h);
- if(top>0){
-   // Reflect only the outer star-rich strips at the same scale and color grade.
-   const band=Math.max(1,Math.round(ih*.16)),dh=band*scale;
-   for(let i=0;i*dh<top;i++){
-     const upper=top-(i+1)*dh,lower=top+ph+i*dh;
-     ctx.save();ctx.translate(0,upper+(i%2===0?dh:0));ctx.scale(1,i%2===0?-1:1);
-     ctx.drawImage(im,0,0,iw,band,0,0,w,dh);ctx.restore();
-     ctx.save();ctx.translate(0,lower+(i%2===0?dh:0));ctx.scale(1,i%2===0?-1:1);
-     ctx.drawImage(im,0,ih-band,iw,band,0,0,w,dh);ctx.restore();
+// Spring Day: isolate compact stars from the photograph; never repeat nebular clouds.
+var springBackgroundCache;
+function springStarStrip(photo,start,band){
+ const w=photo.width,h=photo.height,c=document.createElement('canvas');c.width=w;c.height=band;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(photo,0,start,w,band,0,0,w,band);
+ const src=x.getImageData(0,0,w,band),d=src.data,out=x.createImageData(w,band),o=out.data;
+ const lum=(a,b)=>{const k=(b*w+a)*4;return .2126*d[k]+.7152*d[k+1]+.0722*d[k+2]};
+ const dark=[];for(let y=2;y<band-2;y+=7)for(let a=2;a<w-2;a+=7){const k=(y*w+a)*4;dark.push([lum(a,y),d[k],d[k+1],d[k+2]])}
+ dark.sort((a,b)=>a[0]-b[0]);const sample=dark.slice(0,Math.max(1,Math.floor(dark.length*.32)));
+ const base=[0,1,2].map(j=>Math.round(sample.reduce((v,p)=>v+p[j+1],0)/sample.length));
+ for(let y=5;y<band-5;y++)for(let a=5;a<w-5;a++){
+   const peak=lum(a,y);if(peak<55)continue;
+   const ring=[lum(a-4,y),lum(a+4,y),lum(a,y-4),lum(a,y+4),lum(a-3,y-3),lum(a+3,y-3),lum(a-3,y+3),lum(a+3,y+3)];
+   const bg=ring.reduce((v,n)=>v+n,0)/8,contrast=peak-bg;
+   if(contrast<22||peak-Math.max(...ring)<9)continue;
+   let maximum=true;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if((i||j)&&lum(a+i,y+j)>peak)maximum=false;
+   if(!maximum)continue;
+   const local=[0,1,2].map(j=>{let sum=0;for(const [i,k] of [[-4,0],[4,0],[0,-4],[0,4],[-3,-3],[3,-3],[-3,3],[3,3]])sum+=d[((y+k)*w+a+i)*4+j];return sum/8});
+   for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+     const radius=Math.hypot(i,j);if(radius>3.2)continue;
+     const k=((y+j)*w+a+i)*4,signal=Math.max(0,lum(a+i,y+j)-bg);
+     const alpha=Math.min(1,signal/85)*Math.max(0,1-radius/3.8);
+     if(alpha*255<=o[k+3])continue;
+     for(let q=0;q<3;q++)o[k+q]=Math.min(255,Math.max(0,d[k+q]-local[q])*1.2+base[q]+55);
+     o[k+3]=Math.round(alpha*255);
    }
  }
- ctx.drawImage(im,0,top,w,ph);ctx.restore();
+ x.putImageData(out,0,0);return {canvas:c,base};
+}
+function springPhoto(ctx,im,l,t,w,h){
+ springBackgroundCache ||= new WeakMap();
+ let sizes=springBackgroundCache.get(im);if(!sizes){sizes=new Map();springBackgroundCache.set(im,sizes)}
+ const key=w+'x'+h;let final=sizes.get(key);
+ if(!final){
+   final=document.createElement('canvas');final.width=Math.round(w);final.height=Math.round(h);
+   const x=final.getContext('2d'),iw=im.width,ih=im.height,ph=Math.round(ih*w/iw),top=(h-ph)/2;
+   const photo=document.createElement('canvas');photo.width=Math.round(w);photo.height=ph;
+   photo.getContext('2d').drawImage(im,0,0,w,ph);
+   if(top>0){
+     const band=Math.max(12,Math.round(ph*.22)),upper=springStarStrip(photo,0,band),lower=springStarStrip(photo,ph-band,band);
+     const rgb=(a)=>'rgb('+a.map(v=>Math.max(12,Math.min(65,v))).join(',')+')';
+     const g=x.createLinearGradient(0,0,0,h);
+     g.addColorStop(0,rgb(upper.base.map(v=>v*.72)));g.addColorStop(Math.max(.001,top/h),rgb(upper.base));
+     g.addColorStop(Math.min(.999,(top+ph)/h),rgb(lower.base));g.addColorStop(1,rgb(lower.base.map(v=>v*.72)));
+     x.fillStyle=g;x.fillRect(0,0,w,h);
+     for(let i=0;i*band<top+band*.2;i++){
+       x.save();x.translate(0,top-(i+1)*band+band*.1);if(i%2===0){x.translate(w,band);x.scale(-1,-1)}x.drawImage(upper.canvas,0,0);x.restore();
+       x.save();x.translate(0,top+ph+i*band-band*.1);if(i%2===0){x.translate(w,band);x.scale(-1,-1)}x.drawImage(lower.canvas,0,0);x.restore();
+     }
+     // Feather only the photograph's outermost edge to avoid a visible seam.
+     const q=photo.getContext('2d'),fade=q.createLinearGradient(0,0,0,ph);
+     fade.addColorStop(0,'transparent');fade.addColorStop(.045,'black');fade.addColorStop(.955,'black');fade.addColorStop(1,'transparent');
+     q.globalCompositeOperation='destination-in';q.fillStyle=fade;q.fillRect(0,0,w,ph);
+   }
+   x.drawImage(photo,0,top);sizes.set(key,final);
+ }
+ ctx.drawImage(final,l,t,w,h);
 }
 function paintSeaPreview(im){const c=seaGrade(im);if(c===im)return;const layer=document.createElement('canvas');layer.width=840;layer.height=1290;springPhoto(layer.getContext('2d'),c,0,0,840,1290);layer.className='sea-graded-photo';im.parentNode.prepend(layer);im.style.visibility='hidden'}
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;if(r.type==='waves')img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{if(r.type==='waves'&&img.parentNode===area)paintSeaPreview(img);if(['whale','horse'].includes(r.type)&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;(r.type==='horse'?horseStarField:whaleStarField)(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
