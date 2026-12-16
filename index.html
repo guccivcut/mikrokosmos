@@ -315,11 +315,49 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 }
 @media(prefers-reduced-motion:reduce){#edition-card #edition-stars .four-point-star,.edition-back .four-point-star{animation:none}}
 .itunes-link{text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:border-color .2s,background .2s}.itunes-link:hover,.itunes-link:focus-visible{border-color:var(--wine);background:#ffffff0d}.itunes-link:focus-visible{outline:2px solid #f1d8df;outline-offset:3px}
+
+/* Let the World Shine — no panel or extra controls. */
+.world-shine{margin:52px 0 18px;text-align:center;padding:20px 0 28px}
+.world-shine h2{font-size:clamp(36px,5vw,62px);line-height:1.03;margin:10px 0 8px}
+.world-intro{font-size:13px;color:var(--muted);max-width:540px;margin:0 auto 14px}
+.world-map-wrap{max-width:1000px;margin:0 auto;position:relative}
+#world-shine-map{display:block;width:100%;height:auto;overflow:visible}
+.world-country{fill:#332446;fill-opacity:.86;stroke:#8f79ad;stroke-width:.55;stroke-linejoin:round;cursor:pointer;transition:fill .2s}
+.world-country:hover,.world-country:focus-visible{fill:#6b527e;stroke:#f2d9ff;stroke-width:1.1;outline:none}
+.world-country.is-lit{fill:#a485e1;fill-opacity:.75;stroke:#efdbff;stroke-width:.9;filter:drop-shadow(0 0 3px #ba8bff)}
+.world-country.is-lit:hover,.world-country.is-lit:focus-visible{fill:#d2b6ff}
+.world-spark{fill:#fff3ff;pointer-events:none;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 4px #e4b7ff);animation:world-twinkle 3.3s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.world-marker{fill:#b995fb;stroke:#fff3ff;stroke-width:.8;cursor:pointer;filter:drop-shadow(0 0 3px #d5b2ff)}
+.world-marker:focus-visible{outline:none;stroke-width:2}
+@keyframes world-twinkle{0%,100%{opacity:.55;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+.world-map-legend{display:flex;justify-content:center;gap:21px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:4px 0 17px}
+.world-map-legend span{display:inline-flex;align-items:center;gap:7px}
+.world-legend-muted{width:11px;height:11px;border:1px solid #9b80ba;background:#332446;border-radius:2px}
+.world-legend-lit{font-style:normal;color:#f1dcff;text-shadow:0 0 9px #b58aff;font-size:17px;line-height:1}
+.world-count{font:500 17px 'Montserrat',sans-serif;color:#e7d3f4;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+.world-count strong{font:500 43px 'Cormorant Garamond',Georgia,serif;color:#fff3ff;text-shadow:0 0 20px #c695ff}
+.world-detail{min-height:1.7em;font-size:12px;color:#e6d6ec;margin:10px auto 8px}
+.world-shine-list{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:12px;max-width:850px;margin:auto}
+.world-shine-list span{color:#efdeff}.world-shine-list small{font-size:10px;margin-left:5px}
+.world-source{font-size:10px;color:#bcadc8;margin:16px 0 0}
+@media(max-width:480px){.world-shine{margin-top:32px}.world-count{font-size:12px}.world-count strong{font-size:35px}.world-intro{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.world-spark{animation:none;opacity:1}}
+
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><a class="balance itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
 <main class="shell">
-<section class="page active" id="home"><div class="hero"><div><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div></div></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div><div class="panel"><div class="eyebrow">Cosmic creator</div><h2>Choose what to collect.</h2><p>Explore real astronomical photographs inspired by BTS songs, or create a constellation of your own.</p><div class="inline-note">Explore the celestial editions or create your own constellation. Screenshot submissions are not part of this website.</div></div></div></section>
+<section class="page active" id="home"><div class="hero"><div><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div></div></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div><div class="panel"><div class="eyebrow">Cosmic creator</div><h2>Choose what to collect.</h2><p>Explore real astronomical photographs inspired by BTS songs, or create a constellation of your own.</p><div class="inline-note">Explore the celestial editions or create your own constellation. Screenshot submissions are not part of this website.</div></div></div><section class="world-shine" aria-labelledby="world-shine-title">
+  <div class="eyebrow">One song · One world</div>
+  <h2 id="world-shine-title">Let the World Shine</h2>
+  <p class="world-intro">Every time Mikrokosmos reaches #1 on iTunes in a country or region during our project, another part of our world lights up.</p>
+  <div class="world-map-wrap"><svg id="world-shine-map" viewBox="0 0 960 480" role="group" aria-label="World map of Mikrokosmos iTunes number one achievements"></svg></div>
+  <div class="world-map-legend"><span><i class="world-legend-muted"></i> Yet to shine</span><span><i class="world-legend-lit">✦</i> Reached #1</span></div>
+  <div class="world-count"><strong id="world-shine-count">0</strong><span> countries and regions have reached #1</span></div>
+  <p class="world-detail" id="world-shine-detail" aria-live="polite">Loading the world map…</p>
+  <div id="world-shine-list" class="world-shine-list" aria-label="Confirmed number one achievements"></div>
+  <p class="world-source">Campaign achievements · manually updated · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></p>
+</section></section>
 <section class="page" id="shop"><div class="eyebrow">BTS songs, written in starlight</div><div class="shop-header"><div><h1 class="page-heading">Mikrokosmos Shop</h1><p class="lead">Eight astronomical editions inspired by BTS songs. Genuine NASA imagery, individually drawn celestial paths, and the frame of your choice.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><div class="inline-note">The celestial collection is open to explore. Choose a frame, download a card, or create your own constellation.</div><div class="edition-grid" id="edition-grid"></div><p class="shop-hint">Select a celestial edition to watch its constellation illuminate, one star at a time.</p></section>
 <section class="page" id="studio"><div class="eyebrow">Create something of your own</div><h1 class="page-heading">Create Your Mikrokosmos</h1><div class="studio-layout"><div class="preview"><canvas aria-label="Photocard canvas, add and move stars" height="1350" id="card" width="900"></canvas><div class="buttons"><button class="btn alt" id="front">Front</button><button class="btn alt" id="back">Back</button><button class="btn" id="play">Animate constellation</button></div><div class="buttons"><button class="btn" id="dlfront">Download front PNG</button><button class="btn alt" id="dlback">Download back PNG</button><button class="btn" id="dlanimated">Download animated WebM</button></div><p class="hint">Download a still PNG or an animated WebM video. Finished downloads also appear in My Mikrokosmos on this browser.</p></div><div class="panel studio-panel"><p class="hint" id="modehelp">Upload your own background, place stars and draw independent lines. Choose a frame, animate your constellation, and download your artwork.</p><div class="field"><div class="fieldname">Frame theme · preview colors match the card frame</div><div class="theme-grid" id="themes"></div></div><div class="field"><label for="bgfile">Upload background (real NASA photo or your own image)</label><input accept="image/png,image/jpeg,image/webp" id="bgfile" type="file"/></div><div class="field"><label for="guidefile">Upload tracing photo (optional)</label><input accept="image/png,image/jpeg,image/webp" id="guidefile" type="file"/></div><div class="buttons"><button class="btn alt slim" id="showguide">Show tracing guide: off</button><button class="btn alt slim" id="seebg">Load NASA photograph</button></div><div class="field"><label for="blur">Background blur: <span id="blurval">3</span> px</label><input id="blur" max="9" min="0" type="range" value="3"/></div><div class="field"><label for="studio-back-message">Your personal message (optional)</label><textarea id="studio-back-message" maxlength="180" placeholder="Write a note, dedication or favorite words…"></textarea><p class="hint"><span id="studio-message-count">0</span>/180 · Appears on the back of your card.</p></div><div class="field"><div class="fieldname">Star editor</div><div class="buttons"><button class="btn slim" id="add">Place star</button><button class="btn alt slim" id="move">Move star</button><button class="btn alt slim" id="erase">Erase star</button><button class="btn alt slim" id="path">New line</button><button class="btn alt slim" id="undo">Undo / Backspace</button><button class="btn alt slim" id="clear">Clear</button></div><p class="hint">You choose the star positions. Tap anywhere in the artwork. Start a new line to create independent constellation shapes. Your canvas starts completely empty.</p></div><div class="status" id="status" role="status">Upload a background to begin, then tap the card to place your first star.</div></div></div></section>
 <section class="page" id="mine"><div class="eyebrow">Your collection</div><h1 class="page-heading">My Mikrokosmos</h1><div class="panel"><h2>Your saved creations</h2><p>Cards you download are saved here too, in this browser on this device. No account is needed. Clearing your browser data, switching devices, or using private browsing can remove these saved cards—keep your downloaded files safe.</p><div id="my-cards" class="my-cards"><p class="hint">Your collection will appear here after you download a card.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div></section>
@@ -995,5 +1033,63 @@ render();
  document.addEventListener('click',e=>{if(e.target.closest('[data-page="mine"],[data-go="mine"]'))setTimeout(refresh,0)});
  refresh();
 })();
+</script>
+<script>
+
+(() => {
+  // Add one entry per confirmed campaign #1. Use a three-digit ISO numeric ID.
+  // Format: {id:'000',country:'Country name',date:'YYYY-MM-DD'}.
+  // Optional lon/lat can identify an iTunes region omitted from map boundaries.
+  const worldNo1Achievements = [
+  ];
+  const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
+  const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
+  const entries=new Map(worldNo1Achievements.map(a=>[String(a.id).padStart(3,'0'),a]));
+  const dateLabel=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';
+  count.textContent=entries.size;
+  for(const a of entries.values()){
+    const item=document.createElement('span');item.textContent='✦ '+a.country;
+    if(a.date){const date=document.createElement('small');date.textContent=dateLabel(a.date);item.append(date)}
+    list.append(item);
+  }
+  const defaultText=entries.size?'Select a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
+  const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
+  const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=reject;document.head.append(el)});
+  const NS='http://www.w3.org/2000/svg';
+  const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
+  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
+  Promise.all([
+    loadScript('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js'),
+    loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r=>{if(!r.ok)throw Error('Map data unavailable');return r.json()})
+  ]).then(([, ,world])=>{
+    const d3=window.d3,topo=window.topojson;
+    const features=topo.feature(world,world.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
+    const projection=d3.geoEqualEarth().fitExtent([[12,12],[948,467]],{type:'FeatureCollection',features});
+    const path=d3.geoPath(projection), land=node('g'), stars=node('g',{'aria-hidden':'true'}), markers=node('g');
+    svg.append(land,stars,markers);
+    const seen=new Set();
+    const spark=(x,y,r,seed)=>{const p=node('path',{class:'world-spark',d:'M '+x+' '+(y-r*1.45)+' Q '+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q '+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r*1.45)+' Q '+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q '+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r*1.45)+' Z',style:'--delay:-'+((seed%33)/10)+'s'});stars.append(p)};
+    const marker=(xy,name,a)=>{const [x,y]=xy;const el=node('circle',{class:'world-marker',cx:x,cy:y,r:3.3});interactive(el,name,a);markers.append(el);spark(x,y,3.3,Math.floor(x+y))};
+    for(const f of features){
+      const id=f.id==null?'':String(f.id).padStart(3,'0'), a=entries.get(id), name=a?.country||f.properties.name;
+      const el=node('path',{class:'world-country'+(a?' is-lit':''),d:path(f)||''});interactive(el,name,a);land.append(el);
+      if(!a)continue;
+      seen.add(id);
+      const bounds=path.bounds(f),area=path.area(f);let positions=[];
+      const center=path.centroid(f);
+      if(center.every(Number.isFinite)&&d3.geoContains(f,projection.invert(center)))positions.push(center);
+      const maxStars=Math.max(1,Math.min(16,Math.ceil(area/220)));
+      const step=Math.max(4,Math.sqrt(Math.max(area,1)/Math.max(maxStars*3,1)));
+      for(let y=bounds[0][1]+step*.5;y<bounds[1][1]&&positions.length<maxStars;y+=step)for(let x=bounds[0][0]+step*.5;x<bounds[1][0]&&positions.length<maxStars;x+=step){const ll=projection.invert([x,y]);if(ll&&d3.geoContains(f,ll)&&positions.every(p=>Math.hypot(p[0]-x,p[1]-y)>step*.65))positions.push([x,y])}
+      if(!positions.length&&center.every(Number.isFinite))positions.push(center);
+      if(area<12&&positions.length)marker(positions[0],name,a);
+      else positions.forEach(([x,y],i)=>spark(x,y,2.1+(i%3)*.55,Math.floor(x+y)+i*7));
+    }
+    for(const [id,a] of entries)if(!seen.has(id)&&Number.isFinite(a.lon)&&Number.isFinite(a.lat))marker(projection([a.lon,a.lat]),a.country,a);
+    detail.textContent=defaultText;
+  }).catch(()=>{detail.textContent='The map could not load. Confirmed achievements are listed below.';svg.hidden=true;svg.style.display='none'});
+})();
+
 </script>
 </body></html>
