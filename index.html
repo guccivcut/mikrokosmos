@@ -257,8 +257,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.whale-edition .edition-image::before{display:none}
 #edition-card.whale-edition .whale-star-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #edition-card.whale-edition .edition-shade{background:linear-gradient(to bottom,rgba(32,19,48,.15),transparent 24%,transparent 79%,rgba(32,19,48,.2));}
-#edition-card.whale-edition .edition-image img{position:absolute;top:47.287%;left:50%;transform:translate(-50%,-50%) rotate(25deg);width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
-.edition-thumb.whale-thumb img{position:absolute;left:50%;top:48%;width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%) rotate(25deg);filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
+#edition-card.whale-edition .edition-image img{position:absolute;top:47.287%;left:50%;transform:translate(-50%,-50%) scaleY(-1) rotate(25deg);width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
+.edition-thumb.whale-thumb img{position:absolute;left:50%;top:48%;width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%) scaleY(-1) rotate(25deg);filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
 .edition-thumb.whale-thumb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .edition-thumb.whale-thumb:after{background:linear-gradient(transparent 68%,rgba(12,7,20,.56))}
 /* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
@@ -444,7 +444,7 @@ points: [[[22.38,88.37],[23.21,84.88],[25.48,81.4],[29.76,79.07],[33.93,75.58],[
     namingSource: 'https://science.nasa.gov/image-article/apod-2002-march-29-ngc-4631-the-whale-galaxy/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'whale',
-    points: [[[16.8,53.17],[20.71,48.74],[26.23,49.41],[32.95,52.37],[40.62,57.08],[48.55,62.52],[56.3,68.39],[64.37,74.62],[71.65,80.85],[77.46,87.15],[80,90.94]],[[16.8,53.17],[16.69,58.48],[19.77,62.87],[25.66,67.77],[32.66,72.64],[40.34,78.02],[48.8,83.06],[57.25,87.24],[65.7,90.96],[73.48,92.72],[80,90.94]],[[80,90.94],[83.6,86.12],[88,84.17],[91.07,84.69],[90,87.29],[87.07,89.77],[84.53,91.72],[84.8,94.85],[84.13,97.45],[82.27,97.97],[80.53,95.89],[79.6,93.15],[80,90.94]],[[40.34,78.02],[40.03,81.66],[42.97,85.69],[45.37,86.47],[45.9,84.78],[44.17,81.53],[42.88,79.53]],[[21.87,54.6]],[[16.93,55.52],[20.13,57.34],[23.6,58.12]],[[48.55,62.52],[51.1,58.8],[54.5,58.1],[57.2,61.1],[56.3,68.39]]]
+    points: [[[16.8,88.69],[20.71,93.12],[26.23,92.45],[32.95,89.49],[40.62,84.78],[48.55,79.34],[56.3,73.47],[64.37,67.24],[71.65,61.01],[77.46,54.71],[80,50.92]],[[16.8,88.69],[16.69,83.38],[19.77,78.99],[25.66,74.09],[32.66,69.22],[40.34,63.84],[48.8,58.8],[57.25,54.62],[65.7,50.9],[73.48,49.14],[80,50.92]],[[80,50.92],[83.6,55.74],[88,57.69],[91.07,57.17],[90,54.57],[87.07,52.09],[84.53,50.14],[84.8,47.01],[84.13,44.41],[82.27,43.89],[80.53,45.97],[79.6,48.71],[80,50.92]],[[21.87,87.26]],[[16.93,86.34],[20.13,84.52],[23.6,83.74]],[[48.55,79.34],[51.1,83.06],[54.5,83.76],[57.2,80.76],[56.3,73.47]]]
   },
 
   {
@@ -695,7 +695,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        lx.filter='none';lx.globalCompositeOperation='destination-in';
        lx.save();lx.translate(layer.width/2,layer.height/2);lx.scale(layer.width/2,layer.height/2);
        const mask=lx.createRadialGradient(0,0,.91,0,0,1);mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');lx.fillStyle=mask;lx.fillRect(-1,-1,2,2);lx.restore();
-       x.save();x.translate(450,640);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
+       x.save();x.translate(450,640);x.scale(1,-1);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
      }else if(r.type==='horse'){
        x.filter='none';horseStarField(x,im,30,30,840,1290);
      }else if(r.type==='heart'){
