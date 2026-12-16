@@ -229,7 +229,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.horse-edition .edition-image img{
     position:absolute;
     top:50%;
-    left:44%;
+    left:50%;
     transform:translate(-50%,-50%);
     width:115%;
     height:100%;
@@ -246,13 +246,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     );
 }
 #edition-card.heart-edition .edition-image img{width:110%}
-#edition-card.horse-edition .edition-image img{
-    width:100%;
-    height:100%;
-    max-height:none;
-    object-fit:cover;
-    mask-image:none;
-}
+#edition-card.horse-edition .edition-image img{width:100%;height:auto;max-height:none;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);filter:brightness(.89) saturate(.97)}
 #edition-card.heart-edition #edition-stars{transform:scale(.88);transform-origin:center}
 /* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
@@ -432,11 +426,7 @@ const records = [
     namingSource: 'https://science.nasa.gov/image-article/apod-2021-july-5-ic-4592-the-blue-horsehead-reflection-nebula/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'horse',
-points: [
-      [[4,96],[4.5,93],[6,90],[11,85],[19,77],[28,69],[38,61],[48,54],[58,48],[65,42],[68,37],[71,40],[75,43],[79,39],[81,45],[85,49],[90,53],[94,58]],
-      [[4,96],[6,99],[11,101],[16,103],[25,104],[34,103],[43,100],[52,96],[59,91],[64,87],[68,85],[72,86],[77,90],[83,94]],
-      [[31,73]]
-    ]
+points: [[[20.92,88.31],[22.96,84.52],[29.18,79.34],[35.31,74.15],[41.84,68.27],[48.98,61.99],[55.92,57.31],[62.24,53.32],[64.18,47.24],[66.02,37.87],[68.98,41.06],[71.84,46.05],[72.55,51.73],[78.57,54.62],[85,57.11],[91.73,60.2]],[[20.92,88.31],[22.24,91.2],[26.02,93.09],[32.14,94.88],[38.06,94.68],[44.08,92.39],[50.61,88.6],[56.53,84.32],[60.92,79.63],[63.88,75.05],[66.33,72.36],[71.12,73.26],[77.04,76.35],[83.98,79.63],[91.73,82.52]],[[23.98,90.8],[27.45,91.5],[31.02,91.2]],[[26.22,87.61],[27.96,87.01],[28.88,87.71]],[[41.12,73.36]],[[39.59,71.16],[41.94,70.56],[44.08,71.66]],[[50.51,88.6],[52.04,83.82],[52.24,79.34]],[[64.18,47.24],[67.14,42.86],[69.49,47.44],[69.8,51.13]]]
   },
 
   {
@@ -690,19 +680,19 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      }else if(r.type==='heart'||r.type==='horse'){
        x.filter='blur(36px) brightness(34%) saturate(92%)';
        x.drawImage(im,450-dw*.56,675-dh*.56,dw*1.12,dh*1.12);
-       const fit=r.type==='heart'?k*.88:k;
+       const fit=r.type==='heart'?k*.88:840/im.width;
        const fw=im.width*fit,fh=im.height*fit;
        const layer=document.createElement('canvas');layer.width=900;layer.height=1350;
-       const lx=layer.getContext('2d');lx.filter='brightness(83%) saturate(92%)';
+       const lx=layer.getContext('2d');lx.filter=r.type==='horse'?'brightness(89%) saturate(97%)':'brightness(83%) saturate(92%)';
        lx.drawImage(im,450-fw/2,675-fh/2,fw,fh);
 lx.filter='none';
 
-if(r.type==='heart'){
+if(r.type==='heart'||r.type==='horse'){
     lx.globalCompositeOperation='destination-in';
     const fade=lx.createLinearGradient(0,675-fh/2,0,675+fh/2);
     fade.addColorStop(0,'transparent');
-    fade.addColorStop(.07,'black');
-    fade.addColorStop(.93,'black');
+    fade.addColorStop(r.type==='horse'?.10:.07,'black');
+    fade.addColorStop(r.type==='horse'?.90:.93,'black');
     fade.addColorStop(1,'transparent');
     lx.fillStyle=fade;
     lx.fillRect(0,0,900,1350);
@@ -715,7 +705,7 @@ x.drawImage(layer,0,0);
    const shade=x.createLinearGradient(0,30,0,1320);
    if(r.type==='whale'){shade.addColorStop(0,'rgba(32,19,48,.15)');shade.addColorStop(.22,'transparent');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'transparent');shade.addColorStop(1,'rgba(32,19,48,.2)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
-   const sx=v=>['swan','whale'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
+   const sx=v=>['swan','whale','horse'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale','horse'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
    let step=0;const seenStars=new Set();
    const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8*(r.type==='swan'?swanStarScale(pt):1),p.c)};
