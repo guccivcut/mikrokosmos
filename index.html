@@ -448,7 +448,7 @@ points: [
     namingSource: 'https://science.nasa.gov/image-article/apod-2002-march-29-ngc-4631-the-whale-galaxy/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'whale',
-    points: [[[16.8,55.17],[19.6,52.44],[24.8,53.61],[31.33,56.87],[38.93,61.68],[46.93,67.02],[54.93,72.49],[63.33,78.22],[70.93,83.95],[77.2,89.55],[80,92.94]],[[16.8,55.17],[17.6,59.08],[21.33,62.47],[27.87,66.37],[35.33,70.54],[43.2,75.62],[51.47,80.96],[59.33,86.04],[67.07,90.86],[74.13,93.72],[80,92.94]],[[80,92.94],[83.6,88.12],[88,86.17],[91.07,86.69],[90,89.29],[87.07,91.77],[84.53,93.72],[84.8,96.85],[84.13,99.45],[82.27,99.97],[80.53,97.89],[79.6,95.15],[80,92.94]],[[41.33,74.45],[42.53,79.66],[45.47,83.69],[47.87,84.47],[48.4,82.78],[46.67,79.53],[45.47,77.05]],[[21.87,56.6]],[[16.93,57.52],[20.13,59.34],[23.6,60.12]]]
+    points: [[[16.8,55.17],[20.71,50.74],[26.23,51.41],[32.95,54.37],[40.62,59.08],[48.55,64.52],[56.3,70.39],[64.37,76.62],[71.65,82.85],[77.46,89.15],[80,92.94]],[[16.8,55.17],[16.69,60.48],[19.77,64.87],[25.66,69.77],[32.66,74.64],[40.34,80.02],[48.8,85.06],[57.25,89.24],[65.7,92.96],[73.48,94.72],[80,92.94]],[[80,92.94],[83.6,88.12],[88,86.17],[91.07,86.69],[90,89.29],[87.07,91.77],[84.53,93.72],[84.8,96.85],[84.13,99.45],[82.27,99.97],[80.53,97.89],[79.6,95.15],[80,92.94]],[[40.34,80.02],[40.03,83.66],[42.97,87.69],[45.37,88.47],[45.9,86.78],[44.17,83.53],[42.88,81.53]],[[21.87,56.6]],[[16.93,57.52],[20.13,59.34],[23.6,60.12]]]
   },
 
   {
@@ -584,12 +584,12 @@ $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-
 function whaleStarField(ctx,im,left,top,w,h){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
  const field=document.createElement('canvas');field.width=Math.round(w);field.height=Math.round(h);
- const f=field.getContext('2d');f.fillStyle='#21172f';f.fillRect(0,0,w,h);
+ const f=field.getContext('2d');f.fillStyle='#191727';f.fillRect(0,0,w,h);
  // Reuse the outer star fields, not the central galaxy. Preserve aspect ratio.
  for(const [start,flip] of [[0,false],[.82,true]]){
-   const sh=ih*.18,sw=Math.min(iw,sh*w/(h*.40)),sx=(iw-sw)/2;
+   const sh=ih*.18,sw=iw,sx=(iw-sw)/2;
    f.save();f.translate(0,flip?h:0);if(flip)f.scale(1,-1);
-   f.filter='brightness(145%) saturate(115%) hue-rotate(8deg)';
+   f.filter='brightness(108%) saturate(118%) hue-rotate(8deg)';
    const scale=w/sw,dh=sh*scale;
    for(let y=0;y<h*.58;y+=dh){f.save();f.translate(0,y);if(Math.round(y/dh)%2){f.translate(w,0);f.scale(-1,1)}f.drawImage(im,sx,ih*start,sw,sh,0,0,w,dh);f.restore()}
    f.restore();
