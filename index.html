@@ -252,7 +252,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.horse-edition .whale-star-field{position:absolute;inset:0;width:100%;height:100%;display:block}
 #edition-card.horse-edition .edition-image:has(canvas) img{visibility:hidden}
 #edition-card.horse-edition .edition-shade{background:linear-gradient(to bottom,rgba(12,10,22,.14),transparent 24%,transparent 78%,rgba(12,10,22,.20))}
- .sea-graded-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.96) saturate(1.06)}
+ .sea-graded-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:92% center;display:block;filter:brightness(.96) saturate(1.06)}
+.sea-thumb img,#edition-card.sea-edition .edition-image img{object-position:92% center}
+#edition-card.sea-edition #edition-stars path:not(.four-point-star){stroke-width:.18;opacity:.75}
 /* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
 #edition-card.whale-edition .edition-image::before{display:none}
@@ -452,14 +454,14 @@ points: [[[22.38,88.37],[23.21,84.88],[25.48,81.4],[29.76,79.07],[33.93,75.58],[
     song: 'Sea',
     obj: 'Lagoon Nebula · Messier 8',
     short: 'M8',
-    photo: 'assets/lagoon.jpg.jpg',
-    source: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/',
-    credit: 'NASA · ESA · STScI · Processing: Javier Pobes',
+    photo: 'https://cdn.esahubble.org/archives/images/large/heic1015a.jpg',
+    source: 'https://esahubble.org/images/heic1015a/',
+    credit: 'NASA, ESA (cropped, color graded, constellation overlay)',
     note: 'is named “Lagoon” for the band of dust seen to the left of the open cluster\'s center.',
     namingSource: 'https://science.nasa.gov/image-article/apod-2003-september-8-stars-and-dust-of-the-lagoon-nebula/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'waves',
-    points: [[[6.19,53.49],[11.31,49.07],[16.79,50],[20.71,55.23],[22.5,60.81],[20.71,66.05],[16.31,70.23],[12.62,75.7],[14.64,80.47],[20.36,82.33]],[[20.36,82.33],[26.31,76.63],[37.14,76.28],[44.64,70.35],[53.69,64.19],[63.21,61.05],[73.81,62.79],[83.93,67.44],[92.14,72.09]],[[37.14,76.28],[44.64,78.37],[52.02,76.86],[61.07,72.21],[70.12,68.6],[79.52,69.88],[88.1,74.42]],[[37.14,76.28],[42.86,81.16],[50.6,83.26],[58.1,87.56],[66.07,93.6],[76.31,96.51],[90.48,98.02]],[[42.86,81.16],[49.88,86.51],[53.21,93.37],[57.62,101.4],[64.88,105.81],[73.93,108.84],[80.24,113.95],[77.5,119.77],[68.81,123.84]],[[7.38,107.67],[10.95,101.4],[16.19,98.95],[20.48,100.23],[22.26,102.91],[20.36,104.88]],[[22.62,120.93],[29.17,116.74],[36.79,115.93],[43.81,118.49],[50.12,121.74],[54.76,120.81]],[[22.86,39.53],[29.29,34.77],[37.62,31.74],[45.95,33.95],[52.98,38.6],[61.19,39.19]],[[52.62,55.81],[60.48,51.05],[68.81,51.16],[77.62,54.53],[86.31,58.6]]]
+    points: [[[3.34,83.07],[10.86,76.32],[20.17,70.16],[32.19,64.58],[44.22,60.18],[55.03,53.72],[61.35,47.55],[67.96,44.91],[72.77,47.85],[71.86,53.13],[67.06,56.07]],[[3.34,95.4],[10.26,95.11],[16.27,91],[22.28,88.36],[27.69,90.12],[30.39,94.23],[28.89,98.34],[24.38,99.8],[20.47,97.46]],[[30.39,94.23],[37,92.17],[43.61,95.69],[50.23,102.74],[53.83,112.43],[59.84,119.47]],[[7.25,114.19],[14.16,108.32],[22.28,105.38],[30.69,106.56],[37.9,111.55],[42.11,118]],[[45.72,77.2],[55.34,72.8],[64.95,66.34],[75.17,63.41],[83.89,64.87],[91.1,69.86]],[[13.86,42.56],[22.58,38.75],[31.29,40.22],[38.81,44.91],[45.42,48.73]]]
   },
 
   {
@@ -571,9 +573,9 @@ function svgPaths(paths,limit=Infinity,mini=false){
  }
  return output;
 }
-function tile(r,i){return `<button class="edition-tile" data-edition="${i}" aria-label="Open ${r.song} and play its constellation"><div class="edition-thumb${r.type==='whale'?' whale-thumb':''}"><img src="${r.photo.replaceAll('"','&quot;')}" alt="Astronomical photograph: ${r.obj}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity='.08'"><div class="edition-thumb-label">${r.song}</div></div><div class="edition-tile-details"><span>${r.obj}</span><b>View edition →</b></div></button>`}
+function tile(r,i){return `<button class="edition-tile" data-edition="${i}" aria-label="Open ${r.song} and play its constellation"><div class="edition-thumb${r.type==='whale'?' whale-thumb':r.type==='waves'?' sea-thumb':''}"><img ${r.type==='waves'?'crossorigin="anonymous"':''} src="${r.photo.replaceAll('"','&quot;')}" alt="Astronomical photograph: ${r.obj}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity='.08'"><div class="edition-thumb-label">${r.song}</div></div><div class="edition-tile-details"><span>${r.obj}</span><b>View edition →</b></div></button>`}
 $('edition-grid').innerHTML=records.map(tile).join('');
-const seaThumb=document.querySelector('.edition-thumb img[src="assets/lagoon.jpg.jpg"]');
+const seaThumb=document.querySelector('.edition-thumb img[src="https://cdn.esahubble.org/archives/images/large/heic1015a.jpg"]');
 if(seaThumb){const grade=()=>{if(seaThumb.naturalWidth&&!seaThumb.parentNode.querySelector('canvas'))paintSeaPreview(seaThumb)};seaThumb.addEventListener('load',grade);if(seaThumb.complete)grade()}
 const whaleThumb=document.querySelector('.whale-thumb img');
 if(whaleThumb){const fillWhaleThumb=()=>{if(!whaleThumb.naturalWidth||whaleThumb.parentNode.querySelector('canvas'))return;const field=document.createElement('canvas');field.width=420;field.height=630;whaleStarField(field.getContext('2d'),whaleThumb,0,0,420,630);whaleThumb.parentNode.prepend(field)};whaleThumb.addEventListener('load',fillWhaleThumb);if(whaleThumb.complete)fillWhaleThumb();}
@@ -621,22 +623,22 @@ function seaGrade(im){
  try{const a=x.getImageData(0,0,c.width,c.height),d=a.data;
  for(let i=0;i<d.length;i+=4){
  const r=d[i],g=d[i+1],b=d[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
- const cool=Math.max(0,Math.min(1,(b-r)/45))*Math.min(1,delta/35);
+ const cool=Math.max(0,Math.min(1,(Math.max(g,b)-r+12)/55))*Math.min(1,delta/35);
  const warm=Math.max(0,Math.min(1,(r-b)/55))*Math.min(1,delta/35);
- d[i]=Math.min(255,r+cool*(b-r)*.78+warm*delta*.12);
- d[i+1]=Math.max(0,g-cool*delta*.25-warm*delta*.09);
- d[i+2]=Math.min(255,b+cool*delta*.12-warm*delta*.06);
+ d[i]=Math.min(255,r+cool*(Math.max(g,b)-r+25)*.75+warm*delta*.12);
+ d[i+1]=Math.max(0,g-cool*(delta*.5+18)-warm*delta*.09);
+ d[i+2]=Math.min(255,b+cool*(Math.max(g,b)-b+35)*.8-warm*delta*.06);
  }x.putImageData(a,0,0);seaGradeCache.set(im,c);return c;
  }catch(e){return im}
 }
 function paintSeaPreview(im){const c=seaGrade(im);if(c===im)return;const layer=document.createElement('canvas');layer.width=c.width;layer.height=c.height;layer.getContext('2d').drawImage(c,0,0);layer.className='sea-graded-photo';im.parentNode.prepend(layer);im.style.visibility='hidden'}
-function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{if(r.type==='waves'&&img.parentNode===area)paintSeaPreview(img);if(['whale','horse'].includes(r.type)&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;(r.type==='horse'?horseStarField:whaleStarField)(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
+function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;if(r.type==='waves')img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{if(r.type==='waves'&&img.parentNode===area)paintSeaPreview(img);if(['whale','horse'].includes(r.type)&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;(r.type==='horse'?horseStarField:whaleStarField)(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
 
 function editionBackMotif(r){
  if(r.type==='butterfly')return butterflyBackSVG();
  return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="'+r.obj.replaceAll('"','&quot;')+' constellation"><g>'+svgPaths(r.points,Infinity,true)+'</g></svg>';
 }
-function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=editionBackMotif(r);$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').classList.toggle('swan-edition',r.type==='swan');$('edition-card').classList.toggle('heart-edition',r.type==='heart');$('edition-card').classList.toggle('horse-edition',r.type==='horse');$('edition-card').classList.toggle('whale-edition',r.type==='whale');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
+function render(keepImage=false){const r=records[current],p=palettes[frame];$('edition-back-ornament').innerHTML=editionBackMotif(r);$('back-song').textContent=r.song;$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph: '+r.credit;$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=r.credit;$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').classList.toggle('swan-edition',r.type==='swan');$('edition-card').classList.toggle('heart-edition',r.type==='heart');$('edition-card').classList.toggle('horse-edition',r.type==='horse');$('edition-card').classList.toggle('whale-edition',r.type==='whale');$('edition-card').classList.toggle('sea-edition',r.type==='waves');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=editionSVG();if(!keepImage)paintImage()}
 function total(){return allPaths().reduce((n,p)=>n+p.length,0)}
 function startEditionAnimation(){showingEditionBack=false;$('edition-back-preview').hidden=true;cancelAnimationFrame(raf);const duration=420;const started=performance.now();progress=-.5;$('edition-status').textContent='A star awakens, then the light travels to the next.';function tick(now){progress=Math.min(total(),(now-started)/duration-.5);$('edition-stars').innerHTML=editionSVG();if(progress<total()){raf=requestAnimationFrame(tick)}else{$('edition-status').textContent='Constellation complete. Play it again whenever you like.'}}raf=requestAnimationFrame(tick)}$('play-edition').onclick=startEditionAnimation;
 $('reset-edition').onclick=()=>{showingEditionBack=false;cancelAnimationFrame(raf);progress=Infinity;render(true)};
@@ -742,7 +744,7 @@ if(r.type==='heart'||r.type==='horse'){
 
 x.filter='none';
 x.drawImage(layer,0,0);
-     }else{if(r.type==='waves'){x.filter='brightness(96%) saturate(106%)';x.drawImage(seaGrade(im),450-dw/2,675-dh/2,dw,dh)}else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}}x.restore();
+     }else{if(r.type==='waves'){x.filter='brightness(96%) saturate(106%)';x.drawImage(seaGrade(im),30-(dw-840)*.92,675-dh/2,dw,dh)}else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}}x.restore();
    }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
    const shade=x.createLinearGradient(0,30,0,1320);
    if(r.type==='whale'||r.type==='horse'){shade.addColorStop(0,'rgba(32,19,48,.15)');shade.addColorStop(.22,'transparent');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'transparent');shade.addColorStop(1,'rgba(32,19,48,.2)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
@@ -783,7 +785,7 @@ x.drawImage(layer,0,0);
    x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';
    x.font='48px Georgia';x.fillText('Mikrokosmos',450,120);
    x.font='italic 80px Georgia';x.fillText(r.song,450,1228,770);
-   x.font='20px Arial';x.fillText(r.obj,450,1273,780);
+   x.font='20px Arial';x.fillText(r.obj,450,1273,780);if(r.type==='waves'){x.font='12px Arial';x.fillText('NASA, ESA · Color graded / constellation overlay · CC BY 4.0',450,1294,780)}
  }
  x.strokeStyle=p.c;x.lineWidth=2;x.strokeRect(43,43,814,1264);
 }
