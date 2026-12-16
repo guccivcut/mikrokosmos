@@ -309,11 +309,11 @@ const $=id=>document.getElementById(id);
 const members=[];
 const themes=[
 {name:'Moon',a:'#fff8f0',b:'#bdabd9',star:'#fffefa',mid:'#eee2fa',line:'#efe4ff'},
-{name:'ARMYST',a:'#e4a9ff',b:'#56248f',star:'#fae8ff',mid:'#9e53dd',line:'#d8a4fc'},
-{name:'Borahae',a:'#b356f1',b:'#3a0c78',star:'#f5ddff',mid:'#7934bf',line:'#bd75f8'},
+{name:'ARMYST',a:'#bcbde1',b:'#44466e',star:'#f0f1ff',mid:'#8188b4',line:'#bec6ed'},
+{name:'Borahae',a:'#e6a1e3',b:'#65206e',star:'#ffe8fb',mid:'#ad4cb7',line:'#e7a2e1'},
 {name:'134340',a:'#ae4059',b:'#290c23',star:'#ffdddf',mid:'#651d35',line:'#d6667c'},
 {name:'Magic Shop',a:'#ffbeac',b:'#5e3b8d',star:'#fff1e8',mid:'#b36b9e',line:'#dfb1ca'},
-{name:'Purple Ocean',a:'#a08af1',b:'#32205f',star:'#f0e7ff',mid:'#5540a4',line:'#b5a3f9'},
+{name:'Purple Ocean',a:'#a08aef',b:'#42316f',star:'#f0e7ff',mid:'#6250b0',line:'#b5a3f9'},
 {name:'APOBANGPO',a:'#f4c76a',b:'#71308b',star:'#fff2c9',mid:'#ae62a5',line:'#e8c180'}];
 const images={};members.forEach(([name,url])=>{const im=new Image();im.onload=()=>{images[name]=im;if(name===person)draw()};im.onerror=()=>{report('Reference photo failed to load for '+name+'. Try the self-contained HTML preview.');};im.src=url});
 const pages=[...document.querySelectorAll('.page')];function showPage(p){pages.forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0);if(p==='studio')draw()}
