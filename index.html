@@ -274,6 +274,10 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 /* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
 #edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
 #edition-card.swan-edition #edition-stars .four-point-star{opacity:.95}
+/* Gentle, independently phased sparkles on all eight celestial editions. */
+#edition-card #edition-stars .four-point-star,.edition-back .four-point-star{transform-box:fill-box;transform-origin:center;animation:celestialTwinkle 2.8s ease-in-out infinite;filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
+@keyframes celestialTwinkle{0%,100%{opacity:.82;transform:scale(.94);filter:drop-shadow(0 0 1px var(--constellation-glow,#ddd))}50%{opacity:1;transform:scale(1.16);filter:drop-shadow(0 0 3px var(--constellation-glow,#ddd))}}
+@media(prefers-reduced-motion:reduce){#edition-card #edition-stars .four-point-star,.edition-back .four-point-star{animation:none}}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button></nav><div class="balance">보라해 · ARMY project <span id="wallet" hidden>0</span></div></div></header>
@@ -514,7 +518,9 @@ function allPaths(){return records[current].points}
 function star(x, y, r = 0.62) {
   // Four-pointed sparkle, NOT a circular dot.
   const a = r * 1.9, b = r * .26;
-  return '<path class="four-point-star" d="M '+x+' '+(y-a)+
+  // Anchor each star to its own phase, including while the SVG is redrawn during reveal.
+  const phase=((performance.now()/1000+(x*0.137+y*0.193))%2.8+2.8)%2.8;
+  return '<path class="four-point-star" style="animation-delay:-'+phase.toFixed(3)+'s" d="M '+x+' '+(y-a)+
     ' Q '+(x+b)+' '+(y-b)+' '+(x+a)+' '+y+
     ' Q '+(x+b)+' '+(y+b)+' '+x+' '+(y+a)+
     ' Q '+(x-b)+' '+(y+b)+' '+(x-a)+' '+y+
@@ -528,7 +534,7 @@ function butterflyBodySVG(){
     '<path class="butterfly-body" d="M50 68 Q49 72 50 76 C49.8 82 50 89 50 95"/>'+
     '<path class="butterfly-body-fill" d="M50 73 C47.8 76 48.4 86 50 94 C51.6 86 52.2 76 50 73 Z"/>'+
     '<path class="butterfly-body-antennae" d="M50 69 Q46.2 64 44.1 62 M50 69 Q53.8 64 55.9 62"/>'+
-    star(50,69,1.1)+
+    star(50,69,1.3)+
   '</g>';
 }
 function butterflyBackSVG(){
@@ -562,7 +568,7 @@ function swanStarScale(pt){
   return k==='64,83'?1.8:['75,33','84,35','7,74','46,53','34,107','40,125'].includes(k)?1.24:.78;
 }
 function svgPaths(paths,limit=Infinity,mini=false){
- let output='',step=0;const seen=new Set(),radius=mini?.48:.58;
+ let output='',step=0;const seen=new Set(),radius=mini?.58:.71;
  const mark=p=>{const key=p.join(',');if(seen.has(key))return '';seen.add(key);return star(p[0],p[1],radius*(paths===records[1].points?swanStarScale(p):1))};
  for(const path of paths){
    if(!path.length)continue;
@@ -677,7 +683,8 @@ function imageReady(src){return new Promise((resolve,reject)=>{const im=new Imag
 /* One canvas renderer for shop PNG front/back and animated front: faithful to on-page star coordinates */
 function editionSlug(){return records[current].song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}
 function framedCanvas(){const c=document.createElement('canvas');c.width=900;c.height=1350;return c}
-function drawEditionCard(c,im,back=false,limit=Infinity){
+function editionTwinkle(pt,elapsed){if(elapsed===null)return 1;const phase=2*Math.PI*(elapsed/2800+(pt[0]*.137+pt[1]*.193)/2.8);return 1.05-.11*Math.cos(phase)}
+function drawEditionCard(c,im,back=false,limit=Infinity,twinkleElapsed=null){
  const x=c.getContext('2d'),r=records[current],p=palettes[frame],w=c.width,h=c.height;
  x.clearRect(0,0,w,h);
  const rim=x.createLinearGradient(0,0,w,h);
@@ -701,12 +708,12 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();
      x.beginPath();x.moveTo(50,69);x.quadraticCurveTo(46.2,64,44.1,62);
      x.moveTo(50,69);x.quadraticCurveTo(53.8,64,55.9,62);x.stroke();
-     canvasStar(x,50,69,1.2,p.c);x.restore();
+     canvasStar(x,50,69,1.44,p.c);x.restore();
      // Every wing starts at the shared center: one joined constellation.
      x.save();x.strokeStyle=p.c;x.fillStyle=p.c;x.lineWidth=.95;x.shadowBlur=5;
      for(const path of r.points){
        x.beginPath();path.forEach((pt,i)=>i?x.lineTo(450+(pt[0]-50)*5,464+(pt[1]-78)*5):x.moveTo(450,464));x.stroke();
-       for(const pt of path)canvasStar(x,450+(pt[0]-50)*5,464+(pt[1]-78)*5,1.1,p.c);
+       for(const pt of path)canvasStar(x,450+(pt[0]-50)*5,464+(pt[1]-78)*5,1.32,p.c);
      }x.restore();
     }else{
      // Scaled-down real constellation on the rear instead of a generic symbol.
@@ -716,7 +723,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        x.beginPath();
        path.forEach((pt,i)=>{if(!i){x.moveTo(pt[0],pt[1])}else{const c=cubicSegment(path,i);x.bezierCurveTo(...c.c1,...c.c2,...c.b)}});
        x.stroke();
-       for(const pt of path)canvasStar(x,pt[0],pt[1],.9*(r.type==='swan'?swanStarScale(pt):1),p.c);
+       for(const pt of path)canvasStar(x,pt[0],pt[1],1.08*(r.type==='swan'?swanStarScale(pt):1),p.c);
      }
      x.restore();
    }
@@ -777,7 +784,7 @@ x.drawImage(layer,0,0);
    const sx=v=>['swan','whale','horse','waves','wheel','mountain'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale','horse','waves','wheel','mountain'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
    let step=0;const seenStars=new Set();
-   const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8*(r.type==='swan'?swanStarScale(pt):1),p.c)};
+   const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),5.8*editionTwinkle(pt,twinkleElapsed)*(r.type==='swan'?swanStarScale(pt):1),p.c)};
    for(const path of r.points){
      if(!path.length)continue;
      if(limit>=step)markStar(path[0]);
@@ -804,7 +811,7 @@ x.drawImage(layer,0,0);
      x.globalAlpha=.22;x.fill();x.globalAlpha=1;x.stroke();
      x.beginPath();x.moveTo(sx(50),sy(69));x.quadraticCurveTo(sx(46.2),sy(64),sx(44.1),sy(62));
      x.moveTo(sx(50),sy(69));x.quadraticCurveTo(sx(53.8),sy(64),sx(55.9),sy(62));x.stroke();
-     canvasStar(x,sx(50),sy(69),8,p.c);
+     canvasStar(x,sx(50),sy(69),9.5*editionTwinkle([50,69],twinkleElapsed),p.c);
      x.restore();
    }
    x.shadowBlur=0;x.fillStyle='#fff5f6';x.textAlign='center';
@@ -854,7 +861,7 @@ async function downloadEditionAnimated(){
      function tick(now){
        const elapsed=now-start;
        const limit=Math.min(n,elapsed/stepMs-.5);
-       drawEditionCard(c,im,false,limit);
+       drawEditionCard(c,im,false,limit,elapsed);
        if(elapsed<duration)requestAnimationFrame(tick);
        else resolve();
      }
