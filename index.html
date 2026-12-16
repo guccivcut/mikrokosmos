@@ -256,9 +256,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.heart-edition #edition-stars{transform:scale(.88);transform-origin:center}
 /* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
-#edition-card.whale-edition .edition-image::before{content:'';position:absolute;inset:-12%;background:inherit;filter:blur(16px) brightness(.72) saturate(1.15) hue-rotate(8deg)}
-#edition-card.whale-edition .edition-shade{background:linear-gradient(to bottom,rgba(17,12,31,.24),transparent 23%,transparent 78%,rgba(17,12,31,.45))}
-#edition-card.whale-edition .edition-image img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(25deg);width:135%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(.98) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
+#edition-card.whale-edition .edition-image::before{content:'';position:absolute;inset:-12%;background:inherit;filter:blur(7px) brightness(1.38) saturate(1.25) hue-rotate(8deg)}
+#edition-card.whale-edition .edition-shade{background:linear-gradient(to bottom,rgba(76,43,104,.47),rgba(63,38,91,.20) 22%,transparent 42%,transparent 67%,rgba(61,37,91,.24) 82%,rgba(76,43,104,.48));}
+#edition-card.whale-edition .edition-image img{position:absolute;top:47.287%;left:50%;transform:translate(-50%,-50%) rotate(25deg);width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
 .edition-thumb img[src="assets/whale-v2.png.png"]{object-fit:contain;background:#171426;filter:saturate(1.18) hue-rotate(8deg)}
 /* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
 #edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
@@ -447,7 +447,7 @@ points: [
     namingSource: 'https://science.nasa.gov/image-article/apod-2002-march-29-ngc-4631-the-whale-galaxy/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'whale',
-    points: [[[20,64],[23,60],[28,60],[34,62],[41,66],[48,71],[55,76],[62,81],[69,86],[75,91]],[[20,64],[22,69],[28,73],[35,76],[42,80],[50,85],[58,90],[65,93],[71,94],[75,91]],[[75,91],[80,87],[86,85],[90,86],[87,90],[82,93],[83,97],[81,101],[78,100],[75,96],[75,91]],[[42,80],[44,86],[48,91],[50,91],[49,87],[48,84]],[[25,65]],[[20,65],[25,68],[29,69]]]
+    points: [[[16.8,55.17],[19.6,52.44],[24.8,53.61],[31.33,56.87],[38.93,61.68],[46.93,67.02],[54.93,72.49],[63.33,78.22],[70.93,83.95],[77.2,89.55],[80,92.94]],[[16.8,55.17],[17.6,59.08],[21.33,62.47],[27.87,66.37],[35.33,70.54],[43.2,75.62],[51.47,80.96],[59.33,86.04],[67.07,90.86],[74.13,93.72],[80,92.94]],[[80,92.94],[83.6,88.12],[88,86.17],[91.07,86.69],[90,89.29],[87.07,91.77],[84.53,93.72],[84.8,96.85],[84.13,99.45],[82.27,99.97],[80.53,97.89],[79.6,95.15],[80,92.94]],[[41.33,74.45],[42.53,79.66],[45.47,83.69],[47.87,84.47],[48.4,82.78],[46.67,79.53],[45.47,77.05]],[[21.87,56.6]],[[16.93,57.52],[20.13,59.34],[23.6,60.12]]]
   },
 
   {
@@ -657,16 +657,16 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      x.filter='brightness(83%) saturate(92%)';
      if(r.type==='whale'){
        x.fillStyle='#171426';x.fillRect(30,30,840,1290);
-       x.filter='blur(32px) brightness(72%) saturate(115%) hue-rotate(8deg)';
+       x.filter='blur(14px) brightness(138%) saturate(125%) hue-rotate(8deg)';
        x.drawImage(im,450-dw*.62,675-dh*.62,dw*1.24,dh*1.24);
        x.filter='none';
-       const fw=840*1.35,fh=fw*im.height/im.width;
+       const fw=840*1.512,fh=fw*im.height/im.width;
        const layer=document.createElement('canvas');layer.width=Math.ceil(fw);layer.height=Math.ceil(fh);
-       const lx=layer.getContext('2d');lx.filter='brightness(98%) saturate(118%) hue-rotate(8deg)';lx.drawImage(im,0,0,layer.width,layer.height);
+       const lx=layer.getContext('2d');lx.filter='brightness(108%) saturate(118%) hue-rotate(8deg)';lx.drawImage(im,0,0,layer.width,layer.height);
        lx.filter='none';lx.globalCompositeOperation='destination-in';
        lx.save();lx.translate(layer.width/2,layer.height/2);lx.scale(layer.width/2,layer.height/2);
        const mask=lx.createRadialGradient(0,0,.91,0,0,1);mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');lx.fillStyle=mask;lx.fillRect(-1,-1,2,2);lx.restore();
-       x.save();x.translate(450,675);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
+       x.save();x.translate(450,640);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
      }else if(r.type==='heart'||r.type==='horse'){
        x.filter='blur(36px) brightness(34%) saturate(92%)';
        x.drawImage(im,450-dw*.56,675-dh*.56,dw*1.12,dh*1.12);
@@ -693,8 +693,7 @@ x.drawImage(layer,0,0);
      }else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}x.restore();
    }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
    const shade=x.createLinearGradient(0,30,0,1320);
-   shade.addColorStop(0,r.type==='whale'?'#110c1f3d':'#090713a8');shade.addColorStop(.25,'#09071300');
-   shade.addColorStop(.72,'#09071300');shade.addColorStop(1,r.type==='whale'?'#110c1f73':'#090713d9');
+   if(r.type==='whale'){shade.addColorStop(0,'rgba(76,43,104,.47)');shade.addColorStop(.22,'rgba(63,38,91,.20)');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'rgba(61,37,91,.24)');shade.addColorStop(1,'rgba(76,43,104,.48)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
    const sx=v=>['swan','whale'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
