@@ -453,12 +453,12 @@ points: [[[22.38,88.37],[23.21,84.88],[25.48,81.4],[29.76,79.07],[33.93,75.58],[
     short: 'M8',
     photo: 'assets/lagoon.jpg.jpg',
     source: 'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/',
-    credit: 'NASA · ESA · STScI',
+    credit: 'NASA · ESA · STScI · Processing: Javier Pobes',
     note: 'is named “Lagoon” for the band of dust seen to the left of the open cluster\'s center.',
     namingSource: 'https://science.nasa.gov/image-article/apod-2003-september-8-stars-and-dust-of-the-lagoon-nebula/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'waves',
-    points: [[[10,56],[20,48],[29,46],[39,49],[48,46],[59,42],[70,45],[79,42],[90,50]],[[10,75],[18,68],[29,72],[38,66],[47,73],[57,68],[66,72],[76,64],[88,67]],[[13,93],[24,91],[35,95],[47,89],[60,97],[71,90],[83,95],[92,87]],[[24,48],[25,58],[34,65],[42,61],[49,73]]]
+    points: [[[3.02,110.79],[9.17,104.28],[15.66,97.44],[22.33,91.43],[25.74,86.26],[24.21,83.09],[20.96,80.26],[21.13,75.25],[24.55,70.58],[29.5,69.08],[34.63,71.58],[37.19,76.25],[42.14,80.76],[48.12,83.43],[53.42,87.76],[58.88,93.44],[65.55,99.28],[73.57,104.95],[82.29,108.45],[92.02,110.12]],[[25.74,86.26],[31.55,88.26],[37.87,90.77],[43.17,95.11],[48.29,101.78],[52.73,109.45],[59.4,117.63],[67.42,124.3],[76.48,128.98],[87.07,131.48],[94.76,131.15]],[[3.71,63.24],[8.32,66.91],[12.93,72.08],[17.54,76.42],[20.96,80.26]],[[37.19,76.25],[41.46,69.91],[45.56,63.57],[52.39,58.57],[60.42,55.06],[68.45,53.73],[76.65,55.9],[85.02,60.57],[92.54,66.07]]]
   },
 
   {
@@ -726,7 +726,7 @@ x.drawImage(layer,0,0);
    const shade=x.createLinearGradient(0,30,0,1320);
    if(r.type==='whale'||r.type==='horse'){shade.addColorStop(0,'rgba(32,19,48,.15)');shade.addColorStop(.22,'transparent');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'transparent');shade.addColorStop(1,'rgba(32,19,48,.2)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
-   const sx=v=>['swan','whale','horse'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale','horse'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
+   const sx=v=>['swan','whale','horse','waves'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale','horse','waves'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
    let step=0;const seenStars=new Set();
    const markStar=pt=>{const k=pt.join(',');if(seenStars.has(k))return;seenStars.add(k);canvasStar(x,sx(pt[0]),sy(pt[1]),4.8*(r.type==='swan'?swanStarScale(pt):1),p.c)};
