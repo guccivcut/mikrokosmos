@@ -634,11 +634,18 @@ function springPhoto(ctx,im,l,t,w,h){
  const iw=im.width,ih=im.height,scale=w/iw,ph=ih*scale,top=(h-ph)/2;
  ctx.save();ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip();ctx.translate(l,t);
  ctx.fillStyle='#23182d';ctx.fillRect(0,0,w,h);
- const k=Math.max(w/iw,h/ih);ctx.filter='blur(19px) brightness(45%) saturate(85%)';ctx.drawImage(im,(w-iw*k)/2,(h-ih*k)/2,iw*k,ih*k);ctx.filter='none';
- const layer=document.createElement('canvas');layer.width=Math.round(w);layer.height=Math.round(ph);
- const x=layer.getContext('2d');x.drawImage(im,0,0,w,ph);
- x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,ph);g.addColorStop(0,'transparent');g.addColorStop(.09,'black');g.addColorStop(.91,'black');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,w,ph);
- ctx.drawImage(layer,0,top);ctx.restore();
+ if(top>0){
+   // Reflect only the outer star-rich strips at the same scale and color grade.
+   const band=Math.max(1,Math.round(ih*.16)),dh=band*scale;
+   for(let i=0;i*dh<top;i++){
+     const upper=top-(i+1)*dh,lower=top+ph+i*dh;
+     ctx.save();ctx.translate(0,upper+(i%2===0?dh:0));ctx.scale(1,i%2===0?-1:1);
+     ctx.drawImage(im,0,0,iw,band,0,0,w,dh);ctx.restore();
+     ctx.save();ctx.translate(0,lower+(i%2===0?dh:0));ctx.scale(1,i%2===0?-1:1);
+     ctx.drawImage(im,0,ih-band,iw,band,0,0,w,dh);ctx.restore();
+   }
+ }
+ ctx.drawImage(im,0,top,w,ph);ctx.restore();
 }
 function paintSeaPreview(im){const c=seaGrade(im);if(c===im)return;const layer=document.createElement('canvas');layer.width=840;layer.height=1290;springPhoto(layer.getContext('2d'),c,0,0,840,1290);layer.className='sea-graded-photo';im.parentNode.prepend(layer);im.style.visibility='hidden'}
 function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;if(r.type==='waves')img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>{if(r.type==='waves'&&img.parentNode===area)paintSeaPreview(img);if(['whale','horse'].includes(r.type)&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;(r.type==='horse'?horseStarField:whaleStarField)(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
