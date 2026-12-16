@@ -248,7 +248,11 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.heart-edition .edition-image img{width:110%}
 #edition-card.horse-edition .edition-image img{width:100%;height:auto;max-height:none;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);filter:brightness(.89) saturate(.97)}
 #edition-card.heart-edition #edition-stars{transform:scale(.88);transform-origin:center}
-/* Whalien 52: rotated full galaxy, softly integrated into the card. */
+#edition-card.horse-edition .edition-image::before{display:none}
+#edition-card.horse-edition .whale-star-field{position:absolute;inset:0;width:100%;height:100%;display:block}
+#edition-card.horse-edition .edition-image:has(canvas) img{visibility:hidden}
+#edition-card.horse-edition .edition-shade{background:linear-gradient(to bottom,rgba(12,10,22,.14),transparent 24%,transparent 78%,rgba(12,10,22,.20))}
+ /* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
 #edition-card.whale-edition .edition-image::before{display:none}
 #edition-card.whale-edition .whale-star-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -590,7 +594,22 @@ function whaleStarField(ctx,im,left,top,w,h){
  }
  ctx.drawImage(field,left,top,w,h);
 }
-function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{if(r.type==='whale'&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;whaleStarField(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
+function horseStarField(ctx,im,left,top,w,h){
+ const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+ const scale=w/iw,photoH=ih*scale,edge=(h-photoH)/2;
+ ctx.save();ctx.translate(left,top);ctx.fillStyle='#171622';ctx.fillRect(0,0,w,h);
+ ctx.filter='brightness(89%) saturate(97%)';
+ // Mirror the photograph's original upper and lower star fields at native display scale.
+ const band=Math.min(ih*.23,Math.max(1,edge/scale+ih*.12));
+ ctx.save();ctx.translate(0,edge);ctx.scale(1,-1);
+ for(let y=0;y<edge;y+=band*scale)ctx.drawImage(im,0,0,iw,band,0,y,w,band*scale);
+ ctx.restore();
+ ctx.save();ctx.translate(0,edge+photoH);ctx.scale(1,-1);
+ for(let y=0;y<edge;y+=band*scale)ctx.drawImage(im,0,ih-band,iw,band,0,-y-band*scale,w,band*scale);
+ ctx.restore();
+ ctx.drawImage(im,0,edge,w,photoH);ctx.restore();
+}
+function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;const area=$('edition-image');area.innerHTML='';area.style.backgroundImage=['heart','horse','whale'].includes(r.type)?'url('+JSON.stringify(src)+')':'';const img=new Image();img.alt=r.obj;img.referrerPolicy='no-referrer';img.onload=()=>{if(['whale','horse'].includes(r.type)&&img.parentNode===area){const field=document.createElement('canvas');field.width=840;field.height=1290;(r.type==='horse'?horseStarField:whaleStarField)(field.getContext('2d'),img,0,0,840,1290);field.className='whale-star-field';area.prepend(field)}$('edition-status').textContent='Image loaded. Play the constellation or choose a frame.'};img.onerror=()=>{area.innerHTML='<div class="img-fail">The NASA photo could not load in this preview. Use the original NASA source link below, or upload its image here.</div>';$('edition-status').textContent='The external photograph is blocked here; the constellation still works.'};img.src=src;area.appendChild(img)}
 
 function editionBackMotif(r){
  if(r.type==='butterfly')return butterflyBackSVG();
@@ -677,7 +696,9 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        lx.save();lx.translate(layer.width/2,layer.height/2);lx.scale(layer.width/2,layer.height/2);
        const mask=lx.createRadialGradient(0,0,.91,0,0,1);mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');lx.fillStyle=mask;lx.fillRect(-1,-1,2,2);lx.restore();
        x.save();x.translate(450,640);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
-     }else if(r.type==='heart'||r.type==='horse'){
+     }else if(r.type==='horse'){
+       x.filter='none';horseStarField(x,im,30,30,840,1290);
+     }else if(r.type==='heart'){
        x.filter='blur(36px) brightness(34%) saturate(92%)';
        x.drawImage(im,450-dw*.56,675-dh*.56,dw*1.12,dh*1.12);
        const fit=r.type==='heart'?k*.88:840/im.width;
@@ -703,7 +724,7 @@ x.drawImage(layer,0,0);
      }else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}x.restore();
    }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
    const shade=x.createLinearGradient(0,30,0,1320);
-   if(r.type==='whale'){shade.addColorStop(0,'rgba(32,19,48,.15)');shade.addColorStop(.22,'transparent');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'transparent');shade.addColorStop(1,'rgba(32,19,48,.2)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
+   if(r.type==='whale'||r.type==='horse'){shade.addColorStop(0,'rgba(32,19,48,.15)');shade.addColorStop(.22,'transparent');shade.addColorStop(.42,'transparent');shade.addColorStop(.67,'transparent');shade.addColorStop(.82,'transparent');shade.addColorStop(1,'rgba(32,19,48,.2)');}else{shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');}
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
    const sx=v=>['swan','whale','horse'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale','horse'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
