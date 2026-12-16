@@ -316,9 +316,9 @@ const themes=[
 {name:'ARMYST',a:'#c3b5e3',b:'#514371',star:'#f1ebff',mid:'#8c7ab7',line:'#c9b9ed'},
 {name:'Borahae',a:'#d2a4ee',b:'#682889',star:'#fae8ff',mid:'#a05ac4',line:'#d8acef'},
 {name:'134340',a:'#ae4059',b:'#290c23',star:'#ffdddf',mid:'#651d35',line:'#d6667c'},
-{name:'Magic Shop',a:'#ffbeac',b:'#5e3b8d',star:'#fff1e8',mid:'#b36b9e',line:'#dfb1ca'},
+{name:'Magic Shop',a:'#ffd0b2',b:'#75463b',star:'#fff0df',mid:'#bb785a',line:'#efb18c'},
 {name:'Purple Ocean',a:'#a08aef',b:'#42316f',star:'#f0e7ff',mid:'#6250b0',line:'#b5a3f9'},
-{name:'APOBANGPO',a:'#f4c76a',b:'#71308b',star:'#fff2c9',mid:'#ae62a5',line:'#e8c180'}];
+{name:'APOBANGPO',a:'#f2d38c',b:'#174e50',star:'#fff2cb',mid:'#698c78',line:'#e7d19a'}];
 const images={};members.forEach(([name,url])=>{const im=new Image();im.onload=()=>{images[name]=im;if(name===person)draw()};im.onerror=()=>{report('Reference photo failed to load for '+name+'. Try the self-contained HTML preview.');};im.src=url});
 const pages=[...document.querySelectorAll('.page')];function showPage(p){pages.forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0);if(p==='studio')draw()}
 document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page||b.dataset.go)));
@@ -351,7 +351,10 @@ function studioSparkle(x,y,time){if(time===null)return 1;const phase=time/2800*2
 // Shared foil colors and painting for shop and DIY: original swatch stops are never darkened.
 function editionBackColors(p){
  const light=p.name==='Moon';
- return {start:p.a,mid:p.mid,end:p.b,ink:light?'#493353':'#fff5fa','foil-hi':light?'#725878':'#ffffff','foil-low':light?'#372444':'#d7c7df',outline:light?'#3f2b4b':'#32213e',shadow:light?'#ffffff9c':'#180e26d9',border:light?'#76558a':'#fff3e0'};
+ const common={start:p.a,mid:p.mid,end:p.b,ink:light?'#493353':'#fff5fa','foil-hi':light?'#725878':'#ffffff','foil-low':light?'#372444':'#d7c7df',outline:light?'#3f2b4b':'#32213e',shadow:light?'#ffffff9c':'#180e26d9',border:light?'#76558a':'#fff3e0'};
+ if(p.name==='Magic Shop')return {...common,ink:'#fff0df','foil-hi':'#fffaf1','foil-low':'#e3bc9e',outline:'#4c2d24',shadow:'#40241ed9',border:'#f3c5a5'};
+ if(p.name==='APOBANGPO')return {...common,ink:'#fff2cb','foil-hi':'#fffbe8','foil-low':'#ddc88f',outline:'#173f3c',shadow:'#123433d9',border:'#e7d19a'};
+ return common;
 }
 function foilGradient(ctx,x,y,w,h,angle){
  const rad=angle*Math.PI/180,dx=Math.sin(rad),dy=-Math.cos(rad),span=Math.abs(w*dx)+Math.abs(h*dy),cx=x+w/2,cy=y+h/2;
