@@ -256,8 +256,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.heart-edition #edition-stars{transform:scale(.88);transform-origin:center}
 /* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
-#edition-card.whale-edition .edition-image::before{content:'';position:absolute;inset:-12%;background:inherit;filter:blur(22px) brightness(.30) saturate(1.15) hue-rotate(8deg)}
-#edition-card.whale-edition .edition-image img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(25deg);width:135%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(.98) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 80%,transparent 100%)}
+#edition-card.whale-edition .edition-image::before{content:'';position:absolute;inset:-12%;background:inherit;filter:blur(16px) brightness(.72) saturate(1.15) hue-rotate(8deg)}
+#edition-card.whale-edition .edition-shade{background:linear-gradient(to bottom,rgba(17,12,31,.24),transparent 23%,transparent 78%,rgba(17,12,31,.45))}
+#edition-card.whale-edition .edition-image img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(25deg);width:135%;height:auto;max-width:none;max-height:none;object-fit:contain;filter:brightness(.98) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
 .edition-thumb img[src="assets/whale-v2.png.png"]{object-fit:contain;background:#171426;filter:saturate(1.18) hue-rotate(8deg)}
 /* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
 #edition-card.swan-edition #edition-stars .constellation-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
@@ -446,7 +447,7 @@ points: [
     namingSource: 'https://science.nasa.gov/image-article/apod-2002-march-29-ngc-4631-the-whale-galaxy/',
     namingCredit: 'NASA / Astronomy Picture of the Day',
     type: 'whale',
-    points: [[[19,64],[21,61],[26,60],[33,60],[40,62],[47,65],[54,69],[61,73],[68,77],[75,82],[80,86]],[[19,64],[19,68],[23,72],[29,75],[36,77],[43,80],[51,83],[59,85],[67,86],[74,87],[80,86]],[[80,86],[85,81],[91,80],[94,82],[89,85],[86,88],[87,93],[85,98],[81,94],[79,90],[80,86]],[[40,79],[44,85],[49,91],[51,90],[49,85],[47,82]],[[24,65]],[[19,68],[25,69],[29,69]]]
+    points: [[[20,64],[23,60],[28,60],[34,62],[41,66],[48,71],[55,76],[62,81],[69,86],[75,91]],[[20,64],[22,69],[28,73],[35,76],[42,80],[50,85],[58,90],[65,93],[71,94],[75,91]],[[75,91],[80,87],[86,85],[90,86],[87,90],[82,93],[83,97],[81,101],[78,100],[75,96],[75,91]],[[42,80],[44,86],[48,91],[50,91],[49,87],[48,84]],[[25,65]],[[20,65],[25,68],[29,69]]]
   },
 
   {
@@ -656,7 +657,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
      x.filter='brightness(83%) saturate(92%)';
      if(r.type==='whale'){
        x.fillStyle='#171426';x.fillRect(30,30,840,1290);
-       x.filter='blur(44px) brightness(30%) saturate(115%) hue-rotate(8deg)';
+       x.filter='blur(32px) brightness(72%) saturate(115%) hue-rotate(8deg)';
        x.drawImage(im,450-dw*.62,675-dh*.62,dw*1.24,dh*1.24);
        x.filter='none';
        const fw=840*1.35,fh=fw*im.height/im.width;
@@ -664,7 +665,7 @@ function drawEditionCard(c,im,back=false,limit=Infinity){
        const lx=layer.getContext('2d');lx.filter='brightness(98%) saturate(118%) hue-rotate(8deg)';lx.drawImage(im,0,0,layer.width,layer.height);
        lx.filter='none';lx.globalCompositeOperation='destination-in';
        lx.save();lx.translate(layer.width/2,layer.height/2);lx.scale(layer.width/2,layer.height/2);
-       const mask=lx.createRadialGradient(0,0,.8,0,0,1);mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');lx.fillStyle=mask;lx.fillRect(-1,-1,2,2);lx.restore();
+       const mask=lx.createRadialGradient(0,0,.91,0,0,1);mask.addColorStop(0,'black');mask.addColorStop(1,'transparent');lx.fillStyle=mask;lx.fillRect(-1,-1,2,2);lx.restore();
        x.save();x.translate(450,675);x.rotate(25*Math.PI/180);x.drawImage(layer,-fw/2,-fh/2,fw,fh);x.restore();
      }else if(r.type==='heart'||r.type==='horse'){
        x.filter='blur(36px) brightness(34%) saturate(92%)';
@@ -692,8 +693,8 @@ x.drawImage(layer,0,0);
      }else{x.drawImage(im,450-dw/2,675-dh/2,dw,dh)}x.restore();
    }else{x.fillStyle='#1b1325';x.fillRect(30,30,840,1290)}
    const shade=x.createLinearGradient(0,30,0,1320);
-   shade.addColorStop(0,'#090713a8');shade.addColorStop(.25,'#09071300');
-   shade.addColorStop(.72,'#09071300');shade.addColorStop(1,'#090713d9');
+   shade.addColorStop(0,r.type==='whale'?'#110c1f3d':'#090713a8');shade.addColorStop(.25,'#09071300');
+   shade.addColorStop(.72,'#09071300');shade.addColorStop(1,r.type==='whale'?'#110c1f73':'#090713d9');
    x.fillStyle=shade;x.fillRect(30,30,840,1290);
    const sx=v=>['swan','whale'].includes(r.type)?30+v*8.4:r.type==='heart'?450+(v*9-450)*.88:v*9,sy=v=>['swan','whale'].includes(r.type)?30+v*8.6:r.type==='heart'?675+(v*9-675)*.88:v*9;
    x.strokeStyle=p.c;x.lineWidth=r.type==='butterfly'?1.25:r.type==='swan'?1.05:1.45;x.lineCap='round';x.lineJoin='round';x.shadowColor=p.a;x.shadowBlur=5;
