@@ -183,7 +183,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-back-eyebrow{font:600 8px Montserrat,Arial,sans-serif;letter-spacing:2px;line-height:1.8;color:var(--constellation-line)}
 .edition-back-ornament{font:italic clamp(13px,3.7vw,18px)/1.5 'Cormorant Garamond','Noto Serif KR',Georgia,serif;color:var(--constellation-line);margin:9px 0 5px;white-space:pre-line;max-width:100%;overflow-wrap:break-word}
 .edition-back-inner{position:relative;padding-bottom:42px;border-color:var(--back-border,#d3b8ed)}
-#edition-card .edition-back{color:var(--back-ink,#fff5fa);background:linear-gradient(146deg,transparent 15%,#ffffff12 29%,#ffffff26 37%,#ffffff08 49%,#0000000c 70%,#ffffff17 88%,transparent 100%),linear-gradient(135deg,var(--back-start) 0%,var(--back-mid) 48%,var(--back-end) 100%)}
+#edition-card .edition-back{color:var(--back-ink,#fff5fa);background:linear-gradient(146deg,#00000024 0%,#00000009 17%,#ffffff16 26%,#ffffff55 33%,#ffffff95 37%,#ffffff35 40%,#ffffff05 45%,#00000028 54%,#00000012 69%,#ffffff0e 77%,#ffffff45 87%,#ffffff15 91%,#00000012 100%),linear-gradient(135deg,var(--back-start) 0%,var(--back-mid) 48%,var(--back-end) 100%)}
+#edition-card .edition-back::after{content:'';position:absolute;inset:3.2% 4.8%;border:1px solid #fff;border-radius:9px;pointer-events:none}
 /* The reverse is one continuous piece of metallic foil, including the edges. */
 #edition-card.is-back{border-width:0;box-shadow:0 16px 50px #0007!important}
 #edition-card.is-back .edition-frame-inner{visibility:hidden}
@@ -193,7 +194,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @supports (background-clip:text) or (-webkit-background-clip:text){
 #edition-card .edition-back :is(.edition-back-eyebrow,.edition-back-ornament,.edition-back-song,.edition-back-astro,.edition-back-credit,.edition-back-footer){background-image:linear-gradient(180deg,var(--back-foil-hi) 0%,var(--back-ink) 44%,var(--back-foil-low) 56%,var(--back-foil-hi) 100%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.27px var(--back-outline);text-shadow:none;filter:drop-shadow(0 1px 1px var(--back-shadow))}
 }
-#edition-card .edition-back-divider{border-color:var(--back-border,#d3b8ed)}
+#edition-card .edition-back-divider{display:none}
 #edition-card .edition-back-ornament{font-weight:500}
 .studio-panel textarea{width:100%;min-height:92px;resize:vertical;box-sizing:border-box;background:#130c1da3;color:#f8ecf5;border:1px solid #ba9aa96b;border-radius:7px;padding:10px;font:14px 'DM Sans',Arial,sans-serif}
 .edition-card-bottom .edition-hashtag,.edition-back-footer{font:600 10px/1.5 Montserrat,Arial,sans-serif;letter-spacing:1.2px;color:#fff3f8;text-transform:none}
@@ -365,8 +366,15 @@ function paintMetallicBack(ctx,x,y,w,h,colors){
  [[0,colors.start],[.48,colors.mid],[1,colors.end]].forEach(([at,col])=>base.addColorStop(at,col));
  ctx.fillStyle=base;ctx.fillRect(x,y,w,h);
  const sheen=foilGradient(ctx,x,y,w,h,146);
- [[0,'#ffffff00'],[.15,'#ffffff00'],[.29,'#ffffff12'],[.37,'#ffffff26'],[.49,'#ffffff08'],[.70,'#0000000c'],[.88,'#ffffff17'],[1,'#ffffff00']].forEach(([at,col])=>sheen.addColorStop(at,col));
+ [[0,'#00000024'],[.17,'#00000009'],[.26,'#ffffff16'],[.33,'#ffffff55'],[.37,'#ffffff95'],[.40,'#ffffff35'],[.45,'#ffffff05'],[.54,'#00000028'],[.69,'#00000012'],[.77,'#ffffff0e'],[.87,'#ffffff45'],[.91,'#ffffff15'],[1,'#00000012']].forEach(([at,col])=>sheen.addColorStop(at,col));
  ctx.fillStyle=sheen;ctx.fillRect(x,y,w,h);ctx.restore();
+}
+// One fine white inset rule, with metal extending uninterrupted behind it.
+function paintBackBorder(ctx,w,h){
+ ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.beginPath();
+ const x=w*.048,y=h*.032,ww=w-2*x,hh=h-2*y;
+ if(ctx.roundRect)ctx.roundRect(x,y,ww,hh,w*.025);else ctx.rect(x,y,ww,hh);
+ ctx.stroke();ctx.restore();
 }
 function foilText(ctx,text,x,y,maxWidth,colors){
  if(!text)return;
@@ -391,7 +399,7 @@ function draw(exporting=false,twinkleTime=exporting||reduced?null:performance.no
 c.fillStyle='rgba(12,7,16,.67)';c.fillRect(28,28,844,136);c.fillRect(28,1166,844,156);c.strokeStyle=t.line;c.lineWidth=2.7;c.lineCap='round';let count=0;
 for(const path of paths){if(!path.length)continue;let last=null;for(const point of path){const x=point[0]*W,y=point[1]*H;if(last){const fraction=Math.max(0,Math.min(1,progress-count));if(fraction>0){c.beginPath();c.moveTo(last[0]*W,last[1]*H);c.lineTo(last[0]*W+(x-last[0]*W)*fraction,last[1]*H+(y-last[1]*H)*fraction);c.shadowColor=t.star;c.shadowBlur=8;c.stroke();c.shadowBlur=0}}last=point;count++}}
 count=0;for(const path of paths)for(const [x,y] of path){if(count+0.001<=progress){const spark=studioSparkle(x,y,twinkleTime);star(c,x*W,y*H,(count%6===0?14:8.5)*spark,t.star,twinkleTime===null?1:Math.min(1,.58+(spark-.88)*1.05))}count++}
-c.fillStyle='#f7ecf1';c.textAlign='center';c.font='500 44px Montserrat, Arial';c.fillText('Mikrokosmos',450,108);c.font='500 61px Cormorant Garamond, Georgia';c.fillText(mode==='diy'?'My Mikrokosmos':person,450,1226);c.font='23px DM Sans, Arial';c.fillText(t.name,450,1260);c.font='600 21px Montserrat,Arial';c.fillText('#LetItShine',450,1295)}else{const colors=editionBackColors(t);paintMetallicBack(c,0,0,W,H,colors);c.textAlign='center';
+c.fillStyle='#f7ecf1';c.textAlign='center';c.font='500 44px Montserrat, Arial';c.fillText('Mikrokosmos',450,108);c.font='500 61px Cormorant Garamond, Georgia';c.fillText(mode==='diy'?'My Mikrokosmos':person,450,1226);c.font='23px DM Sans, Arial';c.fillText(t.name,450,1260);c.font='600 21px Montserrat,Arial';c.fillText('#LetItShine',450,1295)}else{const colors=editionBackColors(t);paintMetallicBack(c,0,0,W,H,colors);paintBackBorder(c,W,H);c.textAlign='center';
 const note=studioBackMessage.trim();if(note){let size=40,lines;do{c.font='italic '+size+'px Cormorant Garamond, Georgia, serif';lines=studioMessageLines(c,note,700);if(lines.length*size*1.4<=480||size<=16)break;size-=2}while(true);const step=size*1.4;lines.forEach((line,i)=>foilText(c,line,450,570+(i-(lines.length-1)/2)*step,700,colors))}
 c.font='500 68px Cormorant Garamond, Georgia';foilText(c,mode==='diy'?'My Mikrokosmos':person,450,1030,740,colors);c.font='25px DM Sans, Arial';foilText(c,t.name,450,1090,740,colors);c.font='600 25px Montserrat,Arial';foilText(c,'#LetItShine',450,1250,760,colors)}if(side==='front'){c.strokeStyle=t.star;c.lineWidth=1.8;c.strokeRect(43,43,814,1264)}}
 function pos(e){const r=C.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};function nearest(p){let hit=null,best=.035;paths.forEach((path,i)=>path.forEach((q,j)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best){best=d;hit=[i,j]}}));return hit}
@@ -790,14 +798,13 @@ function drawEditionCard(c,im,back=false,limit=Infinity,twinkleElapsed=null){
  x.fillStyle='#130c20';x.fillRect(18,18,w-36,h-36);
  if(back){
    const backColors=editionBackColors(p);
-   paintMetallicBack(x,0,0,w,h,backColors);
+   paintMetallicBack(x,0,0,w,h,backColors);paintBackBorder(x,w,h);
    x.textAlign='center';
    x.font='600 21px Montserrat,Arial';foilText(x,'MIKROKOSMOS · CELESTIAL COLLECTION',450,245,760,backColors);
    x.font="italic 40px Georgia, 'Noto Serif KR', serif";
    r.lyric.forEach((line,i)=>foilText(x,line,450,470+(i-(r.lyric.length-1)/2)*56,710,backColors));
    x.font='italic 97px Georgia';foilText(x,r.song,450,670,750,backColors);
    x.font='27px Arial';foilText(x,r.obj,450,744,760,backColors);
-   x.strokeStyle=backColors.border;x.beginPath();x.moveTo(315,815);x.lineTo(585,815);x.stroke();
    x.font='20px Arial';foilText(x,'Astronomical photograph:',450,905,740,backColors);
    x.font='19px Arial';foilText(x,r.credit,450,953,740,backColors);
    x.font='600 25px Montserrat,Arial';foilText(x,'#LetItShine',450,1247,760,backColors);
