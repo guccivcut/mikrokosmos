@@ -379,11 +379,17 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .submission-identity{max-width:310px;margin:0 auto 24px;text-align:center}.submission-identity label{display:block;font-size:12px;color:#f1dff9;margin-bottom:8px}.submission-identity label span{color:#bfaace;font-size:11px}.submission-identity input{width:100%;padding:11px 13px;background:#180f24bd;border:1px solid #9978bf80;border-radius:7px;color:#f5e8ff;font-size:13px;text-align:center}.submission-identity input::placeholder{color:#b7a3c6}.submission-identity p{font-size:11px;color:#d1bedf;line-height:1.6;margin:8px 0 0}
 .submission-star-tooltip{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%);max-width:min(240px,85%);width:max-content;padding:5px 10px;border-radius:5px;background:#20142eee;color:#f8edff;border:1px solid #a688d277;font-size:12px;overflow-wrap:anywhere;text-align:center;box-shadow:0 2px 12px #0b051c80}.submission-star-tooltip[hidden]{display:none}
 @media(min-width:851px){.music{right:24px;bottom:22px}.music strong{font-size:17px;font-weight:600;margin-bottom:6px}.music a{font-size:15px}.music a+a{margin-left:14px}footer{padding-bottom:105px}}
+
+/* Mirror the participation stars on Home without labels or interactive controls. */
+#home{position:relative;isolation:isolate}
+.home-participation-sky{position:absolute;inset:0 auto 0 50%;width:max(100%,calc(100vw - 20px));transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:-1}
+.home-participation-sky .submission-star{pointer-events:none;cursor:default;opacity:.82}
+.home-participation-sky .submission-star-shape{animation-delay:var(--delay,0s)}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
 <main class="shell">
-<section class="page active" id="home"><div class="hero"><div><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><button class="home-submit-link" data-go="submissions"><span aria-hidden="true">✦</span> Submit your streaming or buying proof <span aria-hidden="true">↗</span></button></div></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div><div class="panel"><div class="eyebrow">Cosmic creator</div><h2>Choose what to collect.</h2><p>Explore real astronomical photographs inspired by BTS songs, or create a constellation of your own.</p><div class="inline-note">Explore the celestial editions or create your own constellation.</div></div></div><section class="world-shine" aria-labelledby="world-shine-title">
+<section class="page active" id="home"><div class="home-participation-sky" id="home-participation-sky" aria-hidden="true"></div><div class="hero"><div><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><button class="home-submit-link" data-go="submissions"><span aria-hidden="true">✦</span> Submit your streaming or buying proof <span aria-hidden="true">↗</span></button></div></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div><div class="panel"><div class="eyebrow">Cosmic creator</div><h2>Choose what to collect.</h2><p>Explore real astronomical photographs inspired by BTS songs, or create a constellation of your own.</p><div class="inline-note">Explore the celestial editions or create your own constellation.</div></div></div><section class="world-shine" aria-labelledby="world-shine-title">
   <div class="eyebrow">One song · One world</div>
   <h2 id="world-shine-title">#LetItShine</h2>
   <p class="world-intro">Every time Mikrokosmos reaches #1 on iTunes in a country or region during our project, another part of our world lights up.</p>
@@ -1161,7 +1167,7 @@ render();
     ['Mulberry','#ae65b8'],['Plum','#9860a8'],['Indigo purple','#7864d4'],['Deep violet','#764cbd'],
     ['Moonlit purple','#e9dfff'],['Rosy purple','#dea5eb']
   ];
-  const sky=document.getElementById('submission-sky'), picker=document.getElementById('submission-colors');
+  const sky=document.getElementById('submission-sky'), homeSky=document.getElementById('home-participation-sky'), picker=document.getElementById('submission-colors');
   const proof=document.getElementById('submission-proof'), fileLabel=document.getElementById('submission-file');
   const light=document.getElementById('submission-light'), status=document.getElementById('submission-status');
   const preview=document.getElementById('submission-preview-star'), name=document.getElementById('submission-color-name');
@@ -1197,8 +1203,17 @@ render();
     el.style.setProperty('--size',(p.size||12)+'px');el.style.setProperty('--star-color',p.color);
     el.style.setProperty('--delay',-(p.x%4)+'s');el.style.setProperty('--duration',(3+p.y%3)+'s');
     const shape=document.createElement('span');shape.className='submission-star-shape';el.append(shape);sky.append(el);
+    const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
+    const homeShape=document.createElement('span');homeShape.className='submission-star-shape';decoration.append(homeShape);homeSky.append(decoration);
   }
   [...sharedStars,...stars].forEach(p=>paint(p));
+  window.addEventListener('storage',e=>{
+    if(e.key!==storageKey&&e.key!==null)return;
+    try{const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(stored))return;
+      stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300);
+      hideName();sky.replaceChildren();homeSky.replaceChildren();[...sharedStars,...stars].forEach(p=>paint(p));
+    }catch(e){}
+  });
   function choose(i){selected=i;picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));preview.style.setProperty('--star-color',palette[i][1]);name.textContent=palette[i][0]}
   palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='submission-swatch';b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>choose(i));picker.append(b)});
   choose(selected);
@@ -1212,7 +1227,7 @@ render();
     const side=Math.random()<.5;
     const p={x:side?3+Math.random()*23:74+Math.random()*23,y:5+Math.random()*89,size:10+Math.random()*12,color:palette[selected][1],name:cleanName(identity.value)};
     stars.push(p);stars=stars.slice(-300);let saved=true;try{localStorage.setItem(storageKey,JSON.stringify(stars))}catch(e){saved=false}
-    paint(p,true);if(sky.children.length>sharedStars.length+300)sky.children[sharedStars.length]?.remove();
+    paint(p,true);if(sky.children.length>sharedStars.length+300){sky.children[sharedStars.length]?.remove();homeSky.children[sharedStars.length]?.remove()}
     status.textContent=saved?'Your star is shining! Thank you for participating.':'Your star is shining for this visit! Browser storage is unavailable.';
     resetProof();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
   });
