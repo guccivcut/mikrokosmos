@@ -324,7 +324,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #world-shine-map{display:block;width:100%;height:auto;overflow:visible}
 .world-country{fill:#332446;fill-opacity:.86;stroke:#8f79ad;stroke-width:.55;stroke-linejoin:round;cursor:pointer;transition:fill .2s}
 .world-country:hover,.world-country:focus-visible{fill:#6b527e;stroke:#f2d9ff;stroke-width:1.1;outline:none}
-.world-country.is-lit{fill:#a485e1;fill-opacity:.75;stroke:#efdbff;stroke-width:.9;filter:drop-shadow(0 0 3px #ba8bff)}
+.world-country.is-lit{fill:#c7a4ff;fill-opacity:1;stroke:#fff0ff;stroke-width:1.3;filter:drop-shadow(0 0 5px #c69aff)}
 .world-country.is-lit:hover,.world-country.is-lit:focus-visible{fill:#d2b6ff}
 .world-spark{fill:#fff3ff;pointer-events:none;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 4px #e4b7ff);animation:world-twinkle 3.3s ease-in-out infinite;animation-delay:var(--delay,0s)}
 .world-marker{fill:#b995fb;stroke:#fff3ff;stroke-width:.8;cursor:pointer;filter:drop-shadow(0 0 3px #d5b2ff)}
@@ -395,6 +395,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #submissions.is-placing .submission-star{pointer-events:none}
 .submission-placement-preview{position:absolute;z-index:3;width:25px;height:25px;background:var(--star-color,#b892ed);clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);transform:translate(-50%,-50%);pointer-events:none;opacity:.7}
 .submission-placement-preview[hidden]{display:none}
+
+.world-demo-label{fill:#fff1ff;stroke:#160e24;stroke-width:3px;paint-order:stroke fill;font:600 13px 'DM Sans',Arial,sans-serif;filter:drop-shadow(0 0 3px #b38df1)}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
@@ -1137,14 +1139,16 @@ render();
   }
   const defaultText=worldDemoCountries.some(a=>!confirmed.has(a.id))?'Map preview: Somalia is illuminated for testing only. Not a confirmed #1.':confirmed.size?'Select a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
   const info=(name,a)=>{detail.textContent=a?.demo?name+' · Map preview only, not a confirmed #1':a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
-  const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=reject;document.head.append(el)});
+  const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=()=>{el.remove();reject(Error('Map script unavailable'))};document.head.append(el)});
+  const loadLibrary=(key,primary,backup)=>window[key]?Promise.resolve():loadScript(primary).catch(()=>loadScript(backup));
+  const fetchMap=url=>fetch(url).then(r=>{if(!r.ok)throw Error('Map data unavailable');return r.json()});
   const NS='http://www.w3.org/2000/svg';
   const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
   const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?.demo?', map preview only':a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?.demo?' · Preview':a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
   Promise.all([
-    loadScript('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js'),
-    loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),
-    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r=>{if(!r.ok)throw Error('Map data unavailable');return r.json()})
+    loadLibrary('d3','https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js','https://unpkg.com/d3@7.9.0/dist/d3.min.js'),
+    loadLibrary('topojson','https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js','https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js'),
+    fetchMap('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').catch(()=>fetchMap('https://unpkg.com/world-atlas@2.0.2/countries-50m.json'))
   ]).then(([, ,world])=>{
     const d3=window.d3,topo=window.topojson;
     const features=topo.feature(world,world.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
@@ -1155,10 +1159,10 @@ render();
     const spark=(x,y,r,seed)=>{const p=node('path',{class:'world-spark',d:'M '+x+' '+(y-r*1.45)+' Q '+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q '+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r*1.45)+' Q '+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q '+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r*1.45)+' Z',style:'--delay:-'+((seed%33)/10)+'s'});stars.append(p)};
     const marker=(xy,name,a)=>{const [x,y]=xy;const el=node('circle',{class:'world-marker',cx:x,cy:y,r:3.3});interactive(el,name,a);markers.append(el);spark(x,y,3.3,Math.floor(x+y))};
     for(const f of features){
-      const id=f.id==null?'':String(f.id).padStart(3,'0'), a=entries.get(id), name=a?.country||f.properties.name;
+      const id=f.id==null?'':String(f.id).padStart(3,'0'), a=entries.get(id)||[...entries.values()].find(x=>x.country.toLowerCase()===String(f.properties.name).toLowerCase()), name=a?.country||f.properties.name;
       const el=node('path',{class:'world-country'+(a?' is-lit':''),d:path(f)||''});interactive(el,name,a);land.append(el);
       if(!a)continue;
-      seen.add(id);
+      seen.add(String(a.id).padStart(3,'0'));
       const bounds=path.bounds(f),area=path.area(f);let positions=[];
       const center=path.centroid(f);
       if(center.every(Number.isFinite)&&d3.geoContains(f,projection.invert(center)))positions.push(center);
@@ -1170,6 +1174,16 @@ render();
       else positions.forEach(([x,y],i)=>spark(x,y,2.1+(i%3)*.55,Math.floor(x+y)+i*7));
     }
     for(const [id,a] of entries)if(!seen.has(id)&&Number.isFinite(a.lon)&&Number.isFinite(a.lat))marker(projection([a.lon,a.lat]),a.country,a);
+    // Make the temporary demonstration easy to find even on a small mobile map.
+    for(const a of worldDemoCountries){
+      if(confirmed.has(a.id))continue;
+      const xy=projection([a.lon,a.lat]);if(!xy)continue;
+      const [x,y]=xy;
+      spark(x,y,6.5,8);
+      const label=node('text',{x:x+15,y:y-13,class:'world-demo-label','pointer-events':'none'});label.textContent=a.country+' · preview';
+      const line=node('path',{d:'M '+(x+5)+' '+(y-4)+' L '+(x+13)+' '+(y-15),stroke:'#ebd4ff','stroke-width':1,fill:'none','pointer-events':'none'});
+      markers.append(line,label);
+    }
     detail.textContent=defaultText;
   }).catch(()=>{detail.textContent='The map could not load. Confirmed achievements are listed below.';svg.hidden=true;svg.style.display='none'});
 })();
