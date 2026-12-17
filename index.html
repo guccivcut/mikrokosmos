@@ -349,8 +349,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .home-submit-link:hover,.home-submit-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .home-submit-link span:first-child{font-size:20px;color:#dcbaff}
 #submissions{position:relative;isolation:isolate;min-height:max(76vh,680px);padding:64px 0 85px;overflow:hidden}
-.submission-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
-.submission-content{text-align:center;max-width:680px;margin:auto;position:relative;padding:12px 14px;text-shadow:0 1px 8px #10081c,0 0 18px #10081c}
+.submission-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.submission-content{text-align:center;max-width:680px;margin:auto;position:relative;z-index:1;pointer-events:none;padding:12px 14px;text-shadow:0 1px 8px #10081c,0 0 18px #10081c}.submission-content :is(button,input,label){pointer-events:auto}
 .submission-content .lead{margin:14px auto 26px;max-width:500px}
 .submission-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .submission-actions .btn{border-color:#ba93df;background:#1c1323b8}
@@ -368,13 +368,17 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .submission-status{min-height:1.8em;color:#f5e7ff;font-size:13px;margin:14px auto 8px}
 .submission-note{font-size:11px;color:#c9b7d7;max-width:420px;margin:15px auto}
 .submission-hashtag{font:500 13px 'Montserrat',sans-serif;letter-spacing:.8px;color:#e9d5f9;margin-top:28px}
-.submission-star{position:absolute;left:var(--x);top:var(--y);width:var(--size);transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px var(--star-color));opacity:.8;animation:submission-twinkle var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}
-.submission-star.just-lit{animation:submission-appear .8s ease-out both,submission-twinkle var(--duration,4s) .8s ease-in-out infinite}
+.submission-star{position:absolute;left:var(--x);top:var(--y);width:34px;height:34px;transform:translate(-50%,-50%);display:grid;place-items:center;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer}.submission-star-shape{width:var(--size);filter:none;animation:submission-twinkle var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}.submission-star{filter:drop-shadow(0 0 5px var(--star-color))}.submission-star:is(:hover,:focus-visible){z-index:2}.submission-star:is(:hover,:focus-visible) .submission-star-shape{animation:none;opacity:1;scale:1.25}
+.submission-star.just-lit .submission-star-shape{animation:submission-appear .8s ease-out both,submission-twinkle var(--duration,4s) .8s ease-in-out infinite}
 @keyframes submission-twinkle{0%,100%{opacity:.48;scale:.82}50%{opacity:1;scale:1.17}}
 @keyframes submission-appear{0%{opacity:0;scale:.2}55%{opacity:1;scale:2}100%{opacity:.9;scale:1}}
 @media(max-width:480px){#submissions{padding:42px 0 85px}.submission-actions .btn{font-size:11px;padding:11px 10px}.submission-swatch{width:29px;height:29px}.home-submit-link{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.submission-star,.submission-star.just-lit{animation:none;opacity:.9}}
+@media(prefers-reduced-motion:reduce){.submission-star .submission-star-shape,.submission-star.just-lit .submission-star-shape{animation:none;opacity:.9}}
 
+
+.submission-identity{max-width:310px;margin:0 auto 24px;text-align:center}.submission-identity label{display:block;font-size:12px;color:#f1dff9;margin-bottom:8px}.submission-identity label span{color:#bfaace;font-size:11px}.submission-identity input{width:100%;padding:11px 13px;background:#180f24bd;border:1px solid #9978bf80;border-radius:7px;color:#f5e8ff;font-size:13px;text-align:center}.submission-identity input::placeholder{color:#b7a3c6}.submission-identity p{font-size:11px;color:#d1bedf;line-height:1.6;margin:8px 0 0}
+.submission-star-tooltip{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%);max-width:min(240px,85%);width:max-content;padding:5px 10px;border-radius:5px;background:#20142eee;color:#f8edff;border:1px solid #a688d277;font-size:12px;overflow-wrap:anywhere;text-align:center;box-shadow:0 2px 12px #0b051c80}.submission-star-tooltip[hidden]{display:none}
+@media(min-width:851px){.music{right:24px;bottom:22px}.music strong{font-size:17px;font-weight:600;margin-bottom:6px}.music a{font-size:15px}.music a+a{margin-left:14px}footer{padding-bottom:105px}}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
@@ -394,7 +398,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 <section class="page" id="studio"><div class="eyebrow">Create something of your own</div><h1 class="page-heading">Create Your Mikrokosmos</h1><div class="studio-layout"><div class="preview"><canvas aria-label="Photocard canvas, add and move stars" height="1350" id="card" width="900"></canvas><div class="buttons"><button class="btn alt" id="front">Front</button><button class="btn alt" id="back">Back</button><button class="btn" id="play">Animate constellation</button></div><div class="buttons"><button class="btn" id="dlfront">Download front PNG</button><button class="btn alt" id="dlback">Download back PNG</button><button class="btn" id="dlanimated">Download animated WebM</button></div><p class="hint">Download a still PNG or an animated WebM video. Finished downloads also appear in My Mikrokosmos on this browser.</p></div><div class="panel studio-panel"><p class="hint" id="modehelp">Upload your own background, place stars and draw independent lines. Choose a frame, animate your constellation, and download your artwork.</p><div class="field"><div class="fieldname">Frame theme · preview colors match the card frame</div><div class="theme-grid" id="themes"></div></div><div class="field"><label for="bgfile">Upload background (real NASA photo or your own image)</label><input accept="image/png,image/jpeg,image/webp" id="bgfile" type="file"/></div><div class="field"><label for="guidefile">Upload tracing photo (optional)</label><input accept="image/png,image/jpeg,image/webp" id="guidefile" type="file"/></div><div class="buttons"><button class="btn alt slim" id="showguide">Show tracing guide: off</button><button class="btn alt slim" id="seebg">Load NASA photograph</button></div><div class="field"><label for="blur">Background blur: <span id="blurval">3</span> px</label><input id="blur" max="9" min="0" type="range" value="3"/></div><div class="field"><label for="studio-back-message">Your personal message (optional)</label><textarea id="studio-back-message" maxlength="180" placeholder="Write a note, dedication or favorite words…"></textarea><p class="hint"><span id="studio-message-count">0</span>/180 · Appears on the back of your card.</p></div><div class="field"><div class="fieldname">Star editor</div><div class="buttons"><button class="btn slim" id="add">Place star</button><button class="btn alt slim" id="move">Move star</button><button class="btn alt slim" id="erase">Erase star</button><button class="btn alt slim" id="path">New line</button><button class="btn alt slim" id="undo">Undo / Backspace</button><button class="btn alt slim" id="clear">Clear</button></div><p class="hint">You choose the star positions. Tap anywhere in the artwork. Start a new line to create independent constellation shapes. Your canvas starts completely empty.</p></div><div class="status" id="status" role="status">Upload a background to begin, then tap the card to place your first star.</div></div></div></section>
 <section class="page" id="mine"><div class="eyebrow">Your collection</div><h1 class="page-heading">My Mikrokosmos</h1><div class="panel"><h2>Your saved creations</h2><p>Cards you download are saved here too, in this browser on this device. No account is needed. Clearing your browser data, switching devices, or using private browsing can remove these saved cards—keep your downloaded files safe.</p><div id="my-cards" class="my-cards"><p class="hint">Your collection will appear here after you download a card.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div></section>
 <section class="page" id="submissions" aria-labelledby="submit-heading">
-  <div class="submission-sky" id="submission-sky" aria-hidden="true"></div>
+  <div class="submission-sky" id="submission-sky" role="group" aria-label="Participation stars"></div>
+  <div class="submission-star-tooltip" id="submission-star-tooltip" hidden aria-hidden="true"></div>
   <div class="submission-content">
     <div class="eyebrow">Every light matters</div>
     <h1 class="page-heading" id="submit-heading">Light Up Mikrokosmos</h1>
@@ -408,6 +413,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="submission-colors-label">Choose your purple</div>
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="submission-preview-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
+    <div class="submission-identity"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">This name will appear when someone hovers over or taps your star. Leave blank to stay anonymous.</p></div>
     <button class="btn submission-light" type="button" id="submission-light" disabled>Light my star <span aria-hidden="true">✦</span></button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
     <p class="submission-note">Preview mode: screenshots stay on your device and are not sent or verified. Your stars appear immediately in your own browser. No accounts, points or rewards.</p>
@@ -1160,13 +1166,33 @@ render();
   const light=document.getElementById('submission-light'), status=document.getElementById('submission-status');
   const preview=document.getElementById('submission-preview-star'), name=document.getElementById('submission-color-name');
   const typeButtons=[...document.querySelectorAll('[data-proof-type]')];
+  const identity=document.getElementById('submission-name'), tooltip=document.getElementById('submission-star-tooltip'), section=document.getElementById('submissions');
+  const cleanName=v=>typeof v==='string'?v.trim().slice(0,40):'';
+  let activeStar=null;
+  function hideName(){tooltip.hidden=true;activeStar=null}
+  function showName(el,label){
+    activeStar=el;tooltip.textContent=label;tooltip.hidden=false;
+    const b=section.getBoundingClientRect(),r=el.getBoundingClientRect(),w=tooltip.offsetWidth/2;
+    tooltip.style.left=Math.max(w+6,Math.min(b.width-w-6,r.left+r.width/2-b.left))+'px';
+    const above=r.top-b.top-4;
+    tooltip.style.top=(above>=tooltip.offsetHeight?above:r.bottom-b.top+tooltip.offsetHeight+4)+'px';
+  }
+  section.addEventListener('click',e=>{if(!e.target.closest('.submission-star'))hideName()});
+  window.addEventListener('resize',hideName);
   const storageKey='mikrokosmos-participation-stars-v1';
   // Shared stars can be added here from future confirmed campaign totals. Local preview stars are not shared.
   const sharedStars=[];
   let stars=[],selected=6,kind='',file=null;
   try{const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(stored))stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300)}catch(e){}
   function paint(p,newStar=false){
-    const el=document.createElement('span');el.className='submission-star'+(newStar?' just-lit':'');
+    const el=document.createElement('button');el.type='button';el.className='submission-star'+(newStar?' just-lit':'');
+    const label=cleanName(p.name)||'Anonymous ARMY';
+    el.setAttribute('aria-label','Star by '+label);
+    el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showName(el,label)});
+    el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&document.activeElement!==el)hideName()});
+    el.addEventListener('focus',()=>showName(el,label));el.addEventListener('blur',()=>{if(activeStar===el)hideName()});
+    el.addEventListener('click',()=>showName(el,label));
+    el.addEventListener('keydown',e=>{if(e.key==='Escape')hideName()});
     el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%');
     el.style.setProperty('--size',(p.size||12)+'px');el.style.setProperty('--star-color',p.color);
     el.style.setProperty('--delay',-(p.x%4)+'s');el.style.setProperty('--duration',(3+p.y%3)+'s');
@@ -1184,11 +1210,11 @@ render();
     if(!file||!kind)return;
     // Both actions are worth exactly one symbolic star. No image is read, stored or uploaded.
     const side=Math.random()<.5;
-    const p={x:side?3+Math.random()*23:74+Math.random()*23,y:5+Math.random()*89,size:10+Math.random()*12,color:palette[selected][1]};
+    const p={x:side?3+Math.random()*23:74+Math.random()*23,y:5+Math.random()*89,size:10+Math.random()*12,color:palette[selected][1],name:cleanName(identity.value)};
     stars.push(p);stars=stars.slice(-300);let saved=true;try{localStorage.setItem(storageKey,JSON.stringify(stars))}catch(e){saved=false}
     paint(p,true);if(sky.children.length>sharedStars.length+300)sky.children[sharedStars.length]?.remove();
     status.textContent=saved?'Your star is shining! Thank you for participating.':'Your star is shining for this visit! Browser storage is unavailable.';
-    resetProof();kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
+    resetProof();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
   });
 })();
 
