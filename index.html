@@ -385,6 +385,16 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .home-participation-sky{position:absolute;inset:0 auto 0 50%;width:max(100%,calc(100vw - 20px));transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:-1}
 .home-participation-sky .submission-star{pointer-events:none;cursor:default;opacity:.82}
 .home-participation-sky .submission-star-shape{animation-delay:var(--delay,0s)}
+
+/* Place each participation star once, at a position chosen by its participant. */
+.submission-placement-area{position:relative;min-height:240px;margin:16px 0 0;text-align:center;color:#c9b2df;font-size:12px;pointer-events:none}
+.submission-placement-area span{display:block;padding:10px 12px;pointer-events:none}
+#submissions.is-placing{cursor:crosshair}
+#submissions.is-placing .submission-placement-area{pointer-events:auto;cursor:crosshair;outline:none}
+#submissions.is-placing .submission-placement-area:focus-visible{outline:1px dashed #bfa4e1;outline-offset:-3px}
+#submissions.is-placing .submission-star{pointer-events:none}
+.submission-placement-preview{position:absolute;z-index:3;width:25px;height:25px;background:var(--star-color,#b892ed);clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);transform:translate(-50%,-50%);pointer-events:none;opacity:.7}
+.submission-placement-preview[hidden]{display:none}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
@@ -397,7 +407,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   <div class="world-map-legend"><span><i class="world-legend-muted"></i> Yet to shine</span><span><i class="world-legend-lit">✦</i> Reached #1</span></div>
   <div class="world-count"><strong id="world-shine-count">0</strong><span> countries and regions have reached #1</span></div>
   <p class="world-detail" id="world-shine-detail" aria-live="polite">Loading the world map…</p>
-  <div id="world-shine-list" class="world-shine-list" aria-label="Confirmed number one achievements"></div>
+  <div id="world-shine-list" class="world-shine-list" aria-label="Confirmed number one achievements"></div><p id="world-demo-note" class="world-source">Map preview: Somalia is illuminated for testing, not counted as a confirmed #1.</p>
   <p class="world-source">Campaign achievements · manually updated · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></p>
 </section></section>
 <section class="page" id="shop"><div class="eyebrow">BTS songs, written in starlight</div><div class="shop-header"><div><h1 class="page-heading">Mikrokosmos Shop</h1><p class="lead">Eight astronomical editions inspired by BTS songs. Genuine NASA imagery, individually drawn celestial paths, and the frame of your choice.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><div class="inline-note">The celestial collection is open to explore. Choose a frame, download a card, or create your own constellation.</div><div class="edition-grid" id="edition-grid"></div><p class="shop-hint">Select a celestial edition to watch its constellation illuminate, one star at a time.</p></section>
@@ -420,11 +430,15 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="submission-preview-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
     <div class="submission-identity"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">This name will appear when someone hovers over or taps your star. Leave blank to stay anonymous.</p></div>
-    <button class="btn submission-light" type="button" id="submission-light" disabled>Light my star <span aria-hidden="true">✦</span></button>
+    <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position <span aria-hidden="true">✦</span></button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
     <p class="submission-note">Preview mode: screenshots stay on your device and are not sent or verified. Your stars appear immediately in your own browser. No accounts, points or rewards.</p>
     <p class="submission-hashtag">#LetItShine</p>
   </div>
+  <div id="submission-placement-area" class="submission-placement-area" tabindex="-1" aria-label="Star placement area. Use arrow keys to choose a position, then Enter to place.">
+    <span id="submission-placement-hint">A little piece of our sky, waiting for your light.</span>
+  </div>
+  <span id="submission-placement-preview" class="submission-placement-preview" aria-hidden="true" hidden></span>
 </section>
 <section class="page" id="edition"><div class="edition-bar"><button class="btn alt" id="back-shop">← Back to Mikrokosmos Shop</button><span class="eyebrow" id="edition-number">Celestial edition</span></div><div class="edition-layout"><div class="edition-photo-wrap"><div aria-label="Animated Mikrokosmos photocard preview" class="edition-card" id="edition-card"><div class="edition-image" id="edition-image"></div><div class="edition-shade"></div><svg aria-hidden="true" id="edition-stars" preserveaspectratio="none" viewbox="0 0 100 150"></svg><div class="edition-frame-inner"></div><div class="edition-back" id="edition-back-preview" hidden aria-label="Back of the photocard"><div class="edition-back-inner"><div class="edition-back-heading"><div class="edition-back-eyebrow">Mikrokosmos</div><div class="edition-back-collection">CELESTIAL COLLECTION</div></div><div class="edition-back-ornament" id="edition-back-ornament"></div><div class="edition-back-song" id="back-song">Butterfly</div><div class="edition-back-astro" id="back-astro">Butterfly Nebula · NGC 6302</div><div class="edition-back-divider"></div><div class="edition-back-credit" id="back-credit">NASA · ESA</div><div class="edition-back-footer">#LetItShine</div></div></div><div class="edition-card-top">Mikrokosmos</div><div class="edition-card-bottom"><span id="edition-song">Butterfly</span><small id="edition-object">Butterfly Nebula · NGC 6302</small><small class="edition-hashtag">#LetItShine</small></div></div><div class="edition-playbar"><button class="btn alt" id="preview-edition-front">View front</button><button class="btn alt" id="preview-edition-back">View back</button><button class="btn" id="play-edition">Play the constellation</button><button class="btn alt" id="reset-edition">Show complete</button></div></div><div class="panel edition-detail"><p class="eyebrow">Mikrokosmos · Celestial series</p><h2 id="edition-title">Butterfly</h2><div class="edition-name-story"><span class="edition-name-heading">WHY IT HAS THIS NAME</span><p id="edition-copy"></p><a id="edition-naming-source" class="edition-naming-link" target="_blank" rel="noopener noreferrer">Read the original source</a></div><div class="edition-fact"><span>ASTRONOMICAL OBJECT</span><strong id="edition-astro"></strong></div><div class="edition-fact"><span>PHOTOGRAPH CREDIT</span><strong id="edition-credit"></strong></div><label style="margin-top:20px">Choose your frame</label><div class="edition-themes" id="edition-themes"></div><div class="edition-actions"><button class="btn" id="edition-download">Download front PNG</button><button class="btn alt" id="edition-download-back">Download back PNG</button><button class="btn" id="edition-download-animated">Download animated WebM</button></div><p class="hint" id="edition-status" role="status">Press play to see the star-to-star animation.</p><label class="file-note" for="edition-upload">Optional: replace the photograph locally if an image fails to load.</label><input accept="image/jpeg,image/png,image/webp" id="edition-upload" type="file"/><a class="nasa-link" id="edition-nasa" rel="noopener noreferrer" target="_blank">View original NASA photograph and credit ↗</a><p class="hint">The back shows the edition title, astronomical object, source credit and matching frame. Animated WebM records the front with its sequential constellation.</p></div></div></section></main><aside class="music"><strong>Play Mikrokosmos</strong><a href="https://music.apple.com/us/search?term=BTS%20Mikrokosmos" rel="noopener" target="_blank">Apple Music</a><a href="https://open.spotify.com/search/BTS%20Mikrokosmos" rel="noopener" target="_blank">Spotify</a></aside><footer>Independent ARMY fan project. Not affiliated with BTS, NASA, Apple, or Spotify.<br>Astronomical image usage and credits must be reviewed before public distribution.</footer>
 <script>
@@ -1107,22 +1121,26 @@ render();
   // Optional lon/lat can identify an iTunes region omitted from map boundaries.
   const worldNo1Achievements = [
   ];
+  // Temporary visual demonstration; never included in the confirmed achievement total.
+  const worldDemoCountries=[{id:'706',country:'Somalia',lon:46,lat:5.5,demo:true}];
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
-  const entries=new Map(worldNo1Achievements.map(a=>[String(a.id).padStart(3,'0'),a]));
+  const confirmed=new Map(worldNo1Achievements.map(a=>[String(a.id).padStart(3,'0'),a]));
+  const entries=new Map([...worldDemoCountries,...worldNo1Achievements].map(a=>[String(a.id).padStart(3,'0'),a]));
   const dateLabel=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';
-  count.textContent=entries.size;
-  for(const a of entries.values()){
+  count.textContent=confirmed.size;
+  document.getElementById('world-demo-note').hidden=!worldDemoCountries.some(a=>!confirmed.has(a.id));
+  for(const a of confirmed.values()){
     const item=document.createElement('span');item.textContent='✦ '+a.country;
     if(a.date){const date=document.createElement('small');date.textContent=dateLabel(a.date);item.append(date)}
     list.append(item);
   }
-  const defaultText=entries.size?'Select a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
-  const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
+  const defaultText=worldDemoCountries.some(a=>!confirmed.has(a.id))?'Map preview: Somalia is illuminated for testing only. Not a confirmed #1.':confirmed.size?'Select a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
+  const info=(name,a)=>{detail.textContent=a?.demo?name+' · Map preview only, not a confirmed #1':a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
   const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=reject;document.head.append(el)});
   const NS='http://www.w3.org/2000/svg';
   const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
-  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
+  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?.demo?', map preview only':a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?.demo?' · Preview':a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
   Promise.all([
     loadScript('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js'),
     loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),
@@ -1188,7 +1206,9 @@ render();
   const storageKey='mikrokosmos-participation-stars-v1';
   // Shared stars can be added here from future confirmed campaign totals. Local preview stars are not shared.
   const sharedStars=[];
-  let stars=[],selected=6,kind='',file=null;
+  let stars=[],selected=6,kind='',file=null,pending=null;
+  const placementArea=document.getElementById('submission-placement-area'), placementHint=document.getElementById('submission-placement-hint'), ghost=document.getElementById('submission-placement-preview');
+  let keyboardPoint=null;
   try{const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(stored))stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300)}catch(e){}
   function paint(p,newStar=false){
     const el=document.createElement('button');el.type='button';el.className='submission-star'+(newStar?' just-lit':'');
@@ -1217,20 +1237,57 @@ render();
   function choose(i){selected=i;picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));preview.style.setProperty('--star-color',palette[i][1]);name.textContent=palette[i][0]}
   palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='submission-swatch';b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>choose(i));picker.append(b)});
   choose(selected);
-  function resetProof(){proof.value='';file=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
+  function stopPlacement(){
+    pending=null;keyboardPoint=null;section.classList.remove('is-placing');ghost.hidden=true;
+    placementArea.tabIndex=-1;light.textContent='Choose my star’s position ✦';
+    placementHint.textContent='A little piece of our sky, waiting for your light.';
+  }
+  function resetProof(){stopPlacement();proof.value='';file=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
   typeButtons.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.proofType;resetProof();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
   proof.addEventListener('change',()=>{file=proof.files[0]||null;if(!file)return resetProof();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){resetProof();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
-  light.addEventListener('click',()=>{
-    if(!file||!kind)return;
-    // Both actions are worth exactly one symbolic star. No image is read, stored or uploaded.
-    const side=Math.random()<.5;
-    const p={x:side?3+Math.random()*23:74+Math.random()*23,y:5+Math.random()*89,size:10+Math.random()*12,color:palette[selected][1],name:cleanName(identity.value)};
-    stars.push(p);stars=stars.slice(-300);let saved=true;try{localStorage.setItem(storageKey,JSON.stringify(stars))}catch(e){saved=false}
+  const pointAt=(clientX,clientY)=>{
+    const b=sky.getBoundingClientRect(), mx=17/b.width*100,my=17/b.height*100;
+    return {x:Math.max(mx,Math.min(100-mx,(clientX-b.left)/b.width*100)),y:Math.max(my,Math.min(100-my,(clientY-b.top)/b.height*100))};
+  };
+  function showGhost(point){ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';ghost.style.setProperty('--star-color',pending.color);ghost.hidden=false}
+  function place(point){
+    if(!pending||!file||!kind)return;
+    // One screenshot selection allows one placement. Existing stars have no move controls.
+    const p={...point,size:15,color:pending.color,name:pending.name};
+    stopPlacement();stars.push(p);stars=stars.slice(-300);let saved=true;
+    try{localStorage.setItem(storageKey,JSON.stringify(stars))}catch(e){saved=false}
     paint(p,true);if(sky.children.length>sharedStars.length+300){sky.children[sharedStars.length]?.remove();homeSky.children[sharedStars.length]?.remove()}
-    status.textContent=saved?'Your star is shining! Thank you for participating.':'Your star is shining for this visit! Browser storage is unavailable.';
     resetProof();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
+    status.textContent=saved?'Your star is shining! Its position is now fixed.':'Your star is shining for this visit! Browser storage is unavailable.';
+    placementHint.textContent='Your star is shining. Thank you for participating!';
+  }
+  light.addEventListener('click',()=>{
+    if(pending){stopPlacement();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
+    if(!file||!kind)return;
+    hideName();pending={color:palette[selected][1],name:cleanName(identity.value)};section.classList.add('is-placing');
+    light.textContent='Cancel placement';placementArea.tabIndex=0;
+    status.textContent='Click or tap an open spot in the sky. Once placed, your star cannot be moved.';
+    placementHint.textContent='Tap or click anywhere in the open sky to place your star permanently.';
+    if(matchMedia('(pointer:coarse)').matches)placementArea.scrollIntoView({block:'center',behavior:'smooth'});
+    else placementArea.focus({preventScroll:true});
   });
+  section.addEventListener('pointermove',e=>{if(!pending||e.pointerType==='touch')return;if(e.target.closest('button,input,label')){ghost.hidden=true;return}showGhost(pointAt(e.clientX,e.clientY))});
+  section.addEventListener('pointerleave',()=>{ghost.hidden=true});
+  section.addEventListener('click',e=>{if(!pending||e.target.closest('button,input,label'))return;place(pointAt(e.clientX,e.clientY))});
+  placementArea.addEventListener('keydown',e=>{
+    if(!pending)return;
+    if(e.key==='Escape'){stopPlacement();status.textContent='Placement cancelled.';light.focus();return}
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
+    e.preventDefault();
+    if(!keyboardPoint){const b=placementArea.getBoundingClientRect();keyboardPoint=pointAt(b.left+b.width/2,b.top+b.height/2)}
+    const b=sky.getBoundingClientRect();
+    const x=b.left+keyboardPoint.x*b.width/100,y=b.top+keyboardPoint.y*b.height/100;
+    if(e.key==='Enter'||e.key===' '){place(keyboardPoint);light.focus();return}
+    keyboardPoint=pointAt(x+(e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0),y+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0));showGhost(keyboardPoint);
+  });
+  identity.addEventListener('input',()=>{if(pending)pending.name=cleanName(identity.value)});
+  picker.addEventListener('click',()=>{if(pending){pending.color=palette[selected][1];ghost.style.setProperty('--star-color',pending.color)}});
 })();
 
 </script>
