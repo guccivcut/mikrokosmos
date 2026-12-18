@@ -1,24 +1,19 @@
 <!DOCTYPE html>
-<!-- 2013.06.13 | Seven lights, one sky. APOBANGPO. -->
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Mikrokosmos | An ARMY Project</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Montserrat:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--wine:#9d394a;--paper:#f3edf0;--muted:#d2c7d2;--line:#f9e9f033;--glass:#140e20b9}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#110b1b;color:var(--paper);font-family:'DM Sans',Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f4c2d2;outline-offset:3px}button:disabled{opacity:.48;cursor:default}a{color:#f6ccd2}h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}p{line-height:1.65}small{color:var(--muted)}
-/* The background is an actual NASA/ESA Hubble photograph, never generated art. */
 .background{position:fixed;inset:0;z-index:-3;background:#120b20 url('assets/site-background.jpg') center/cover no-repeat}.background::after{content:'';position:absolute;inset:0;background:rgba(10,5,20,.49)}.shell{max-width:1180px;margin:0 auto;padding:0 25px}
 header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(17,10,26,.40);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.top{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.logo{font:500 29px 'Montserrat',sans-serif;letter-spacing:-1.3px}.nav{display:flex;flex-wrap:wrap;gap:3px}.nav button{background:none;border:0;color:#e2d4df;padding:12px 11px;font-size:12px;border-bottom:2px solid transparent}.nav button.active{border-color:var(--wine);color:#fff}.balance{font-size:12px;color:#f1d8df;border:1px solid #dcc4d055;padding:8px 11px;border-radius:8px;white-space:nowrap}
 .page{display:none;min-height:72vh;padding:46px 0 65px}.page.active{display:block}.eyebrow{font:600 10px 'Montserrat',sans-serif;letter-spacing:2.2px;text-transform:uppercase;color:#e7b2bc}.page-heading{font-size:clamp(40px,6vw,67px);line-height:1;margin:9px 0 15px}.lead{max-width:610px;color:#e4d8e1;font-size:14px}.btn{padding:11px 17px;color:#fff;background:var(--wine);border:1px solid #d48a96;border-radius:7px;font-weight:600;font-size:12px}.btn:hover{background:#af4054}.btn.alt{background:#1c1323a8;border-color:#f4d6e05e}.btn.slim{padding:8px 11px;font-size:11px}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.panel{background:var(--glass);border:1px solid var(--line);border-radius:13px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:23px}.panel h2{font-size:34px;margin:6px 0 12px}.panel p{font-size:13px;color:#ded2df}
 .hero{min-height:430px;display:flex;align-items:center;max-width:800px}.hero h1{font-size:clamp(63px,9vw,108px);line-height:.92;margin:14px 0 23px}.hero p{font-size:15px;max-width:580px}.home-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:20px 0 35px}.step{display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--line);padding:11px 0}.num{font:600 12px 'Montserrat',sans-serif;color:#db8d9c}.step p{margin:0}.inline-note{padding:11px 14px;background:#11091b91;border-left:3px solid var(--wine);font-size:12px;color:#e9d6de}
 .shop-header{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}.shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.shop-card{background:rgba(21,12,28,.78);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:left;color:#fff;min-width:0}.shop-card:hover{border-color:#d994a0}.shop-photo{aspect-ratio:3/4;overflow:hidden;border-radius:5px;background:#201826}.shop-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}.shop-meta{padding:9px 6px 5px;display:flex;align-items:center;justify-content:space-between}.shop-meta strong{font:500 25px 'Cormorant Garamond',serif}.shop-meta span{font-size:10px;color:#d5b8c8}.shop-hint{font-size:11px;color:#d6c4d0;margin-top:17px}
-/* Magic Shop: a little space to make something of your own. */
-/* The Studio is an editor, not an AI mockup. */
 .studio-layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}.preview{position:sticky;top:95px}.preview canvas{display:block;width:100%;max-width:410px;aspect-ratio:2/3;border:1px solid #e6d3e052;border-radius:8px;background:#160d20;touch-action:none;box-shadow:0 15px 35px #0008}.preview .buttons{max-width:430px}.studio-panel{padding:20px}.studio-panel h2{font-size:30px}.field{margin:17px 0}.field label,.field .fieldname{display:block;font-size:12px;color:#f4e7ef;margin-bottom:8px}.field input[type=file],.field select{width:100%;background:#130c1da3;color:#f8ecf5;border:1px solid #ba9aa96b;border-radius:7px;padding:10px;font-size:12px}.field input[type=range]{width:100%;accent-color:var(--wine)}.theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.theme{border:1px solid var(--line);border-radius:8px;padding:7px 4px;background:#19101f99;color:#f0dce9;font-size:10px}.theme.active{border:2px solid #f3d7e6}.borahae-swatch{height:33px;display:block;border-radius:4px;margin-bottom:5px}.hint{font-size:11px;line-height:1.7;color:#cdbbc9}.status{font-size:12px;color:#f1cad5;min-height:25px}
 .formwrap{max-width:700px}.formrow{margin:17px 0}.formrow label{display:block;margin-bottom:6px;font-size:12px}.formrow input:not([type=checkbox]){width:100%;background:#160f21;color:#fff;border:1px solid #9e8295;padding:10px;border-radius:6px}.formrow input[type=checkbox]{margin-right:7px}.music{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;text-align:right;color:#f2e5ee;text-shadow:0 1px 4px #080510,0 0 8px #080510}.music strong{display:block;font-size:11px;font-weight:500;margin-bottom:4px}.music a{font-size:11px;color:#f2e5ee;text-decoration:underline;text-underline-offset:3px}.music a+a{margin-left:10px}.music a:hover,.music a:focus-visible{color:#f3aabc}footer{text-align:center;color:#c6b6bf;border-top:1px solid var(--line);font-size:11px;line-height:1.6;padding:26px 20px 88px}
 @media(max-width:850px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-layout,.home-grid{grid-template-columns:1fr}.preview{position:static}.top{padding:12px 0;gap:8px}.hero{min-height:335px}.page{padding-top:27px}}@media(max-width:480px){.shell{padding:0 14px}.logo{font-size:24px}.nav button{padding:7px 7px;font-size:10px}.balance{font-size:10px}.shop-grid{gap:10px}.shop-meta strong{font-size:21px}.theme-grid{grid-template-columns:repeat(4,1fr)}.music{right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}.hero h1{font-size:65px}footer{padding-bottom:82px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* V4 visual refinements: distinct frame materials, smaller studio and clear controls */
 .background {background-position:center;background-size:cover}
 .page {padding-top:28px}
 .hero{min-height:360px}
@@ -43,7 +38,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @media(max-width:480px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.borahae-swatch{height:64px}.page{padding-top:22px}}
 
 
-/* Celestial editions; original DIY canvas tools retained */
 .edition-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-top:24px}
 .magic-shop-edition{padding:8px;background:rgba(24,16,36,.8);border:1px solid rgba(237,213,238,.23);border-radius:14px;text-align:left;color:#fff;cursor:pointer;transition:transform .2s,border-color .2s;min-width:0}
 .magic-shop-edition:hover{transform:translateY(-3px);border-color:rgba(245,219,251,.8)}
@@ -92,7 +86,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @media(max-width:900px){.edition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.edition-layout{grid-template-columns:1fr;gap:22px}.edition-photo-wrap{max-width:355px}.edition-themes{grid-template-columns:repeat(4,minmax(0,1fr))}.edition-card{max-height:none}}
 @media(max-width:440px){.edition-grid{gap:10px}.edition-thumb-label{font-size:22px}.edition-tile-details{display:block}.edition-tile-details b{display:block;margin-top:5px}.edition-detail{padding:16px!important}.edition-detail h2{font-size:42px}}
 
-/* Mikrokosmos: photograph-aligned constellations */
 
 .edition-mini-stars {
     inset: 0;
@@ -146,13 +139,10 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 }
 
 
-/* Save Me: the personal collection stays in this browser. */
 .my-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}.my-card{border:1px solid #ffffff30;border-radius:12px;background:#160f21b8;padding:9px;min-width:0}.my-card img,.my-card video{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#100a18}.my-card strong{display:block;font-size:12px;margin:9px 0 3px;overflow-wrap:anywhere}.my-card small{display:block;font-size:10px;margin-bottom:7px}.my-card-actions{display:flex;flex-wrap:wrap;gap:5px}.my-card-actions button{padding:6px 8px;font-size:11px}.my-cards .hint{grid-column:1/-1}
-/* Mikrokosmos: Butterfly filaments, softly lit */
 #edition-card.butterfly-edition #edition-stars path{stroke:#fff3e4;stroke-width:.19;opacity:.66;filter:drop-shadow(0 0 .7px #ffe8ca)}
 #edition-card.butterfly-edition #edition-stars circle{opacity:.89;filter:drop-shadow(0 0 .85px #fff5e2)}
 
-/* Frame-selected starlight; Butterfly body and wing filaments share one palette */
 #edition-card #edition-stars path:not(.butterfly-body),
 #edition-card #edition-stars path.butterfly-body {
  stroke:var(--constellation-line,#f8e6d7);
@@ -177,7 +167,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 }
 
 
-/* Edition card back: same colors and dimensions as the front */
 .edition-card { --edition-back-deep:#160e27; --edition-back-soft:#51335e; --constellation-line:#fff4df; --constellation-glow:#d1a6ee; }
 .edition-back[hidden]{display:none!important}
 .edition-back{position:absolute;inset:0;z-index:8;background:radial-gradient(ellipse at 48% 34%,var(--edition-back-soft),var(--edition-back-deep) 68%);display:flex;padding:18px;color:#fff3ed;text-align:center;align-items:stretch;justify-content:center}
@@ -187,7 +176,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-back-inner{position:relative;padding-bottom:42px;border-color:var(--back-border,#d3b8ed)}
 #edition-card .edition-back{color:var(--back-ink,#fff5fa);background:linear-gradient(146deg,#00000024 0%,#00000009 17%,#ffffff16 26%,#ffffff55 33%,#ffffff95 37%,#ffffff35 40%,#ffffff05 45%,#00000028 54%,#00000012 69%,#ffffff0e 77%,#ffffff45 87%,#ffffff15 91%,#00000012 100%),linear-gradient(135deg,var(--back-start) 0%,var(--back-mid) 48%,var(--back-end) 100%)}
 #edition-card .edition-back::after{content:'';position:absolute;inset:3.2% 4.8%;border:1px solid #fff;border-radius:9px;pointer-events:none}
-/* The reverse is one continuous piece of metallic foil, including the edges. */
 #edition-card.is-back{border-width:0;box-shadow:0 16px 50px #0007!important}
 #edition-card.is-back .edition-frame-inner{visibility:hidden}
 #edition-card .edition-back-inner{border:0;box-shadow:none}
@@ -198,7 +186,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 }
 #edition-card .edition-back-divider{display:none}
 #edition-card .edition-back-ornament{font-weight:500}
-/* Align the preview with the exported card's full-height composition. */
 #edition-card .edition-back{container-type:inline-size;padding:0}
 #edition-card .edition-back-inner{position:absolute;inset:0;width:100%;padding:0;--back-title-size:8.67cqw}
 #edition-card .edition-back-heading,#edition-card .edition-back-ornament,#edition-card .edition-back-song,#edition-card .edition-back-astro,#edition-card .edition-back-credit{position:absolute;left:8%;right:8%;width:84%;max-width:none;margin:0;transform:translateY(-50%)}
@@ -222,11 +209,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-back-credit{font-size:10px;color:#e3d7e5;max-width:85%;line-height:1.6}
 .edition-back-footer{font:600 7px Montserrat,Arial,sans-serif;letter-spacing:1.7px;margin-top:45px;color:#e7d6e8;line-height:1.6}
 
-/* Butterfly body follows the nebula's lower-left → upper-right axis */
 .back-butterfly{width:112px;height:150px;max-width:100%;display:block;margin:auto;color:var(--constellation-line);filter:drop-shadow(0 0 6px var(--constellation-glow))}
 .edition-back-ornament:has(.back-butterfly){margin:4px 0 0;line-height:1}
 
-/* Continuous Butterfly constellation — lavender light, 4-point stars, left tilt */
 #edition-stars .moonchild-star,
 .back-butterfly .moonchild-star {
   fill:var(--constellation-star,#fff1df)!important;
@@ -251,13 +236,11 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-name-story #edition-copy{margin:0 0 8px;font-size:14px;line-height:1.7;color:#efe0eb}
 .edition-naming-link{display:inline-block;font-size:11px;text-decoration:underline;text-underline-offset:3px;color:#dbb9e7}
 
-/* Align artwork to the photographed card, not a reduced inner rectangle. */
 #edition-stars{inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;filter:none}
 #edition-stars path:not(.moonchild-star):not(.butterfly-body-fill){stroke-width:.23;opacity:.77;filter:drop-shadow(0 0 1px var(--constellation-glow,#ddd))}
 #edition-stars .moonchild-star{filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
 .back-butterfly{height:150px;width:112px}
 
-/* Zoomed-out photo editions: preserve the original aspect ratio. */
 #edition-card.heart-edition .edition-image,#edition-card.horse-edition .edition-image{background-size:cover;background-position:center}
 #edition-card.heart-edition .edition-image::before,#edition-card.horse-edition .edition-image::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(18px) brightness(.38);transform:scale(1.12)}
 #edition-card.horse-edition .edition-image img{
@@ -296,7 +279,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #edition-card.mountain-edition #edition-stars .we-are-bulletproof-thread{stroke-width:.19;opacity:.77}
 #edition-card.wheel-edition .edition-shade{background:linear-gradient(to bottom,rgba(12,8,22,.26),transparent 25%,transparent 75%,rgba(12,8,22,.35))}
 #edition-card.wheel-edition #edition-stars path:not(.moonchild-star){stroke-width:.19;opacity:.78}
-/* Whalien 52: rotated full galaxy, softly integrated into the card. */
 #edition-card.whale-edition .edition-image{background:#171426;background-size:cover;background-position:center}
 #edition-card.whale-edition .edition-image::before{display:none}
 #edition-card.whale-edition .whale-star-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -305,10 +287,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .edition-thumb.whale-thumb img{position:absolute;left:50%;top:48%;width:151.2%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%) scaleX(-1) rotate(25deg) scaleY(-1);filter:brightness(1.08) saturate(1.18) hue-rotate(8deg);mask-image:radial-gradient(ellipse closest-side,black 91%,transparent 100%)}
 .edition-thumb.whale-thumb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .edition-thumb.whale-thumb:after{background:linear-gradient(transparent 68%,rgba(12,7,20,.56))}
-/* Black Swan: open, flowing wings and tail radiate from the bright body; no oval outline. */
 #edition-card.swan-edition #edition-stars .we-are-bulletproof-thread{stroke-width:.20;opacity:.74;filter:drop-shadow(0 0 .85px var(--constellation-glow))}
 #edition-card.swan-edition #edition-stars .moonchild-star{opacity:.95}
-/* Lights: gentle, independently phased sparkles on all eight celestial editions. */
 #edition-card #edition-stars .moonchild-star{fill:url(#celestial-star-light)!important;stroke:none!important;transform-box:fill-box;transform-origin:center;animation:celestialTwinkle 2.8s ease-in-out infinite;filter:drop-shadow(0 0 1.4px var(--constellation-glow,#ddd))}
 @keyframes celestialTwinkle{
   0%,100%{opacity:.57;transform:scale(.88);filter:drop-shadow(0 0 .65px var(--constellation-glow,#ddd))}
@@ -318,7 +298,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @media(prefers-reduced-motion:reduce){#edition-card #edition-stars .moonchild-star,.edition-back .moonchild-star{animation:none}}
 .itunes-link{font-size:12px;color:#f1d8df;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:color .2s}.itunes-link:hover,.itunes-link:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}.itunes-link:focus-visible{outline:2px solid #f1d8df;outline-offset:3px}@media(max-width:480px){.itunes-link{font-size:10px}}
 
-/* #LetItShine — no panel or extra controls. */
 .let-it-shine{margin:52px 0 18px;text-align:center;padding:20px 0 28px}
 .let-it-shine h2{font-size:clamp(36px,5vw,62px);line-height:1.03;margin:10px 0 8px}
 .world-intro{font-size:13px;color:var(--muted);max-width:540px;margin:0 auto 14px}
@@ -346,7 +325,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @media(prefers-reduced-motion:reduce){.lights-world-spark{animation:none;opacity:1}}
 
 
-/* Submission page: individual purple lights, never connected by lines. */
 .come-to-magic-shop{border:0;background:none;padding:4px 0;color:#efd9ff;font:600 16px 'Montserrat',Arial,sans-serif;display:inline-flex;align-items:center;gap:8px;text-align:left;text-shadow:0 0 12px #ba86ff99}
 .come-to-magic-shop:hover,.come-to-magic-shop:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .come-to-magic-shop span:first-child{font-size:20px;color:#dcbaff}
@@ -382,13 +360,11 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .whalien-name{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%);max-width:min(240px,85%);width:max-content;padding:5px 10px;border-radius:5px;background:#20142eee;color:#f8edff;border:1px solid #a688d277;font-size:12px;overflow-wrap:anywhere;text-align:center;box-shadow:0 2px 12px #0b051c80}.whalien-name[hidden]{display:none}
 @media(min-width:851px){.music{right:24px;bottom:22px}.music strong{font-size:17px;font-weight:600;margin-bottom:6px}.music a{font-size:15px}.music a+a{margin-left:14px}footer{padding-bottom:105px}}
 
-/* Mirror the participation stars on Home without labels or interactive controls. */
 #home{position:relative;isolation:isolate}
 .home-participation-sky{position:absolute;inset:0 auto 0 50%;width:max(100%,calc(100vw - 20px));transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:-1}
 .home-participation-sky .euphoria-star{pointer-events:none;cursor:default;opacity:.82}
 .home-participation-sky .borahae-light{animation-delay:var(--delay,0s)}
 
-/* Place each participation star once, at a position chosen by its participant. */
 .submission-placement-area{position:relative;min-height:240px;margin:16px 0 0;text-align:center;color:#c9b2df;font-size:12px;pointer-events:none}
 .submission-placement-area span{display:block;padding:10px 12px;pointer-events:none}
 #submissions.is-placing{cursor:crosshair}
@@ -400,7 +376,6 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 
 
 
-/* Purple Ocean: a quiet, compact update from the same achievement list as the map. */
 #home .hero{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:clamp(22px,4vw,64px)}
 #home .home-hero-intro{min-width:0}
 #home .hero h1{font-size:clamp(63px,8.4vw,108px)}
@@ -419,11 +394,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .itunes-link{font-size:16px;font-weight:600}
 @media(max-width:950px){#home .hero{grid-template-columns:1fr;gap:20px;align-content:center}#home .hero h1{font-size:clamp(54px,9vw,90px)}.purple-ocean-recent{justify-self:start;max-width:100%;margin:0 0 12px;padding-left:15px}.purple-ocean-recent h2{font-size:23px}.nav button{font-size:12px;padding:8px}.itunes-link{font-size:14px}}
 @media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.itunes-link{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:flex;flex-wrap:wrap;gap:8px 15px}.purple-ocean-recent li{font-size:12px}#world-shine-title{scroll-margin-top:180px}}
-/* Life Goes On: hidden/inactive skies sleep; the archived sky keeps its stars. */
 .mikrokosmos-sleeping .borahae-light,.mikrokosmos-sleeping .lights-world-spark{animation-play-state:paused!important}
 #submissions.campaign-readonly .submission-actions,#submissions.campaign-readonly .pied-piper-purple-label,#submissions.campaign-readonly .submission-colors,#submissions.campaign-readonly .submission-preview,#submissions.campaign-readonly .whalien-whisper,#submissions.campaign-readonly .submission-light{visibility:hidden;pointer-events:none}
 #home .mikrokosmos-goal{font-size:clamp(16px,2vw,22px);line-height:1.5;margin:0;color:#f2dce8;font-weight:500}
-/* Image source and license links use the original edition metadata, not a generic NASA label. */
 #edition-license[hidden],#edition-nasa[hidden],#edition-credit-note[hidden]{display:none!important}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
@@ -503,7 +476,6 @@ function star(c,x,y,size,color,opacity=1){
  c.beginPath();c.moveTo(x,y-size*1.6);c.quadraticCurveTo(x+size*.17,y-size*.17,x+size,y);c.quadraticCurveTo(x+size*.17,y+size*.17,x,y+size*1.6);c.quadraticCurveTo(x-size*.17,y+size*.17,x-size,y);c.quadraticCurveTo(x-size*.17,y-size*.17,x,y-size*1.6);c.fill();c.restore();
 }
 function euphoriaSparkle(x,y,time){if(time===null)return 1;const phase=time/2800*2*Math.PI+x*91.7+y*127.1;return .88+.42*Math.pow((1-Math.cos(phase))/2,3)}
-// Shared foil colors and painting for shop and DIY: original swatch stops are never darkened.
 function innerChildFoil(p){
  const light=p.name==='Moon';
  const common={start:p.a,mid:p.mid,end:p.b,ink:light?'#493353':'#fff5fa','foil-hi':light?'#725878':'#ffffff','foil-low':light?'#372444':'#d7c7df',outline:light?'#3f2b4b':'#32213e',shadow:light?'#ffffff9c':'#180e26d9',border:light?'#76558a':'#fff3e0'};
@@ -523,7 +495,6 @@ function silverSpoonFinish(ctx,x,y,w,h,colors){
  [[0,'#00000024'],[.17,'#00000009'],[.26,'#ffffff16'],[.33,'#ffffff55'],[.37,'#ffffff95'],[.40,'#ffffff35'],[.45,'#ffffff05'],[.54,'#00000028'],[.69,'#00000012'],[.77,'#ffffff0e'],[.87,'#ffffff45'],[.91,'#ffffff15'],[1,'#00000012']].forEach(([at,col])=>sheen.addColorStop(at,col));
  ctx.fillStyle=sheen;ctx.fillRect(x,y,w,h);ctx.restore();
 }
-// One fine white inset rule, with metal extending uninterrupted behind it.
 function paintBackBorder(ctx,w,h){
  ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.beginPath();
  const x=w*.048,y=h*.032,ww=w-2*x,hh=h-2*y;
@@ -616,7 +587,6 @@ $('dlanimated').onclick=async()=>{
 };
 
 paths=[];draw();
-// Refresh only when the studio front is visible, not during reveal or recording.
 if(!reduced){let lastSpark=0;function stillWithYouGlow(now){if(now-lastSpark>=42&&document.getElementById('studio').classList.contains('active')&&side==='front'&&progress===Infinity&&!recordingAnimated&&paths.some(p=>p.length)&&!document.hidden){lastSpark=now;draw(false,now)}requestAnimationFrame(stillWithYouGlow)}requestAnimationFrame(stillWithYouGlow)}
 </script><script id="celestial-app">
 (()=>{
@@ -655,7 +625,6 @@ const records = [
     namingSource: 'https://www.eso.org/public/unitedkingdom/news/eso0925/',
     namingCredit: 'European Southern Observatory',
     type: 'swan',
-    // M17: two swept-back wings, connected feather trails, and a full outer body contour.
     points: [[[86.07,60.23],[81.59,54.3],[77.47,47.67],[74.42,40.93],[73.06,34.42],[73.8,28.72],[76.65,23.14],[80.7,18.84],[85.22,16.74],[88.68,17.33],[91.3,19.65],[92.6,23.37],[92.96,26.4],[91.77,27.79],[90.1,26.05],[88.56,25.12],[87.01,25.7],[86.06,27.91],[84.99,30.93],[83.77,33.6],[82.82,36.74],[82.83,42.21],[84.11,48.26],[86.04,54.65],[86.07,60.23]],[[86.07,60.23],[78.81,53.84],[71.19,44.07],[66.55,35.23],[61.9,27.21],[55.36,22.91],[48.45,20.7],[41.67,21.74],[34.52,25],[26.55,30.47],[19.05,37.09],[13.33,43.95],[9.29,50.47],[6.19,56.4]],[[6.19,56.4],[13.57,58.84],[20.95,57.21],[26.79,53.49],[32.14,48.02]],[[32.14,48.02],[26.55,54.77],[19.52,61.4],[14.4,64.53],[10.71,65]],[[10.71,65],[19.17,67.09],[27.86,65.58],[36.07,60.81],[44.64,54.07]],[[44.64,54.07],[38.21,60.58],[31.67,67.56],[25.95,70.23],[21.19,70.81]],[[21.19,70.81],[29.52,72.67],[38.93,70.12],[48.33,63.95],[57.74,58.02]],[[57.74,58.02],[51.31,64.65],[42.86,71.74],[35.12,74.88]],[[35.12,74.88],[46.19,76.16],[56.9,72.56],[67.62,67.91],[77.62,63.14],[86.07,60.23]],[[86.07,60.23],[76.67,64.65],[66.43,69.42],[56.67,75.23],[47.38,79.88],[37.38,84.88],[27.14,88.14],[18.57,88.37]],[[18.57,88.37],[25,91.63],[32.62,91.16],[39.88,86.98],[45.24,82.56]],[[45.24,82.56],[37.62,89.3],[29.52,94.65],[23.21,97.09],[17.86,97.21]],[[17.86,97.21],[26.55,100.35],[35.95,98.72],[45.24,94.3],[54.17,88.49]],[[54.17,88.49],[47.5,95.7],[38.33,101.74],[29.17,103.14]],[[29.17,103.14],[36.67,105.93],[46.43,103.6],[55.48,97.67],[62.74,93.26]],[[62.74,93.26],[57.14,100.7],[50.6,105.12],[44.52,105.93]],[[44.52,105.93],[54.4,104.42],[62.14,98.02],[68.93,89.42],[76.31,78.26],[82.14,67.91],[86.07,60.23]],[[86.07,60.23],[89.64,67.09],[92.5,76.05],[94.05,85],[93.1,93.49],[89.64,98.65],[83.69,102.77],[75.95,106.22],[66.9,109.25],[56.55,111.49],[46.79,112.9],[38.33,115],[33.93,117.5]]]
   },
 
@@ -771,9 +740,7 @@ let current=0,frame=0,progress=Infinity,raf=0,photoOverride=null,showingEditionB
 function pathToMikrokosmos(){return records[current].points}
 
 function star(x, y, r = 0.62) {
-  // Four-pointed sparkle, NOT a circular dot.
   const a = r * 1.9, b = r * .26;
-  // Anchor each star to its own phase, including while the SVG is redrawn during reveal.
   const phase=((performance.now()/1000+(x*0.137+y*0.193))%2.8+2.8)%2.8;
   return '<path class="moonchild-star" style="animation-delay:-'+phase.toFixed(3)+'s" d="M '+x+' '+(y-a)+
     ' Q '+(x+b)+' '+(y-b)+' '+(x+a)+' '+y+
@@ -783,8 +750,6 @@ function star(x, y, r = 0.62) {
 }
 
 function butterflyBackSVG(){
-  // Preview back uses identical connected trails, left-leaning body,
-  // and four-pointed stars; never circles or disconnected motifs.
   return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="Connected butterfly constellation">'+
     weAreBulletproofPaths(records[0].points,Infinity,true)+
     '</svg>';
@@ -802,7 +767,6 @@ function cubicSegment(path,i){
               c2:[b[0]-(n[0]-a[0])*t,b[1]-(n[1]-a[1])*t]};
 }
 function partialCubic(seg,t){
- // de Casteljau: mathematically exact first part of the cubic at t.
  const mix=(p,q)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
  const ab=mix(seg.a,seg.c1),bc=mix(seg.c1,seg.c2),cd=mix(seg.c2,seg.b);
  const abc=mix(ab,bc),bcd=mix(bc,cd);return {a:seg.a,c1:ab,c2:abc,b:mix(abc,bcd)};
@@ -847,7 +811,6 @@ function whaleStarField(ctx,im,left,top,w,h){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
  const field=document.createElement('canvas');field.width=Math.round(w);field.height=Math.round(h);
  const f=field.getContext('2d');f.fillStyle='#191727';f.fillRect(0,0,w,h);
- // Reuse the outer star fields, not the central galaxy. Preserve aspect ratio.
  for(const [start,flip] of [[0,false],[.82,true]]){
    const sh=ih*.18,sw=iw,sx=(iw-sw)/2;
    f.save();f.translate(0,flip?h:0);if(flip)f.scale(1,-1);
@@ -863,7 +826,6 @@ function horseStarField(ctx,im,left,top,w,h){
  const scale=w/iw,photoH=ih*scale,edge=(h-photoH)/2;
  ctx.save();ctx.translate(left,top);ctx.fillStyle='#171622';ctx.fillRect(0,0,w,h);
  ctx.filter='brightness(89%) saturate(97%)';
- // Mirror the photograph's original upper and lower star fields at native display scale.
  const band=Math.min(ih*.23,Math.max(1,edge/scale+ih*.12));
  ctx.save();ctx.translate(0,edge);ctx.scale(1,-1);
  for(let y=0;y<edge;y+=band*scale)ctx.drawImage(im,0,0,iw,band,0,y,w,band*scale);
@@ -889,7 +851,6 @@ function seaGrade(im){
  }x.putImageData(a,0,0);seaGradeCache.set(im,c);return c;
  }catch(e){return im}
 }
-// Spring Day uses the original portrait star field, without mirrored or generated margins.
 function springPhoto(ctx,im,l,t,w,h){
  const k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;
  ctx.save();ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip();
@@ -901,7 +862,6 @@ function wheelPhoto(ctx,im,l,t,w,h){
  ctx.save();ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip();ctx.filter='brightness(94%) saturate(108%)';
  ctx.drawImage(im,l-(dw-w)*.875,t+(h-dh)/2,dw,dh);ctx.restore();
 }
-// Use the same real-photo portrait crop for the tile, preview and PNG/WebM.
 function mountainPhoto(ctx,im,l,t,w,h){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih),dw=iw*k,dh=ih*k;
  ctx.save();ctx.beginPath();ctx.rect(l,t,w,h);ctx.clip();ctx.filter='brightness(96%) saturate(103%)';
@@ -934,7 +894,6 @@ function moonChildStar(ctx,x,y,sz,col,glow=col,intensity=1){
 }
 function imageReady(src){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 
-/* One canvas renderer for shop PNG front/back and animated front: faithful to on-page star coordinates */
 function editionSlug(){return records[current].song.toLowerCase().replaceAll(/[^a-z0-9]+/g,'-')}
 function framedCanvas(){const c=document.createElement('canvas');c.width=900;c.height=1350;return c}
 function lightsTwinkle(pt,elapsed){if(elapsed===null)return 1;const phase=2*Math.PI*(elapsed/2800+(pt[0]*.137+pt[1]*.193)/2.8);return .88+.42*Math.pow((1-Math.cos(phase))/2,3)}
@@ -1154,9 +1113,6 @@ render();
 <script>
 
 (() => {
-  // Purple Ocean: one more light for each confirmed campaign #1. Use a three-digit ISO numeric ID.
-  // Format: {id:'000',country:'Country name',date:'YYYY-MM-DD'}.
-  // Optional lon/lat can identify an iTunes region omitted from map boundaries.
   const purpleOceanNo1 = [
   ];
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
@@ -1166,7 +1122,6 @@ render();
   const dateLabel=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';
   count.textContent=confirmed.size;
   const recentList=document.getElementById('purple-ocean-recent-list'), recentEmpty=document.getElementById('purple-ocean-recent-empty');
-  // New entries without a time are displayed newest-added first on the same date.
   const recent=[...confirmed.values()].reverse().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
   recentEmpty.hidden=recent.length>0;
   for(const a of recent){
@@ -1251,12 +1206,8 @@ render();
   section.addEventListener('click',e=>{if(!e.target.closest('.euphoria-star'))hideName()});
   window.addEventListener('resize',hideName);
   const storageKey='mikrokosmos-participation-stars-v1';
-  // Mikrokosmos: every light matters. Shared stars can be added here from future confirmed campaign totals. Local preview stars are not shared.
-  // Use only the public project URL and publishable key. Never a service-role key.
   const purpleOceanDatabase={url:'',publishableKey:''};
   const liveMode=Boolean(purpleOceanDatabase.url&&purpleOceanDatabase.publishableKey);
-  // Zero O'Clock: set the actual campaign calendar date (YYYY-MM-DD) before launch.
-  // First midnight UTC+14 to final midnight UTC-12, inclusive of every time zone.
   const campaignDate='';
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   const campaignStart=Number.isFinite(dayStart)?dayStart-14*3600000:-Infinity;
@@ -1296,7 +1247,6 @@ render();
     finally{syncing=false}
   }
   async function sendSharedStar(p){
-    // No screenshot, filename, file bytes or proof details are transmitted.
     const res=await fetch(apiPath('rpc/light_mikrokosmos_star'),{method:'POST',headers,body:JSON.stringify({p_id:p.id,p_x:p.x,p_y:p.y,p_color:p.color,p_name:p.name}),signal:AbortSignal.timeout(15000)});
     if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(String(e.message).includes('capacity reached'))message='The campaign submission limit has been reached.'}catch(e){}throw Error(message)}
     const data=await res.json();const row=Array.isArray(data)?data[0]:data;
@@ -1353,7 +1303,6 @@ render();
   function serendipityPreview(point){ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';ghost.style.setProperty('--star-color',pending.color);ghost.hidden=false}
   async function place(point){
     if(campaignPhase()!=='open'||!pending||!file||!kind||sending)return;
-    // One screenshot selection allows one placement. Existing stars have no move controls.
     const p={...point,size:15,color:pending.color,name:pending.name};
     if(liveMode){retryStar={...p,id:crypto.randomUUID()};lifeGoesOnPlacement();await commitShared();return;}
     lifeGoesOnPlacement();stars.push(p);stars=stars.slice(-300);let saved=true;
@@ -1445,7 +1394,6 @@ render();
   function activity(e){
     if(document.hidden||!document.hasFocus())return;
     const wasIdle=idlePaused||Date.now()-lastActivity>=idleLimit;
-    // Scrolling keeps an active session alive, but after idle only a click/tap or key wakes it.
     if(wasIdle&&e.type==='scroll')return;
     const wasAway=away;away=false;idlePaused=false;lastActivity=Date.now();
     document.documentElement.classList.remove('mikrokosmos-sleeping');
@@ -1457,13 +1405,11 @@ render();
   window.addEventListener('blur',pauseSky);
   window.addEventListener('focus',resumeSky);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseSky();else resumeSky()});
-  // Switching into the Home or Submissions view should fetch only if the sky is stale.
   const navObserver=new MutationObserver(()=>refreshWhenReady(false));
   for(const id of ['home','submissions'])navObserver.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
   applyCampaignPhase();
   if(away)document.documentElement.classList.add('mikrokosmos-sleeping');
   refreshWhenReady(true);
-  // Local clock only: no network request until two minutes of active viewing have elapsed.
   setInterval(()=>{
     const previousPhase=phaseShown;applyCampaignPhase();
     if(!away&&!idlePaused&&Date.now()-lastActivity>=idleLimit){idlePaused=true;document.documentElement.classList.add('mikrokosmos-sleeping')}
