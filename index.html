@@ -466,7 +466,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">This name will appear when someone hovers over or taps your star. Leave blank to stay anonymous.</p></div>
     <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position <span aria-hidden="true">✦</span></button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
-    <p class="submission-note" id="mikrokosmos-submission-note">Preview mode: choose a screenshot to participate; the image stays on your device and is not stored or verified. Stars are currently visible only in your browser.</p><p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p>
+    <p class="submission-note" id="mikrokosmos-submission-note">Preview mode: choose a screenshot to participate; the image stays on your device and is not stored or verified. Stars are currently visible only in your browser.</p><p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p><button class="btn alt slim" id="share-test-stars" type="button" hidden>Share my previous test stars</button>
     <p class="apobangpo">#LetItShine</p>
   </div>
   <div id="submission-placement-area" class="submission-placement-area" tabindex="-1" aria-label="Star placement area. Use arrow keys to choose a position, then Enter to place.">
@@ -1278,7 +1278,8 @@ function YourEyesTell(el,label){
   const purpleOceanDatabase={url:'https://mikrokosmos.guccivcut.workers.dev/api'};
   // Set campaign date here.
   const campaignDate='';
-  const liveMode=Boolean(campaignDate);
+  const liveMode=true;
+  const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   
 // Stores the campaign opening time.
@@ -1314,7 +1315,7 @@ function YouNeverWalkAlone(p,animate=false){
       do{
         const res=await fetch(apiPath('stars?after='+lastSequence),{cache:'no-store',signal:AbortSignal.timeout(15000)});
         if(!res.ok)throw Error('Sky temporarily unavailable');
-        const data=await res.json();page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
+        const data=await res.json();if((data.phase==='preview')!==previewMode)throw Error('The sky has changed. Refresh the page.');page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
@@ -1325,7 +1326,7 @@ function YouNeverWalkAlone(p,animate=false){
   
 // Sends a star to the shared database.
 async function DearMyFriend(p){
-    const res=await fetch(apiPath('stars'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,x:p.x,y:p.y,color:p.color,name:p.name}),signal:AbortSignal.timeout(15000)});
+    const res=await fetch(apiPath('stars?mode='+(previewMode?'preview':'campaign')),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,x:p.x,y:p.y,color:p.color,name:p.name}),signal:AbortSignal.timeout(15000)});
     if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(typeof e.message==='string')message=e.message}catch(e){}throw Error(message)}
     const data=await res.json();const row=Array.isArray(data)?data[0]:data;
     if(!validStar(row)||!row.id)throw Error('The server did not confirm your star. Please retry.');
@@ -1353,7 +1354,7 @@ async function DearMyFriend(p){
     const homeShape=document.createElement('span');homeShape.className='borahae-light';decoration.append(homeShape);HOME.append(decoration);
   }
   if(liveMode){
-    document.getElementById('mikrokosmos-submission-note').textContent='Your screenshot stays on your device and is not uploaded, retained or verified. Your star and optional display name are public. No account needed.';
+    document.getElementById('mikrokosmos-submission-note').textContent=(previewMode?'Testing sky: all test stars will be cleared before launch. ':'')+'Your screenshot stays on your device and is not uploaded, retained or verified. Your star and optional display name are public. No account needed.';
 
   }else [...ourMikrokosmos,...stars].forEach(p=>paint(p));
   window.addEventListener('storage',e=>{if(liveMode)return;
@@ -1362,6 +1363,35 @@ async function DearMyFriend(p){
       stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300);
       LetGo();sky.replaceChildren();HOME.replaceChildren();[...ourMikrokosmos,...stars].forEach(p=>paint(p));
     }catch(e){}
+  });
+  // Shares existing local test stars with the shared sky.
+  const shareTest=document.getElementById('share-test-stars');
+  const importKey='mikrokosmos-preview-import-v1';
+  let importing=false;
+  shareTest.hidden=!previewMode||!stars.length;
+  shareTest.addEventListener('click',async()=>{
+    if(!previewMode||importing||sending)return;
+    if(!confirm('Share your previous test stars and their optional display names with everyone? They will be cleared before launch.'))return;
+    importing=true;shareTest.disabled=true;
+    try{
+      let saved=JSON.parse(localStorage.getItem(importKey)||'null');
+      const fingerprint=JSON.stringify(stars);
+      if(!saved||saved.fingerprint!==fingerprint||!Array.isArray(saved.ids)||saved.ids.length!==stars.length){
+        saved={fingerprint,ids:stars.map(()=>crypto.randomUUID()),done:[]};
+        localStorage.setItem(importKey,JSON.stringify(saved));
+      }
+      if(!Array.isArray(saved.done))saved.done=[];
+      for(let i=0;i<stars.length;i++){
+        if(saved.done.includes(i))continue;
+        const row=await DearMyFriend({...stars[i],id:saved.ids[i],name:Whalien(stars[i].name)});
+        YouNeverWalkAlone(row);
+        saved.done.push(i);localStorage.setItem(importKey,JSON.stringify(saved));
+      }
+      shareTest.hidden=true;
+      status.textContent='Your previous test stars are now shared.';
+      syncPurpleOcean();
+    }catch(e){status.textContent=e.message||'Could not share all test stars. Please retry.'}
+    finally{importing=false;shareTest.disabled=false}
   });
   function choose(i){selected=i;picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));preview.style.setProperty('--star-color',palette[i][1]);name.textContent=palette[i][0]}
   palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='borahae-color';b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>choose(i));picker.append(b)});
@@ -1388,7 +1418,7 @@ function LifeGoesOn(){MovingOn();proof.value='';file=null;retryStar=null;light.d
   
 // Places a participant's star.
 async function MyUniverse(point){
-    if(campaignPhase()!=='open'||!pending||!file||!kind||sending)return;
+    if(campaignPhase()!=='open'||!pending||!file||!kind||sending||importing)return;
     const p={...point,size:15,color:pending.color,name:pending.name};
     if(liveMode){retryStar={...p,id:crypto.randomUUID()};MovingOn();await Stay();return;}
     MovingOn();stars.push(p);stars=stars.slice(-300);let saved=true;
@@ -1401,7 +1431,7 @@ async function MyUniverse(point){
   
 // Confirms and saves a shared star.
 async function Stay(){
-    if(campaignPhase()!=='open'||sending||!retryStar)return;
+    if(campaignPhase()!=='open'||sending||importing||!retryStar)return;
     sending=true;light.disabled=true;typeButtons.forEach(b=>b.disabled=true);
     status.textContent='Lighting your star…';
     try{
@@ -1415,7 +1445,7 @@ async function Stay(){
     }finally{sending=false;typeButtons.forEach(b=>b.disabled=campaignPhase()!=='open'||Boolean(retryStar));if(campaignPhase()!=='open'){light.disabled=true;Tomorrow(true)}}
   }
   light.addEventListener('click',()=>{
-    if(campaignPhase()!=='open'||sending)return;
+    if(campaignPhase()!=='open'||sending||importing)return;
     if(retryStar){Stay();return}
     if(pending){MovingOn();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
     if(!file||!kind)return;
