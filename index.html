@@ -1275,9 +1275,10 @@ function YourEyesTell(el,label){
   window.addEventListener('resize',LetGo);
   const storageKey='mikrokosmos-participation-stars-v1';
   // Holds database connection settings.
-  const purpleOceanDatabase={url:'',publishableKey:''};
-  const liveMode=Boolean(purpleOceanDatabase.url&&purpleOceanDatabase.publishableKey);
+  const purpleOceanDatabase={url:'https://mikrokosmos.guccivcut.workers.dev/api'};
+  // Set campaign date here.
   const campaignDate='';
+  const liveMode=Boolean(campaignDate);
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   
 // Stores the campaign opening time.
@@ -1295,9 +1296,7 @@ const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinit
   const connectionNote=document.getElementById('mikrokosmos-live-status');
   let lastSequence=0,syncing=false,sending=false,retryStar=null;
   const starIds=new Set();
-  const headers={apikey:purpleOceanDatabase.publishableKey,'Content-Type':'application/json'};
-  if(purpleOceanDatabase.publishableKey.startsWith('eyJ'))headers.Authorization='Bearer '+purpleOceanDatabase.publishableKey;
-  const apiPath=path=>purpleOceanDatabase.url.replace(/\/$/,'')+'/rest/v1/'+path;
+  const apiPath=path=>purpleOceanDatabase.url+'/'+path;
   const validStar=p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color);
   
 // Adds a received shared star to the sky.
@@ -1313,9 +1312,9 @@ function YouNeverWalkAlone(p,animate=false){
     try{
       let page;
       do{
-        const res=await fetch(apiPath('mikrokosmos_stars?select=seq,id,x,y,color,name&seq=gt.'+lastSequence+'&order=seq.asc&limit=500'),{headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const res=await fetch(apiPath('stars?after='+lastSequence),{cache:'no-store',signal:AbortSignal.timeout(15000)});
         if(!res.ok)throw Error('Sky temporarily unavailable');
-        page=await res.json();
+        const data=await res.json();page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
@@ -1326,8 +1325,8 @@ function YouNeverWalkAlone(p,animate=false){
   
 // Sends a star to the shared database.
 async function DearMyFriend(p){
-    const res=await fetch(apiPath('rpc/light_mikrokosmos_star'),{method:'POST',headers,body:JSON.stringify({p_id:p.id,p_x:p.x,p_y:p.y,p_color:p.color,p_name:p.name}),signal:AbortSignal.timeout(15000)});
-    if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(String(e.message).includes('capacity reached'))message='The campaign submission limit has been reached.'}catch(e){}throw Error(message)}
+    const res=await fetch(apiPath('stars'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,x:p.x,y:p.y,color:p.color,name:p.name}),signal:AbortSignal.timeout(15000)});
+    if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(typeof e.message==='string')message=e.message}catch(e){}throw Error(message)}
     const data=await res.json();const row=Array.isArray(data)?data[0]:data;
     if(!validStar(row)||!row.id)throw Error('The server did not confirm your star. Please retry.');
     return row;
@@ -1410,7 +1409,6 @@ async function Stay(){
       LifeGoesOn();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
       status.textContent='Your star is shining in our shared sky! Its position is fixed.';
       placementHint.textContent='Your star is shining. Thank you for participating!';
-      syncPurpleOcean();
     }catch(e){
       status.textContent=e.message||'Could not connect. Please retry.';
       light.textContent='Retry lighting my star ✦';light.disabled=false;
@@ -1474,7 +1472,7 @@ function Tomorrow(force=false){
 function YetToCome(force=false){
     Tomorrow();
     if(!liveMode||document.hidden||away||!isViewingSky())return;
-    if(campaignPhase()==='closed'){if(force&&!finalReadDone)syncPurpleOcean(true);return;}
+    if(campaignPhase()==='closed'){if(!finalReadDone&&!idlePaused&&(force||Date.now()-lastSyncAt>=refreshInterval))syncPurpleOcean(true);return;}
     if(canPollSky()&&(force||Date.now()-lastSyncAt>=refreshInterval))syncPurpleOcean();
   }
   
