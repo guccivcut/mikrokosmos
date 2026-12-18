@@ -4,7 +4,7 @@ const fields = "seq,id,x,y,color,name,created_at";
 const capacity = 250000;
 const previewCapacity = 1000;
 
-// Returns the current campaign phase.
+// check if the campaign is open
 function Tomorrow(env, now=Date.now()) {
   const date = env.CAMPAIGN_DATE || "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "preview";
@@ -18,7 +18,7 @@ function reply(request, data, status=200) {
   if (origins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return Response.json(data,{status,headers});
 }
-// Checks the database connection without changing any stars.
+// test the database connection
 async function Awake(env) {
   await env.purpleOceanDatabase.prepare("SELECT seq FROM mikrokosmos_stars ORDER BY seq DESC LIMIT 1").first();
 }
@@ -38,7 +38,7 @@ async function smallJSON(request) {
     return JSON.parse(body+decoder.decode());
   } finally {reader.releaseLock();}
 }
-// Reads a bounded page of shared stars.
+// read up to 500 stars at a time
 async function YouNeverWalkAlone(request, env, url) {
   const phase=Tomorrow(env);
   const after=url.searchParams.get("after")||"0";
@@ -47,7 +47,7 @@ async function YouNeverWalkAlone(request, env, url) {
   const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
   return reply(request,{phase,stars:results});
 }
-// Saves a validated star once, even when a request is retried.
+// save once even if they retry
 async function Stay(request, env, url) {
   if (!origins.has(request.headers.get("Origin"))) return reply(request,{message:"Origin not allowed."},403);
   const phase=Tomorrow(env),mode=url.searchParams.get("mode");
