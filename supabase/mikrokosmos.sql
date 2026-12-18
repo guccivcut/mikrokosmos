@@ -1,5 +1,3 @@
--- Mikrokosmos: shared participation sky. Run once in a dedicated Supabase project.
--- Screenshot files never leave a participant's browser; only public star metadata is stored.
 begin;
 create table if not exists public.mikrokosmos_stars (
   seq bigint generated always as identity primary key,
@@ -15,9 +13,6 @@ revoke all on public.mikrokosmos_stars from public, anon, authenticated;
 grant select on public.mikrokosmos_stars to anon, authenticated;
 drop policy if exists "Our Mikrokosmos public sky" on public.mikrokosmos_stars;
 create policy "Our Mikrokosmos public sky" on public.mikrokosmos_stars for select to anon, authenticated using (true);
--- Anonymous visitors can create a star, but cannot update or delete existing stars.
--- A unique request ID supports safe retries. The global cap bounds public writes.
--- This is a participation feature, not proof verification or abuse-proof voting.
 create or replace function public.light_mikrokosmos_star(p_id uuid,p_x double precision,p_y double precision,p_color text,p_name text)
 returns public.mikrokosmos_stars
 language plpgsql security definer set search_path = ''
@@ -41,5 +36,3 @@ end $$;
 revoke all on function public.light_mikrokosmos_star(uuid,double precision,double precision,text,text) from public, anon, authenticated;
 grant execute on function public.light_mikrokosmos_star(uuid,double precision,double precision,text,text) to anon, authenticated;
 commit;
--- At the end of the event, the organizer can close submissions:
--- revoke execute on function public.light_mikrokosmos_star(uuid,double precision,double precision,text,text) from anon, authenticated;
