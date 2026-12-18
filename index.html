@@ -399,11 +399,31 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .serendipity-placement[hidden]{display:none}
 
 
+
+/* Purple Ocean: a quiet, compact update from the same achievement list as the map. */
+#home .hero{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:clamp(22px,4vw,64px)}
+#home .home-hero-intro{min-width:0}
+#home .hero h1{font-size:clamp(63px,8.4vw,108px)}
+#home .home-grid{grid-template-columns:minmax(0,1fr)}
+#home .home-grid>.panel{max-width:none}
+.purple-ocean-recent{align-self:center;justify-self:end;width:100%;max-width:260px;padding:8px 0 12px 20px;border-left:1px solid #d2b3ec45;text-shadow:0 1px 7px #11091b}
+.purple-ocean-recent h2{font-size:27px;line-height:1.1;margin:10px 0 12px;color:#f5e7ff}
+.purple-ocean-recent ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.purple-ocean-recent li{display:flex;align-items:center;gap:9px;color:#f2e6ff;font-size:14px;overflow-wrap:anywhere}
+.purple-ocean-recent-star{color:#e6c8ff;text-shadow:0 0 9px #d1a0ff;font-size:16px}
+.purple-ocean-recent p{font-size:12px;color:#d4c2e0;margin:8px 0 16px}
+.purple-ocean-map-link{display:inline-block;font-size:12px;color:#e7d0ff;text-decoration:none;margin-top:12px}
+.purple-ocean-map-link:hover,.purple-ocean-map-link:focus-visible{text-decoration:underline;text-underline-offset:4px}
+#world-shine-title{scroll-margin-top:110px}
+.nav button{font-size:13px;padding:12px 9px}
+.itunes-link{font-size:16px;font-weight:600}
+@media(max-width:950px){#home .hero{grid-template-columns:1fr;gap:20px;align-content:center}#home .hero h1{font-size:clamp(54px,9vw,90px)}.purple-ocean-recent{justify-self:start;max-width:100%;margin:0 0 12px;padding-left:15px}.purple-ocean-recent h2{font-size:23px}.nav button{font-size:12px;padding:8px}.itunes-link{font-size:14px}}
+@media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.itunes-link{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:flex;flex-wrap:wrap;gap:8px 15px}.purple-ocean-recent li{font-size:12px}#world-shine-title{scroll-margin-top:180px}}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
 <main class="shell">
-<section class="page active" id="home"><div class="home-participation-sky" id="home-participation-sky" aria-hidden="true"></div><div class="hero"><div><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><button class="come-to-magic-shop" data-go="submissions"><span aria-hidden="true">✦</span> Submit your streaming or buying proof <span aria-hidden="true">↗</span></button></div></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div><div class="panel"><div class="eyebrow">Cosmic creator</div><h2>Choose what to collect.</h2><p>Explore real astronomical photographs inspired by BTS songs, or create a constellation of your own.</p><div class="inline-note">Explore the celestial editions or create your own constellation.</div></div></div><section class="let-it-shine" aria-labelledby="world-shine-title">
+<section class="page active" id="home"><div class="home-participation-sky" id="home-participation-sky" aria-hidden="true"></div><div class="hero"><div class="home-hero-intro"><div class="eyebrow">An ARMY project</div><h1>Mikrokosmos</h1><div class="buttons"><button class="btn" data-go="shop">Browse the collection</button><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><button class="come-to-magic-shop" data-go="submissions"><span aria-hidden="true">✦</span> Submit your streaming or buying proof <span aria-hidden="true">↗</span></button></div><aside class="purple-ocean-recent" aria-labelledby="recent-no1-title"><div class="eyebrow">#LetItShine</div><h2 id="recent-no1-title">Latest #1s on iTunes</h2><ul id="purple-ocean-recent-list" aria-live="polite"></ul><p id="purple-ocean-recent-empty">Waiting for our first #1.</p><a class="purple-ocean-map-link" href="#world-shine-title">See the world light up <span aria-hidden="true">↓</span></a></aside></div><div class="home-grid"><div class="panel"><div class="eyebrow">Project goal</div><h2>Our Goal.</h2><div class="step"><span class="num">01</span><p>xyz</p></div><div class="step"><span class="num">02</span><p>xyz</p></div><div class="step"><span class="num">03</span><p>xyz</p></div></div></div><section class="let-it-shine" aria-labelledby="world-shine-title">
   <div class="eyebrow">One song · One world</div>
   <h2 id="world-shine-title">#LetItShine</h2>
   <p class="world-intro">Every time Mikrokosmos reaches #1 on iTunes in a country or region during our project, another part of our world lights up.</p>
@@ -411,7 +431,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   <div class="world-map-legend"><span><i class="world-legend-muted"></i> Yet to shine</span><span><i class="world-legend-lit">✦</i> Reached #1</span></div>
   <div class="world-count"><strong id="world-shine-count">0</strong><span> countries and regions have reached #1</span></div>
   <p class="world-detail" id="world-shine-detail" aria-live="polite">Loading the world map…</p>
-  <div id="world-shine-list" class="world-shine-list" aria-label="Confirmed number one achievements"></div><p id="world-demo-note" class="world-source">Map preview: test illumination is not included in the confirmed #1 count.</p>
+  <div id="world-shine-list" class="world-shine-list" aria-label="Confirmed number one achievements"></div>
   <p class="world-source">Campaign achievements · manually updated · Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a></p>
 </section></section>
 <section class="page" id="shop"><div class="eyebrow">BTS songs, written in starlight</div><div class="shop-header"><div><h1 class="page-heading">Mikrokosmos Shop</h1><p class="lead">Eight astronomical editions inspired by BTS songs. Genuine NASA imagery, individually drawn celestial paths, and the frame of your choice.</p></div><button class="btn alt" data-go="studio">Create Your Mikrokosmos</button></div><div class="inline-note">The celestial collection is open to explore. Choose a frame, download a card, or create your own constellation.</div><div class="edition-grid" id="edition-grid"></div><p class="shop-hint">Select a celestial edition to watch its constellation illuminate, one star at a time.</p></section>
@@ -1125,28 +1145,35 @@ render();
   // Optional lon/lat can identify an iTunes region omitted from map boundaries.
   const purpleOceanNo1 = [
   ];
-  // Temporary visual demonstration; never included in the confirmed achievement total.
-  const yetToComePreview=[{id:'706',country:'Somalia',lon:46,lat:5.5,demo:true}];
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
-  const entries=new Map([...yetToComePreview,...purpleOceanNo1].map(a=>[String(a.id).padStart(3,'0'),a]));
+  const entries=confirmed;
   const dateLabel=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';
   count.textContent=confirmed.size;
-  document.getElementById('world-demo-note').hidden=!yetToComePreview.some(a=>!confirmed.has(a.id));
+  const recentList=document.getElementById('purple-ocean-recent-list'), recentEmpty=document.getElementById('purple-ocean-recent-empty');
+  // New entries without a time are displayed newest-added first on the same date.
+  const recent=[...confirmed.values()].reverse().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  recentEmpty.hidden=recent.length>0;
+  for(const a of recent){
+    const li=document.createElement('li'), star=document.createElement('span'), country=document.createElement('span');
+    star.className='purple-ocean-recent-star';star.setAttribute('aria-hidden','true');star.textContent='✦';
+    country.textContent=a.country;li.append(star,country);
+    recentList.append(li);
+  }
   for(const a of confirmed.values()){
     const item=document.createElement('span');item.textContent='✦ '+a.country;
     if(a.date){const date=document.createElement('small');date.textContent=dateLabel(a.date);item.append(date)}
     list.append(item);
   }
-  const defaultText=yetToComePreview.some(a=>!confirmed.has(a.id))?'Hover over or tap a country to see its status.':confirmed.size?'Select a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
-  const info=(name,a)=>{detail.textContent=a?.demo?name+' · Map preview only, not a confirmed #1':a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
+  const defaultText=confirmed.size?'Hover over or tap a country to see its achievement status.':'The sky is waiting for our first confirmed #1.';
+  const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
   const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=()=>{el.remove();reject(Error('Map script unavailable'))};document.head.append(el)});
   const loadLibrary=(key,primary,backup)=>window[key]?Promise.resolve():loadScript(primary).catch(()=>loadScript(backup));
   const fetchMap=url=>fetch(url).then(r=>{if(!r.ok)throw Error('Map data unavailable');return r.json()});
   const NS='http://www.w3.org/2000/svg';
   const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
-  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?.demo?', map preview only':a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?.demo?' · Preview':a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)detail.textContent=defaultText});el.addEventListener('blur',()=>{detail.textContent=defaultText});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
+  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)detail.textContent=defaultText});el.addEventListener('blur',()=>{detail.textContent=defaultText});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
   Promise.all([
     loadLibrary('d3','https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js','https://unpkg.com/d3@7.9.0/dist/d3.min.js'),
     loadLibrary('topojson','https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js','https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js'),
@@ -1176,14 +1203,6 @@ render();
       else positions.forEach(([x,y],i)=>spark(x,y,2.1+(i%3)*.55,Math.floor(x+y)+i*7));
     }
     for(const [id,a] of entries)if(!seen.has(id)&&Number.isFinite(a.lon)&&Number.isFinite(a.lat))marker(projection([a.lon,a.lat]),a.country,a);
-    // Make the temporary demonstration easy to find even on a small mobile map.
-    for(const a of yetToComePreview){
-      if(confirmed.has(a.id))continue;
-      const xy=projection([a.lon,a.lat]);if(!xy)continue;
-      const [x,y]=xy;
-      spark(x,y,6.5,8);
-
-    }
     detail.textContent=defaultText;
   }).catch(()=>{detail.textContent='The map could not load. Confirmed achievements are listed below.';svg.hidden=true;svg.style.display='none'});
 })();
