@@ -1,0 +1,20 @@
+{
+  "name": "mikrokosmos",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "purpleOceanDatabase",
+      "database_name": "mikrokosmos-stars",
+      "database_id": "7ec953ba-b95c-4503-a296-1196338256da"
+    }
+  ]
+}
