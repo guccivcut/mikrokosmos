@@ -456,7 +456,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="whalien-whisper"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">This name will appear when someone hovers over or taps your star. Leave blank to stay anonymous.</p></div>
     <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position <span aria-hidden="true">✦</span></button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
-    <p class="submission-note">Preview mode: screenshots stay on your device and are not sent or verified. Your stars appear immediately in your own browser. No accounts, points or rewards.</p>
+    <p class="submission-note" id="mikrokosmos-submission-note">Preview mode: choose a screenshot to participate; the image stays on your device and is not stored or verified. Stars are currently visible only in your browser.</p><p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p>
     <p class="apobangpo-tag">#LetItShine</p>
   </div>
   <div id="submission-placement-area" class="submission-placement-area" tabindex="-1" aria-label="Star placement area. Use arrow keys to choose a position, then Enter to place.">
@@ -1238,7 +1238,44 @@ render();
   window.addEventListener('resize',hideName);
   const storageKey='mikrokosmos-participation-stars-v1';
   // Mikrokosmos: every light matters. Shared stars can be added here from future confirmed campaign totals. Local preview stars are not shared.
+  // Use only the public project URL and publishable key. Never a service-role key.
+  const purpleOceanDatabase={url:'',publishableKey:''};
+  const liveMode=Boolean(purpleOceanDatabase.url&&purpleOceanDatabase.publishableKey);
   const ourMikrokosmos=[];
+  const connectionNote=document.getElementById('mikrokosmos-live-status');
+  let lastSequence=0,syncing=false,sending=false,retryStar=null;
+  const starIds=new Set();
+  const headers={apikey:purpleOceanDatabase.publishableKey,'Content-Type':'application/json'};
+  if(purpleOceanDatabase.publishableKey.startsWith('eyJ'))headers.Authorization='Bearer '+purpleOceanDatabase.publishableKey;
+  const apiPath=path=>purpleOceanDatabase.url.replace(/\/$/,'')+'/rest/v1/'+path;
+  const validStar=p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color);
+  function acceptShared(p,animate=false){
+    if(!validStar(p)||!p.id||starIds.has(p.id))return;
+    starIds.add(p.id);ourMikrokosmos.push(p);paint(p,animate);
+  }
+  async function syncPurpleOcean(){
+    if(!liveMode||syncing||document.hidden)return;
+    syncing=true;
+    try{
+      let page;
+      do{
+        const res=await fetch(apiPath('mikrokosmos_stars?select=seq,id,x,y,color,name&seq=gt.'+lastSequence+'&order=seq.asc&limit=500'),{headers,cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if(!res.ok)throw Error('Sky temporarily unavailable');
+        page=await res.json();
+        for(const p of page){acceptShared(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
+      }while(page.length===500);
+      connectionNote.hidden=true;
+    }catch(e){connectionNote.hidden=false;connectionNote.textContent='The shared sky is reconnecting.'}
+    finally{syncing=false}
+  }
+  async function sendSharedStar(p){
+    // No screenshot, filename, file bytes or proof details are transmitted.
+    const res=await fetch(apiPath('rpc/light_mikrokosmos_star'),{method:'POST',headers,body:JSON.stringify({p_id:p.id,p_x:p.x,p_y:p.y,p_color:p.color,p_name:p.name}),signal:AbortSignal.timeout(15000)});
+    if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(String(e.message).includes('capacity reached'))message='The campaign submission limit has been reached.'}catch(e){}throw Error(message)}
+    const data=await res.json();const row=Array.isArray(data)?data[0]:data;
+    if(!validStar(row)||!row.id)throw Error('The server did not confirm your star. Please retry.');
+    return row;
+  }
   let stars=[],selected=6,kind='',file=null,pending=null;
   const dimpleSky=document.getElementById('submission-placement-area'), placementHint=document.getElementById('submission-placement-hint'), ghost=document.getElementById('submission-placement-preview');
   let keyboardPoint=null;
@@ -1259,8 +1296,11 @@ render();
     const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
     const homeShape=document.createElement('span');homeShape.className='borahae-light';decoration.append(homeShape);homeSweetHOME.append(decoration);
   }
-  [...ourMikrokosmos,...stars].forEach(p=>paint(p));
-  window.addEventListener('storage',e=>{
+  if(liveMode){
+    document.getElementById('mikrokosmos-submission-note').textContent='Your screenshot stays on your device and is not uploaded, retained or verified. Your star and optional display name are public. No account needed.';
+    syncPurpleOcean();setInterval(syncPurpleOcean,20000+Math.random()*10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPurpleOcean()});
+  }else [...ourMikrokosmos,...stars].forEach(p=>paint(p));
+  window.addEventListener('storage',e=>{if(liveMode)return;
     if(e.key!==storageKey&&e.key!==null)return;
     try{const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(stored))return;
       stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300);
@@ -1275,8 +1315,8 @@ render();
     dimpleSky.tabIndex=-1;light.textContent='Choose my star’s position ✦';
     placementHint.textContent='A little piece of our sky, waiting for your light.';
   }
-  function resetProof(){lifeGoesOnPlacement();proof.value='';file=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
-  typeButtons.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.proofType;resetProof();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
+  function resetProof(){lifeGoesOnPlacement();proof.value='';file=null;retryStar=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
+  typeButtons.forEach(b=>b.addEventListener('click',()=>{if(sending||retryStar)return;kind=b.dataset.proofType;resetProof();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
   proof.addEventListener('change',()=>{file=proof.files[0]||null;if(!file)return resetProof();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){resetProof();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
   const zeroOClockPosition=(clientX,clientY)=>{
@@ -1284,10 +1324,11 @@ render();
     return {x:Math.max(mx,Math.min(100-mx,(clientX-b.left)/b.width*100)),y:Math.max(my,Math.min(100-my,(clientY-b.top)/b.height*100))};
   };
   function serendipityPreview(point){ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';ghost.style.setProperty('--star-color',pending.color);ghost.hidden=false}
-  function place(point){
-    if(!pending||!file||!kind)return;
+  async function place(point){
+    if(!pending||!file||!kind||sending)return;
     // One screenshot selection allows one placement. Existing stars have no move controls.
     const p={...point,size:15,color:pending.color,name:pending.name};
+    if(liveMode){retryStar={...p,id:crypto.randomUUID()};lifeGoesOnPlacement();await commitShared();return;}
     lifeGoesOnPlacement();stars.push(p);stars=stars.slice(-300);let saved=true;
     try{localStorage.setItem(storageKey,JSON.stringify(stars))}catch(e){saved=false}
     paint(p,true);if(sky.children.length>ourMikrokosmos.length+300){sky.children[ourMikrokosmos.length]?.remove();homeSweetHOME.children[ourMikrokosmos.length]?.remove()}
@@ -1295,7 +1336,24 @@ render();
     status.textContent=saved?'Your star is shining! Its position is now fixed.':'Your star is shining for this visit! Browser storage is unavailable.';
     placementHint.textContent='Your star is shining. Thank you for participating!';
   }
+  async function commitShared(){
+    if(sending||!retryStar)return;
+    sending=true;light.disabled=true;typeButtons.forEach(b=>b.disabled=true);
+    status.textContent='Lighting your star…';
+    try{
+      const row=await sendSharedStar(retryStar);acceptShared(row,true);
+      resetProof();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
+      status.textContent='Your star is shining in our shared sky! Its position is fixed.';
+      placementHint.textContent='Your star is shining. Thank you for participating!';
+      syncPurpleOcean();
+    }catch(e){
+      status.textContent=e.message||'Could not connect. Please retry.';
+      light.textContent='Retry lighting my star ✦';light.disabled=false;
+    }finally{sending=false;typeButtons.forEach(b=>b.disabled=Boolean(retryStar))}
+  }
   light.addEventListener('click',()=>{
+    if(sending)return;
+    if(retryStar){commitShared();return}
     if(pending){lifeGoesOnPlacement();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
     if(!file||!kind)return;
     hideName();pending={color:palette[selected][1],name:whalienWhisper(identity.value)};section.classList.add('is-placing');
