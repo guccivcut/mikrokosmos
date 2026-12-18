@@ -488,7 +488,12 @@ const themes=[
 {name:'APOBANGPO',a:'#c8a0ff',b:'#251047',star:'#f6eaff',mid:'#7331ce',line:'#d4b4ff'}];
 const pages=[...document.querySelectorAll('.page')];
 // Switches between website pages.
-function Telepathy(p){pages.forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0);if(p==='studio')DreamGlow()}
+function Telepathy(p){
+  pages.forEach(x=>x.classList.toggle('active',x.id===p));
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  window.scrollTo(0,0);
+  if(p==='studio')DreamGlow()
+}
 document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>Telepathy(b.dataset.page||b.dataset.go)));
 let studioBackMessage='';
 let theme=0,side='front',tool='add',paths=[],bg=null,guide=null,showGuide=false,blur=3,dragging=null,raf=0,progress=Infinity;
@@ -496,7 +501,22 @@ $('themes').innerHTML=themes.map((t,i)=>`<button class="theme ${i===0?'active':'
 document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=Number(b.dataset.theme);document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('active',x===b));DreamGlow()});
 
 // Loads an uploaded image.
-function Begin(file,callback){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type))return report('Upload JPG, PNG or WebP.');const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);callback(im);DreamGlow()};im.onerror=()=>{URL.revokeObjectURL(url);report('The image could not be opened.')};im.src=url}
+function Begin(file,callback){
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type))return report('Upload JPG, PNG or WebP.');
+
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    URL.revokeObjectURL(url);
+    callback(im);
+    DreamGlow()
+  };
+  im.onerror=()=>{
+    URL.revokeObjectURL(url);
+    report('The image could not be opened.')
+  };
+  im.src=url
+}
 $('bgfile').onchange=e=>Begin(e.target.files[0],im=>{bg=im;report('Background loaded. It will be included in front PNG exports.')});$('guidefile').onchange=e=>Begin(e.target.files[0],im=>{guide=im;showGuide=true;report('New tracing guide loaded. It will not appear in the downloaded card.')});$('showguide').onclick=()=>{showGuide=!showGuide;$('showguide').textContent='Show tracing guide: '+(showGuide?'on':'off');DreamGlow()};$('blur').oninput=e=>{blur=+e.target.value;$('blurval').textContent=blur;DreamGlow()};
 $('seebg').onclick=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg=im;report('Local NASA background loaded.');DreamGlow()};im.onerror=()=>report('Site background not found in assets/. Use Upload background to select a photo from your device.');im.src='assets/site-background.jpg'};
 $('front').onclick=()=>{side='front';DreamGlow()};$('back').onclick=()=>{side='back';DreamGlow()};
@@ -573,7 +593,14 @@ C.addEventListener('pointerdown',e=>{if(side!=='front')return;const p=pos(e);if(
 function pickTool(t){tool=t;['add','move','erase'].forEach(k=>$(k).className=k===t?'btn slim':'btn alt slim');report(t==='add'?'Tap anywhere to place a star.':t==='move'?'Drag any star to reposition it.':'Tap a star to remove it.')}
 ['add','move','erase'].forEach(k=>$(k).onclick=()=>pickTool(k));$('path').onclick=()=>{if(!paths.length||paths.at(-1).length)paths.push([]);report('New independent line ready.')};
 // Removes the last constellation point.
-function FilmOut(){if(!paths.length)return;if(paths.at(-1).length===0)paths.pop();if(paths.length)paths.at(-1).pop();if(paths.length&&paths.at(-1).length===0)paths.pop();DreamGlow()}$('undo').onclick=FilmOut;$('clear').onclick=()=>{paths=[];DreamGlow();report('Canvas cleared. Start with any star location.')};document.addEventListener('keydown',e=>{if((e.key==='Backspace'||e.key==='Delete')&&document.activeElement===C){e.preventDefault();FilmOut()}});
+function FilmOut(){
+  if(!paths.length)return;
+  if(paths.at(-1).length===0)paths.pop();
+  if(paths.length)paths.at(-1).pop();
+  if(paths.length&&paths.at(-1).length===0)paths.pop();
+  DreamGlow()
+}
+$('undo').onclick=FilmOut;$('clear').onclick=()=>{paths=[];DreamGlow();report('Canvas cleared. Start with any star location.')};document.addEventListener('keydown',e=>{if((e.key==='Backspace'||e.key==='Delete')&&document.activeElement===C){e.preventDefault();FilmOut()}});
 
 // Animates the custom constellation.
 function PermissionToDance(){cancelAnimationFrame(raf);side='front';const n=paths.reduce((s,p)=>s+p.length,0);if(!n){report('Place stars first to animate your constellation.');DreamGlow();return}let start=performance.now();function tick(now){let elapsed=(now-start)/650;progress=Math.min(n,elapsed);DreamGlow();if(elapsed<n){raf=requestAnimationFrame(tick)}else{progress=Infinity;DreamGlow()}}progress=0;raf=requestAnimationFrame(tick)}$('play').onclick=PermissionToDance;
@@ -1404,7 +1431,12 @@ async function DearMyFriend(p){
   }
   
 // Resets the proof selection and placement controls.
-function LifeGoesOn(){MovingOn();proof.value='';file=null;retryStar=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
+function LifeGoesOn(){
+    MovingOn();
+    proof.value='';file=null;retryStar=null;
+    light.disabled=true;
+    fileLabel.textContent='Choose a streaming or buying screenshot.'
+  }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
   proof.addEventListener('change',()=>{if(campaignPhase()!=='open'){proof.value='';return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
@@ -1414,7 +1446,11 @@ function LifeGoesOn(){MovingOn();proof.value='';file=null;retryStar=null;light.d
     return {x:Math.max(mx,Math.min(100-mx,(clientX-b.left)/b.width*100)),y:Math.max(my,Math.min(100-my,(clientY-b.top)/b.height*100))};
   };
   // Previews a star before placement.
-  function Serendipity(point){ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';ghost.style.setProperty('--star-color',pending.color);ghost.hidden=false}
+  function Serendipity(point){
+    ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';
+    ghost.style.setProperty('--star-color',pending.color);
+    ghost.hidden=false
+  }
   
 // Places a participant's star.
 async function MyUniverse(point){
