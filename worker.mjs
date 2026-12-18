@@ -2,6 +2,7 @@ const origins = new Set(["https://guccivcut.github.io", "https://mikrokosmos.guc
 const colors = new Set(["#e4c8ff","#cfb3ff","#bea0ed","#a9a0f8","#d598ef","#bd87cc","#b892ed","#a57aef","#8e83eb","#9f68c9","#8d55dd","#cf75ee","#ae65b8","#9860a8","#7864d4","#764cbd","#e9dfff","#dea5eb"]);
 const fields = "seq,id,x,y,color,name,created_at";
 const capacity = 250000;
+const previewCapacity = 1000;
 
 // Returns the current campaign phase.
 function Tomorrow(env, now=Date.now()) {
@@ -42,23 +43,25 @@ async function YouNeverWalkAlone(request, env, url) {
   const phase=Tomorrow(env);
   const after=url.searchParams.get("after")||"0";
   if (!/^\d{1,12}$/.test(after)||!Number.isSafeInteger(Number(after))) return reply(request,{message:"Invalid star cursor."},400);
-  if (phase==="preview"||phase==="before") return reply(request,{phase,stars:[]});
+  if (phase==="before") return reply(request,{phase,stars:[]});
   const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
   return reply(request,{phase,stars:results});
 }
 // Saves a validated star once, even when a request is retried.
-async function Stay(request, env) {
+async function Stay(request, env, url) {
   if (!origins.has(request.headers.get("Origin"))) return reply(request,{message:"Origin not allowed."},403);
-  if (Tomorrow(env)!=="open") return reply(request,{message:"Shared submissions are not open."},403);
+  const phase=Tomorrow(env),mode=url.searchParams.get("mode");
+  if (!((phase==="preview"&&mode==="preview")||(phase==="open"&&mode==="campaign"))) return reply(request,{message:"Shared submissions are not open for this version of the sky."},403);
   if (!(request.headers.get("Content-Type")||"").toLowerCase().startsWith("application/json")) return reply(request,{message:"Expected JSON."},415);
   let p;
   try {p=await smallJSON(request);} catch {return reply(request,{message:"Invalid submission."},400);}
   if (!p||typeof p.id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.id)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>100||p.y<0||p.y>100||!colors.has(p.color)||typeof p.name!=="string"||p.name.length>40) return reply(request,{message:"Invalid star."},400);
   const id=p.id.toLowerCase(),name=p.name.replace(/[\u0000-\u001f\u007f]/g,"").trim();
-  if (Tomorrow(env)!=="open") return reply(request,{message:"Shared submissions are not open."},403);
+  if (Tomorrow(env)!==phase) return reply(request,{message:"The sky has changed. Refresh the page."},403);
   const db=env.purpleOceanDatabase;
+  const limit=phase==="preview"?previewCapacity:capacity;
   const [,read]=await db.batch([
-    db.prepare("INSERT INTO mikrokosmos_stars(id,x,y,color,name) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM mikrokosmos_stars WHERE id=?) AND COALESCE((SELECT MAX(seq) FROM mikrokosmos_stars),0) < ? ON CONFLICT(id) DO NOTHING").bind(id,p.x,p.y,p.color,name,id,capacity),
+    db.prepare("INSERT INTO mikrokosmos_stars(id,x,y,color,name) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM mikrokosmos_stars WHERE id=?) AND COALESCE((SELECT MAX(seq) FROM mikrokosmos_stars),0) < ? ON CONFLICT(id) DO NOTHING").bind(id,p.x,p.y,p.color,name,id,limit),
     db.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE id=?").bind(id)
   ]);
   const row=read.results[0];
@@ -79,7 +82,7 @@ export default {
         return reply(request,{connected:true,table:"mikrokosmos_stars"});
       }
       if (url.pathname==="/api/stars"&&request.method==="GET") return await YouNeverWalkAlone(request,env,url);
-      if (url.pathname==="/api/stars"&&request.method==="POST") return await Stay(request,env);
+      if (url.pathname==="/api/stars"&&request.method==="POST") return await Stay(request,env,url);
       return reply(request,{message:"Not found."},404);
     } catch {
       return reply(request,url.pathname==="/api/health"?{connected:false}:{message:"The shared sky is temporarily unavailable. Please retry."},503);
