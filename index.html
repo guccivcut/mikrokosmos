@@ -419,6 +419,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .itunes-link{font-size:16px;font-weight:600}
 @media(max-width:950px){#home .hero{grid-template-columns:1fr;gap:20px;align-content:center}#home .hero h1{font-size:clamp(54px,9vw,90px)}.purple-ocean-recent{justify-self:start;max-width:100%;margin:0 0 12px;padding-left:15px}.purple-ocean-recent h2{font-size:23px}.nav button{font-size:12px;padding:8px}.itunes-link{font-size:14px}}
 @media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.itunes-link{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:flex;flex-wrap:wrap;gap:8px 15px}.purple-ocean-recent li{font-size:12px}#world-shine-title{scroll-margin-top:180px}}
+/* Life Goes On: hidden/inactive skies sleep; the archived sky keeps its stars. */
+.mikrokosmos-sleeping .borahae-light,.mikrokosmos-sleeping .lights-world-spark{animation-play-state:paused!important}
+#submissions.campaign-readonly .submission-actions,#submissions.campaign-readonly .pied-piper-purple-label,#submissions.campaign-readonly .submission-colors,#submissions.campaign-readonly .submission-preview,#submissions.campaign-readonly .whalien-whisper,#submissions.campaign-readonly .submission-light{visibility:hidden;pointer-events:none}
 </style></head><body>
 <div aria-hidden="true" class="background"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="itunes-link" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
@@ -1241,6 +1244,17 @@ render();
   // Use only the public project URL and publishable key. Never a service-role key.
   const purpleOceanDatabase={url:'',publishableKey:''};
   const liveMode=Boolean(purpleOceanDatabase.url&&purpleOceanDatabase.publishableKey);
+  // Zero O'Clock: set the actual campaign calendar date (YYYY-MM-DD) before launch.
+  // First midnight UTC+14 to final midnight UTC-12, inclusive of every time zone.
+  const campaignDate='';
+  const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
+  const campaignStart=Number.isFinite(dayStart)?dayStart-14*3600000:-Infinity;
+  const campaignEnd=Number.isFinite(dayStart)?dayStart+36*3600000:Infinity;
+  const campaignPhase=()=>Date.now()<campaignStart?'before':Date.now()>=campaignEnd?'closed':'open';
+  const refreshInterval=120000,idleLimit=300000;
+  let lastActivity=Date.now(),lastSyncAt=0,away=document.hidden||!document.hasFocus(),idlePaused=false,finalReadDone=false,phaseShown=null;
+  const isViewingSky=()=>document.querySelector('#home.active,#submissions.active')!==null;
+  const canPollSky=()=>campaignPhase()==='open'&&!document.hidden&&!away&&!idlePaused&&Date.now()-lastActivity<idleLimit&&isViewingSky();
   const ourMikrokosmos=[];
   const connectionNote=document.getElementById('mikrokosmos-live-status');
   let lastSequence=0,syncing=false,sending=false,retryStar=null;
@@ -1253,9 +1267,10 @@ render();
     if(!validStar(p)||!p.id||starIds.has(p.id))return;
     starIds.add(p.id);ourMikrokosmos.push(p);paint(p,animate);
   }
-  async function syncPurpleOcean(){
-    if(!liveMode||syncing||document.hidden)return;
-    syncing=true;
+  async function syncPurpleOcean(archive=false){
+    if(!liveMode||syncing||document.hidden||away||!isViewingSky())return;
+    if(archive?(campaignPhase()!=='closed'||finalReadDone):!canPollSky())return;
+    syncing=true;lastSyncAt=Date.now();
     try{
       let page;
       do{
@@ -1263,7 +1278,8 @@ render();
         if(!res.ok)throw Error('Sky temporarily unavailable');
         page=await res.json();
         for(const p of page){acceptShared(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
-      }while(page.length===500);
+      }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
+      if(archive&&page.length<500)finalReadDone=true;
       connectionNote.hidden=true;
     }catch(e){connectionNote.hidden=false;connectionNote.textContent='The shared sky is reconnecting.'}
     finally{syncing=false}
@@ -1298,7 +1314,7 @@ render();
   }
   if(liveMode){
     document.getElementById('mikrokosmos-submission-note').textContent='Your screenshot stays on your device and is not uploaded, retained or verified. Your star and optional display name are public. No account needed.';
-    syncPurpleOcean();setInterval(syncPurpleOcean,20000+Math.random()*10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPurpleOcean()});
+
   }else [...ourMikrokosmos,...stars].forEach(p=>paint(p));
   window.addEventListener('storage',e=>{if(liveMode)return;
     if(e.key!==storageKey&&e.key!==null)return;
@@ -1316,16 +1332,16 @@ render();
     placementHint.textContent='A little piece of our sky, waiting for your light.';
   }
   function resetProof(){lifeGoesOnPlacement();proof.value='';file=null;retryStar=null;light.disabled=true;fileLabel.textContent='Choose a streaming or buying screenshot.'}
-  typeButtons.forEach(b=>b.addEventListener('click',()=>{if(sending||retryStar)return;kind=b.dataset.proofType;resetProof();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
+  typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;resetProof();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
-  proof.addEventListener('change',()=>{file=proof.files[0]||null;if(!file)return resetProof();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){resetProof();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
+  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'){proof.value='';return}file=proof.files[0]||null;if(!file)return resetProof();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){resetProof();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
   const zeroOClockPosition=(clientX,clientY)=>{
     const b=sky.getBoundingClientRect(), mx=17/b.width*100,my=17/b.height*100;
     return {x:Math.max(mx,Math.min(100-mx,(clientX-b.left)/b.width*100)),y:Math.max(my,Math.min(100-my,(clientY-b.top)/b.height*100))};
   };
   function serendipityPreview(point){ghost.style.left=point.x+'%';ghost.style.top=point.y+'%';ghost.style.setProperty('--star-color',pending.color);ghost.hidden=false}
   async function place(point){
-    if(!pending||!file||!kind||sending)return;
+    if(campaignPhase()!=='open'||!pending||!file||!kind||sending)return;
     // One screenshot selection allows one placement. Existing stars have no move controls.
     const p={...point,size:15,color:pending.color,name:pending.name};
     if(liveMode){retryStar={...p,id:crypto.randomUUID()};lifeGoesOnPlacement();await commitShared();return;}
@@ -1337,7 +1353,7 @@ render();
     placementHint.textContent='Your star is shining. Thank you for participating!';
   }
   async function commitShared(){
-    if(sending||!retryStar)return;
+    if(campaignPhase()!=='open'||sending||!retryStar)return;
     sending=true;light.disabled=true;typeButtons.forEach(b=>b.disabled=true);
     status.textContent='Lighting your star…';
     try{
@@ -1349,10 +1365,10 @@ render();
     }catch(e){
       status.textContent=e.message||'Could not connect. Please retry.';
       light.textContent='Retry lighting my star ✦';light.disabled=false;
-    }finally{sending=false;typeButtons.forEach(b=>b.disabled=Boolean(retryStar))}
+    }finally{sending=false;typeButtons.forEach(b=>b.disabled=campaignPhase()!=='open'||Boolean(retryStar));if(campaignPhase()!=='open'){light.disabled=true;applyCampaignPhase(true)}}
   }
   light.addEventListener('click',()=>{
-    if(sending)return;
+    if(campaignPhase()!=='open'||sending)return;
     if(retryStar){commitShared();return}
     if(pending){lifeGoesOnPlacement();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
     if(!file||!kind)return;
@@ -1379,6 +1395,70 @@ render();
   });
   identity.addEventListener('input',()=>{if(pending)pending.name=whalienWhisper(identity.value)});
   picker.addEventListener('click',()=>{if(pending){pending.color=palette[selected][1];ghost.style.setProperty('--star-color',pending.color)}});
+
+  function applyCampaignPhase(force=false){
+    const phase=campaignPhase();
+    if(!force&&phase===phaseShown)return;
+    phaseShown=phase;
+    const readOnly=phase!=='open';
+    section.classList.toggle('campaign-readonly',readOnly);
+    if(readOnly){
+      resetProof();kind='';identity.value='';
+      typeButtons.forEach(b=>{b.disabled=true;b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
+      picker.querySelectorAll('button').forEach(b=>b.disabled=true);
+      identity.disabled=true;proof.disabled=true;light.disabled=true;
+      fileLabel.textContent=phase==='closed'?'Our campaign has ended. Every light remains part of our Mikrokosmos.':'Our sky opens when the campaign date begins in the first time zone.';
+      status.textContent='';
+      placementHint.textContent=phase==='closed'?'Thank you for lighting up our universe.':'Our sky is waiting for you.';
+    }else{
+      typeButtons.forEach(b=>b.disabled=sending||Boolean(retryStar));
+      picker.querySelectorAll('button').forEach(b=>b.disabled=false);
+      identity.disabled=false;proof.disabled=false;light.disabled=!file||sending;
+      fileLabel.textContent='Choose a streaming or buying screenshot.';
+      placementHint.textContent='A little piece of our sky, waiting for your light.';
+    }
+  }
+  function refreshWhenReady(force=false){
+    applyCampaignPhase();
+    if(!liveMode||document.hidden||away||!isViewingSky())return;
+    if(campaignPhase()==='closed'){if(force&&!finalReadDone)syncPurpleOcean(true);return;}
+    if(canPollSky()&&(force||Date.now()-lastSyncAt>=refreshInterval))syncPurpleOcean();
+  }
+  function pauseSky(){away=true;document.documentElement.classList.add('mikrokosmos-sleeping')}
+  function resumeSky(){
+    if(document.hidden||!document.hasFocus())return;
+    const returning=away;away=false;
+    if(returning){lastActivity=Date.now();idlePaused=false;document.documentElement.classList.remove('mikrokosmos-sleeping');refreshWhenReady(true)}
+    else applyCampaignPhase();
+  }
+  function activity(e){
+    if(document.hidden||!document.hasFocus())return;
+    const wasIdle=idlePaused||Date.now()-lastActivity>=idleLimit;
+    // Scrolling keeps an active session alive, but after idle only a click/tap or key wakes it.
+    if(wasIdle&&e.type==='scroll')return;
+    const wasAway=away;away=false;idlePaused=false;lastActivity=Date.now();
+    document.documentElement.classList.remove('mikrokosmos-sleeping');
+    if(wasIdle||wasAway)refreshWhenReady(true);else applyCampaignPhase();
+  }
+  document.addEventListener('pointerdown',activity,{passive:true});
+  document.addEventListener('keydown',activity);
+  document.addEventListener('scroll',activity,{passive:true,capture:true});
+  window.addEventListener('blur',pauseSky);
+  window.addEventListener('focus',resumeSky);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseSky();else resumeSky()});
+  // Switching into the Home or Submissions view should fetch only if the sky is stale.
+  const navObserver=new MutationObserver(()=>refreshWhenReady(false));
+  for(const id of ['home','submissions'])navObserver.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
+  applyCampaignPhase();
+  if(away)document.documentElement.classList.add('mikrokosmos-sleeping');
+  refreshWhenReady(true);
+  // Local clock only: no network request until two minutes of active viewing have elapsed.
+  setInterval(()=>{
+    const previousPhase=phaseShown;applyCampaignPhase();
+    if(!away&&!idlePaused&&Date.now()-lastActivity>=idleLimit){idlePaused=true;document.documentElement.classList.add('mikrokosmos-sleeping')}
+    if(phaseShown!==previousPhase&&phaseShown==='closed'){if(!idlePaused)refreshWhenReady(true);return}
+    if(phaseShown==='open')refreshWhenReady(false);
+  },1000);
 })();
 
 </script>
