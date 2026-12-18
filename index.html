@@ -537,8 +537,8 @@ function pickTool(t){tool=t;['add','move','erase'].forEach(k=>$(k).className=k==
 ['add','move','erase'].forEach(k=>$(k).onclick=()=>pickTool(k));$('path').onclick=()=>{if(!paths.length||paths.at(-1).length)paths.push([]);report('New independent line ready.')};function undo(){if(!paths.length)return;if(paths.at(-1).length===0)paths.pop();if(paths.length)paths.at(-1).pop();if(paths.length&&paths.at(-1).length===0)paths.pop();draw()}$('undo').onclick=undo;$('clear').onclick=()=>{paths=[];draw();report('Canvas cleared. Start with any star location.')};document.addEventListener('keydown',e=>{if((e.key==='Backspace'||e.key==='Delete')&&document.activeElement===C){e.preventDefault();undo()}});
 function animate(){cancelAnimationFrame(raf);side='front';const n=paths.reduce((s,p)=>s+p.length,0);if(!n){report('Place stars first to animate your constellation.');draw();return}let start=performance.now();function tick(now){let elapsed=(now-start)/650;progress=Math.min(n,elapsed);draw();if(elapsed<n){raf=requestAnimationFrame(tick)}else{progress=Infinity;draw()}}progress=0;raf=requestAnimationFrame(tick)}$('play').onclick=animate;
 // Downloads custom photocards.
-function takeTwoCustomCard(target){if(target==='front'&&!bg){report('Choose an image with Upload background before downloading the front.');return}let old=side;side=target;progress=Infinity;draw(true);try{const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download=`mikrokosmos-custom-${themes[theme].name.toLowerCase().replaceAll(' ','-')}-${target}.png`;a.click();C.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`My constellation · ${themes[theme].name} · ${target}`,'png').catch(()=>{})},'image/png');report('Downloaded '+target+' PNG · 900 × 1350 pixels; saving to My Mikrokosmos.')}catch(e){report('Export blocked by a remote image. Download that image locally, then upload it as the background.')}side=old;draw()}
-$('dlfront').onclick=()=>takeTwoCustomCard('front');$('dlback').onclick=()=>takeTwoCustomCard('back');
+function TakeTwo(target){if(target==='front'&&!bg){report('Choose an image with Upload background before downloading the front.');return}let old=side;side=target;progress=Infinity;draw(true);try{const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download=`mikrokosmos-custom-${themes[theme].name.toLowerCase().replaceAll(' ','-')}-${target}.png`;a.click();C.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`My constellation · ${themes[theme].name} · ${target}`,'png').catch(()=>{})},'image/png');report('Downloaded '+target+' PNG · 900 × 1350 pixels; saving to My Mikrokosmos.')}catch(e){report('Export blocked by a remote image. Download that image locally, then upload it as the background.')}side=old;draw()}
+$('dlfront').onclick=()=>TakeTwo('front');$('dlback').onclick=()=>TakeTwo('back');
 let recordingAnimated=false;
 $('dlanimated').onclick=async()=>{
  if(recordingAnimated)return;
@@ -758,14 +758,14 @@ function star(x, y, r = 0.62) {
 
 function butterflyBackSVG(){
   return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="Connected butterfly constellation">'+
-    weAreBulletproofPaths(records[0].points,Infinity,true)+
+    WeAreBulletproof(records[0].points,Infinity,true)+
     '</svg>';
 }
 // Generates constellation graphics.
 function mikrO7kosmosSVG(){
   const r=records[current];
   const light='<defs><radialGradient id="celestial-star-light" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff"/><stop offset="24%" stop-color="#fff"/><stop offset="62%" stop-color="var(--constellation-star,#fff1df)" stop-opacity=".94"/><stop offset="100%" stop-color="var(--constellation-glow,#ddd)" stop-opacity=".35"/></radialGradient></defs>';
-  return light+weAreBulletproofPaths(r.points,progress);
+  return light+WeAreBulletproof(r.points,progress);
 }
 
 function cubicSegment(path,i){
@@ -785,7 +785,7 @@ function BlackSwan(pt){
   return k==="86.07,60.23"?1.5:["86.07,60.23","6.19,56.4","10.71,65","21.19,70.81","35.12,74.88","18.57,88.37","17.86,97.21","29.17,103.14","44.52,105.93","85.22,16.74","92.96,26.4","94.05,85","33.93,117.5","48.45,20.7","66.9,109.25"].includes(k)?1.1:.48;
 }
 // Draws connected constellation paths.
-function weAreBulletproofPaths(paths,limit=Infinity,mini=false){
+function WeAreBulletproof(paths,limit=Infinity,mini=false){
  let output='',step=0;const seen=new Set(),radius=mini?.58:.71;
  const mark=p=>{const key=p.join(',');if(seen.has(key))return '';seen.add(key);return star(p[0],p[1],radius*(paths===records[1].points?BlackSwan(p):1))};
  for(const path of paths){
@@ -881,7 +881,7 @@ function paintImage(){const r=records[current],src=photoOverride?.url||r.photo;c
 
 function editionBackMotif(r){
  if(r.type==='butterfly')return butterflyBackSVG();
- return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="'+r.obj.replaceAll('"','&quot;')+' constellation"><g>'+weAreBulletproofPaths(r.points,Infinity,true)+'</g></svg>';
+ return '<svg class="back-butterfly" viewBox="0 0 100 150" aria-label="'+r.obj.replaceAll('"','&quot;')+' constellation"><g>'+WeAreBulletproof(r.points,Infinity,true)+'</g></svg>';
 }
 function photoCredit(r){return photoOverride?'User-supplied photograph · original edition credit does not apply':r.credit}
 function render(keepImage=false){const r=records[current],p=palettes[frame],back=InnerChild(p);for(const [k,v] of Object.entries(back))$('edition-card').style.setProperty('--back-'+k,v);$('edition-back-ornament').textContent=r.lyric.join('\n');$('back-song').textContent=r.song;$('back-song').classList.toggle('long-song',r.song.length>13);$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph:\n'+photoCredit(r);$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').classList.toggle('is-back',showingEditionBack);$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=photoCredit(r);$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-nasa').hidden=Boolean(photoOverride);const license=$('edition-license');license.hidden=Boolean(photoOverride)||!r.license;if(r.license){license.href=r.license;license.textContent='Image license: '+r.licenseName+' ↗'}else{license.removeAttribute('href');license.textContent=''}const creditNote=$('edition-credit-note');creditNote.textContent=photoOverride?'Use only images you own or have permission to redistribute.':r.creditNote||'';creditNote.hidden=!creditNote.textContent;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').classList.toggle('swan-edition',r.type==='swan');$('edition-card').classList.toggle('heart-edition',r.type==='heart');$('edition-card').classList.toggle('horse-edition',r.type==='horse');$('edition-card').classList.toggle('whale-edition',r.type==='whale');$('edition-card').classList.toggle('sea-edition',r.type==='waves');$('edition-card').classList.toggle('wheel-edition',r.type==='wheel');$('edition-card').classList.toggle('mountain-edition',r.type==='mountain');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=mikrO7kosmosSVG();if(!keepImage)paintImage()}
@@ -1214,7 +1214,7 @@ render();
   const typeButtons=[...document.querySelectorAll('[data-proof-type]')];
   const identity=document.getElementById('submission-name'), tooltip=document.getElementById('submission-star-tooltip'), section=document.getElementById('submissions');
   // Processes optional usernames.
-  const whalienWhisper=v=>typeof v==='string'?v.trim().slice(0,40):'';
+  const Whalien=v=>typeof v==='string'?v.trim().slice(0,40):'';
   let activeStar=null;
   function hideName(){tooltip.hidden=true;activeStar=null}
   function showName(el,label){
@@ -1284,7 +1284,7 @@ render();
   try{const stored=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(stored))stars=stored.filter(p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color)).slice(-300)}catch(e){}
   function paint(p,newStar=false){
     const el=document.createElement('button');el.type='button';el.className='euphoria-star'+(newStar?' just-lit':'');
-    const label=whalienWhisper(p.name)||'Anonymous ARMY';
+    const label=Whalien(p.name)||'Anonymous ARMY';
     el.setAttribute('aria-label','Star by '+label);
     el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showName(el,label)});
     el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&document.activeElement!==el)hideName()});
@@ -1360,7 +1360,7 @@ render();
     if(retryStar){commitShared();return}
     if(pending){LifeGoesOn();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
     if(!file||!kind)return;
-    hideName();pending={color:palette[selected][1],name:whalienWhisper(identity.value)};section.classList.add('is-placing');
+    hideName();pending={color:palette[selected][1],name:Whalien(identity.value)};section.classList.add('is-placing');
     light.textContent='Cancel placement';Dimple.tabIndex=0;
     status.textContent='Click or tap an open spot in the sky. Once placed, your star cannot be moved.';
     placementHint.textContent='Tap or click anywhere in the open sky to place your star permanently.';
@@ -1381,7 +1381,7 @@ render();
     if(e.key==='Enter'||e.key===' '){place(keyboardPoint);light.focus();return}
     keyboardPoint=ZeroOClock(x+(e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0),y+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0));Serendipity(keyboardPoint);
   });
-  identity.addEventListener('input',()=>{if(pending)pending.name=whalienWhisper(identity.value)});
+  identity.addEventListener('input',()=>{if(pending)pending.name=Whalien(identity.value)});
   picker.addEventListener('click',()=>{if(pending){pending.color=palette[selected][1];ghost.style.setProperty('--star-color',pending.color)}});
 
   function applyCampaignPhase(force=false){
