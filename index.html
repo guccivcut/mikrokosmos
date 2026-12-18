@@ -545,6 +545,7 @@ function foilGradient(ctx,x,y,w,h,angle){
  return ctx.createLinearGradient(cx-dx*span/2,cy-dy*span/2,cx+dx*span/2,cy+dy*span/2);
 }
 // Creates the metallic card back.
+// i'm gonna die. why is making metal this hard
 function SilverSpoon(ctx,x,y,w,h,colors){
  ctx.save();const base=foilGradient(ctx,x,y,w,h,135);
  [[0,colors.start],[.48,colors.mid],[1,colors.end]].forEach(([at,col])=>base.addColorStop(at,col));
@@ -685,6 +686,7 @@ const records = [
   },
 
   {
+    // IT IS A SWAN. why is this so hard
     song: 'Black Swan',
     lyric: ["가장 깊은 곳에서","나는 날 봤어"],
     lyricMember: "j-hope",
@@ -720,6 +722,7 @@ const records = [
   },
 
   {
+    // fuck off horse. genuinely.
     song: 'Blue & Grey',
     lyric: ["Where is my angel?","하루의 끝을 드리운"],
     lyricMember: "V",
@@ -887,6 +890,7 @@ $('edition-grid').addEventListener('click',e=>{const tile=e.target.closest('[dat
 $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='shop'));window.scrollTo(0,0)};
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(135deg,${p.a} 0%,${p.mid} 48%,${p.b} 100%)"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
+// bro why does the whale keep looking like a fish
 function whaleStarField(ctx,im,left,top,w,h){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
  const field=document.createElement('canvas');field.width=Math.round(w);field.height=Math.round(h);
