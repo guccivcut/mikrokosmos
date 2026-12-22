@@ -1451,6 +1451,8 @@ render();ForYouth();
 </script>
 <script>
 
+// Set campaign date here.
+const campaignDate='';
 (() => {
   // Update countries here.
   const purpleOceanNo1 = [
@@ -1458,31 +1460,38 @@ render();ForYouth();
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
-  const entries=confirmed;
+  const entries=new Map(confirmed);
+  if(!campaignDate&&!entries.has('840'))entries.set('840',{id:'840',country:'United States',preview:true});
+  const isPreview=[...entries.values()].some(a=>a.preview);
+  if(isPreview){
+    count.nextElementSibling.textContent=' country lit up (preview)';
+    document.getElementById('recent-no1-title').textContent='Latest #1s on iTunes (preview)';
+    list.setAttribute('aria-label','Preview number one achievements');
+  }
   const dateLabel=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'';
-  count.textContent=confirmed.size;
+  count.textContent=entries.size;
   const recentList=document.getElementById('purple-ocean-recent-list'), recentEmpty=document.getElementById('purple-ocean-recent-empty');
-  const recent=[...confirmed.values()].reverse().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  const recent=[...entries.values()].reverse().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
   recentEmpty.hidden=recent.length>0;
   for(const a of recent){
     const li=document.createElement('li'), star=document.createElement('span'), country=document.createElement('span');
     star.className='purple-ocean-recent-star';star.setAttribute('aria-hidden','true');star.textContent='✦';
-    country.textContent=a.country;li.append(star,country);
+    country.textContent=a.country+(a.preview?' (preview)':'');li.append(star,country);
     recentList.append(li);
   }
-  for(const a of confirmed.values()){
-    const item=document.createElement('span');item.textContent='✦ '+a.country;
+  for(const a of entries.values()){
+    const item=document.createElement('span');item.textContent='✦ '+a.country+(a.preview?' (preview)':'');
     if(a.date){const date=document.createElement('small');date.textContent=dateLabel(a.date);item.append(date)}
     list.append(item);
   }
-  const defaultText=confirmed.size?'Hover over or tap a country to see its achievement status.':'';
-  const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
+  const defaultText=entries.size?'Hover over or tap a country to see its achievement status.':'';
+  const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.preview?' (preview)':'')+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
   const loadScript=url=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.async=true;el.onload=resolve;el.onerror=()=>{el.remove();reject(Error('Map script unavailable'))};document.head.append(el)});
   const loadLibrary=(key,primary,backup)=>window[key]?Promise.resolve():loadScript(primary).catch(()=>loadScript(backup));
   const fetchMap=url=>fetch(url).then(r=>{if(!r.ok)throw Error('Map data unavailable');return r.json()});
   const NS='http://www.w3.org/2000/svg';
   const node=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
-  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?', reached number one':', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?' · #1':'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)detail.textContent=defaultText});el.addEventListener('blur',()=>{detail.textContent=defaultText});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
+  const interactive=(el,name,a)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',name+(a?(a.preview?', preview number one':', reached number one'):', no campaign number one recorded'));const title=node('title');title.textContent=name+(a?(a.preview?' · #1 (preview)':' · #1'):'');el.append(title);el.addEventListener('click',()=>info(name,a));el.addEventListener('focus',()=>info(name,a));el.addEventListener('mouseenter',()=>info(name,a));el.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)detail.textContent=defaultText});el.addEventListener('blur',()=>{detail.textContent=defaultText});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info(name,a)}})};
   Promise.all([
     loadLibrary('d3','https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js','https://unpkg.com/d3@7.9.0/dist/d3.min.js'),
     loadLibrary('topojson','https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js','https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js'),
@@ -1557,8 +1566,6 @@ function YourEyesTell(el, label) {
   const storageKey='mikrokosmos-participation-stars-v1';
   // shared sky API
   const purpleOceanDatabase={url:'https://mikrokosmos.guccivcut.workers.dev/api'};
-  // Set campaign date here.
-  const campaignDate='';
   const liveMode=true;
   const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
