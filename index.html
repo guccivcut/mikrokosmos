@@ -492,7 +492,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   color:#e9d5f9;
   margin:16px 0 0
 }
-.euphoria-star{position:absolute;left:var(--x);top:var(--y);width:56px;height:56px;transform:translate(-50%,-50%);display:grid;place-items:center;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer}.borahae-light{width:var(--size);filter:none;animation:moon var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}.euphoria-star{filter:drop-shadow(0 0 5px var(--star-color))}.euphoria-star:is(:hover,:focus-visible){z-index:2}.euphoria-star:is(:hover,:focus-visible) .borahae-light{animation:none;opacity:1;scale:1.25}
+.euphoria-star{position:absolute;left:var(--x);top:var(--y);width:84px;height:84px;transform:translate(-50%,-50%);display:grid;place-items:center;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer}.borahae-light{width:var(--size);filter:none;animation:moon var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}.euphoria-star{filter:drop-shadow(0 0 5px var(--star-color))}.euphoria-star:is(:hover,:focus-visible){z-index:2}.euphoria-star:is(:hover,:focus-visible) .borahae-light{animation:none;opacity:1;scale:1.25}
 .euphoria-star.just-lit .borahae-light{animation:a-brand-new-day .8s ease-out both,moon var(--duration,4s) .8s ease-in-out infinite}
 /* twinkle on the shared sky */
 @keyframes moon{0%,100%{opacity:.48;scale:.82}50%{opacity:1;scale:1.17}}
@@ -1635,7 +1635,7 @@ async function DearMyFriend(p){
     el.addEventListener('click',()=>YourEyesTell(el,label));
     el.addEventListener('keydown',e=>{if(e.key==='Escape')LetGo()});
     el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%');
-    el.style.setProperty('--size',Math.max(30,Math.min(40,(Number(p.size)||12)*2.5))+'px');el.style.setProperty('--star-color',p.color);
+    el.style.setProperty('--size','64px');el.style.setProperty('--star-color',p.color);
     el.style.setProperty('--delay',-(p.x%4)+'s');el.style.setProperty('--duration',(3+p.y%3)+'s');
     const shape=document.createElement('span');shape.className='borahae-light';el.append(shape);sky.append(el);
     const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
@@ -1710,7 +1710,7 @@ function LifeGoesOn() {
   proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';LoveMaze();status.textContent=''});
   // get the position as a percentage
   const ZeroOClock=(clientX,clientY)=>{
-    const b=sky.getBoundingClientRect(), mx=28/b.width*100,my=28/b.height*100;
+    const b=sky.getBoundingClientRect(), mx=42/b.width*100,my=42/b.height*100;
     return {x:Math.max(mx,Math.min(100-mx,(clientX-b.left)/b.width*100)),y:Math.max(my,Math.min(100-my,(clientY-b.top)/b.height*100))};
   };
   // preview the chosen spot
