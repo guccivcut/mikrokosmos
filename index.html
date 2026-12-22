@@ -389,20 +389,39 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 
 /* little planets in our Mikrokosmos */
 .logo,#home .home-hero-intro h1{white-space:nowrap}
+#home .home-hero-intro h1{
+  font-family:'Montserrat',sans-serif;
+  font-weight:500;
+  letter-spacing:-.045em;
+  line-height:1.08;
+}
 .moonchild-orbit{position:relative;display:inline-block}
-.moonchild-orbit::after {
+.moonchild-orbit::before,.moonchild-orbit::after{
   content:'';
   position:absolute;
   left:50%;
-  top:60%;
-  width:148%;
-  height:.19em;
-  border:max(1px,.012em) solid #e7b2bc;
+  top:58%;
+  border:solid #e7b2bc;
   border-radius:50%;
-  transform:translate(-50%,-50%) rotate(-29deg);
+  transform:translate(-50%,-50%) rotate(-31deg);
   pointer-events:none;
 }
-.logo .moonchild-orbit::after{top:57%;height:.18em}
+.moonchild-orbit::before{
+  width:156%;height:.245em;
+  border-width:max(.65px,.012em);
+  border-bottom-width:max(1px,.018em);
+  opacity:.94;
+}
+.moonchild-orbit::after{
+  width:131%;height:.155em;
+  border-width:max(.55px,.008em);
+  border-bottom-width:max(.7px,.012em);
+  opacity:.78;
+}
+.logo .moonchild-orbit::before,.logo .moonchild-orbit::after{top:57%}
+@media(max-width:480px){
+  #home .home-hero-intro h1{font-size:clamp(28px,11.7vw,56px)}
+}
 /* three ways to join Mikrokosmos */
 .come-to-magic-shop {
   display:flex;
