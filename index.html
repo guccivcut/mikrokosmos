@@ -543,7 +543,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="serendipity-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
     <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">Public on your star. Leave blank to stay anonymous.</p></div>
-    <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position <span aria-hidden="true">✦</span></button>
+    <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position</button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
     <p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p><button class="btn alt slim" id="share-test-stars" type="button" hidden>Share my previous test stars</button>
     <p class="apobangpo">#LetItShine</p>
@@ -1590,7 +1590,7 @@ async function DearMyFriend(p){
   // finish placing the star
   function MovingOn(){
     pending=null;keyboardPoint=null;section.classList.remove('is-placing');ghost.hidden=true;
-    Dimple.tabIndex=-1;light.textContent='Choose my star’s position ✦';
+    Dimple.tabIndex=-1;light.textContent='Choose my star’s position';
     placementHint.textContent='Shine, dream, smile';
   }
   
