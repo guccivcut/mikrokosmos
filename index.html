@@ -629,42 +629,75 @@ const $=id=>document.getElementById(id);
 const stickerCache = new Map();
 function PiedPiper(kind){
   if(stickerCache.has(kind))return stickerCache.get(kind);
-  const card=document.createElement('canvas');card.width=card.height=640;
-  const c=card.getContext('2d');
-  c.scale(2,2);c.translate(160,160);
-  const silver=c.createLinearGradient(-125,-125,125,125);
-  [[0,'#e2dfe9'],[.25,'#fff'],[.52,'#d3d0de'],[.78,'#fff'],[1,'#e3dfeb']].forEach(([p,v])=>silver.addColorStop(p,v));
+  const card=document.createElement('canvas');card.width=card.height=1280;
+  const c=card.getContext('2d'),bought=kind==='bought';
+  c.scale(4,4);c.translate(160,160);
+  const ink=bought?'#292733':'#422b59';
+  const foil=c.createLinearGradient(-145,-135,140,145);
+  const rim=c.createLinearGradient(-140,100,145,-100);
+  const face=c.createLinearGradient(-100,-145,115,145);
+  const stops=bought
+    ?[[0,'#85838f'],[.14,'#f9f9ff'],[.29,'#b8b7c4'],[.43,'#f7f6fa'],[.56,'#aaaab8'],[.71,'#fdfdff'],[.86,'#9493a2'],[1,'#e2e1eb']]
+    :[[0,'#a792ba'],[.14,'#fcf1ff'],[.29,'#c5b0dd'],[.43,'#f4e9ff'],[.56,'#b19acb'],[.71,'#fff3ff'],[.86,'#ab94c8'],[1,'#e5d5f1']];
+  stops.forEach(([p,v])=>foil.addColorStop(p,v));
+  stops.forEach(([p,v])=>rim.addColorStop(p,v));
+  (bought?[[0,'#b0afbd'],[.18,'#f7f7fc'],[.43,'#d3d2dc'],[.66,'#f0eff5'],[1,'#a9a8b8']]
+    :[[0,'#b7a4d0'],[.18,'#f4e7fa'],[.43,'#d8c6e8'],[.66,'#eadbf8'],[1,'#b8a3d3']]).forEach(([p,v])=>face.addColorStop(p,v));
+  // a little foil sticker with soft, rounded scallops
+  function scallops(radius,depth){
+    c.beginPath();
+    for(let i=0;i<=560;i++){
+      const a=i*Math.PI*2/560-Math.PI/2,r=radius+depth*Math.cos(14*a+7*Math.PI);
+      const x=r*Math.cos(a),y=r*Math.sin(a);
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+    }
+    c.closePath();
+  }
   c.lineJoin='round';c.lineCap='round';
-  // a clearer silver seal, with room for the lettering
-  c.fillStyle='rgba(17,12,25,.73)';c.beginPath();c.arc(0,0,137,0,Math.PI*2);c.fill();
-  for(const [rad,width] of [[137,6],[125,2.5]]){
-    c.beginPath();c.arc(0,0,rad,0,Math.PI*2);
-    c.strokeStyle='#171320';c.lineWidth=width+3;c.stroke();
-    c.strokeStyle=silver;c.lineWidth=width;c.stroke();
+  scallops(146,7);c.fillStyle=foil;c.fill();
+  c.strokeStyle=bought?'#777582':'#9980b4';c.lineWidth=2;c.stroke();
+  scallops(142,6.7);c.strokeStyle=rim;c.lineWidth=6;c.stroke();
+  scallops(138,6.3);c.strokeStyle='rgba(255,255,255,.78)';c.lineWidth=1.6;c.stroke();
+  c.beginPath();c.arc(0,0,124,0,Math.PI*2);c.fillStyle=face;c.fill();
+  c.strokeStyle=bought?'#777582':'#947aad';c.lineWidth=3;c.stroke();
+  c.beginPath();c.arc(0,0,121,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke();
+  // soft glossy reflection, kept beneath the lettering
+  c.save();scallops(145,7);c.clip();
+  const shine=c.createLinearGradient(-90,-120,95,120);
+  [[0,'rgba(255,255,255,0)'],[.2,'rgba(255,255,255,.08)'],[.27,'rgba(255,255,255,.48)'],[.36,'rgba(255,255,255,0)'],[.66,'rgba(255,255,255,0)'],[.73,'rgba(255,255,255,.30)'],[.83,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']].forEach(([p,v])=>shine.addColorStop(p,v));
+  c.fillStyle=shine;c.fillRect(-160,-160,320,320);c.restore();
+  // seven equal stars, one for each member
+  function sevenStars(){
+    for(let i=0;i<7;i++){
+      const x=(i-3)*23,y=-87+Math.abs(i-3)*2;
+      c.beginPath();c.moveTo(x,y-8);c.lineTo(x+2.6,y-2.6);c.lineTo(x+8,y);c.lineTo(x+2.6,y+2.6);
+      c.lineTo(x,y+8);c.lineTo(x-2.6,y+2.6);c.lineTo(x-8,y);c.lineTo(x-2.6,y-2.6);c.closePath();
+      c.fillStyle=ink;c.fill();
+    }
   }
+  sevenStars();
   c.textAlign='center';c.textBaseline='middle';
-  function foilText(text,y,size,maxWidth){
-    c.font='700 '+size+'px Montserrat,Arial,sans-serif';
-    c.fillStyle=silver;c.fillText(text,0,y,maxWidth);
+  function foilText(text,y,size,maxWidth,italic=false){
+    c.font=(italic?'italic ':'')+'700 '+size+'px Georgia,serif';
+    c.fillStyle='rgba(255,255,255,.75)';c.fillText(text,0,y+1.4,maxWidth);
+    c.fillStyle=ink;c.fillText(text,0,y,maxWidth);
   }
-  foilText(kind==='bought'?'BOUGHT':'STREAMING',-67,39,208);
-  if(kind==='bought')foilText('ON iTUNES',67,35,198);
-  c.save();c.rotate(-.105);
-  c.fillStyle='#1b1527';c.fillRect(-151,-33,302,66);
-  c.strokeStyle=silver;c.lineWidth=4;
-  for(const y of [-33,33]){
-    c.beginPath();c.moveTo(-151,y);c.lineTo(151,y);c.stroke();
+  if(bought){
+    foilText('BOUGHT',-39,44,214);
+    foilText('MIKROKOSMOS',8,40,248,true);
+    foilText('ON iTUNES',57,34,204);
+  }else{
+    foilText('STREAMING',-24,44,232);
+    foilText('MIKROKOSMOS',28,40,248,true);
   }
-  foilText('MIKROKOSMOS',0,39,284);
-  c.restore();
   stickerCache.set(kind,card);
   return card;
 }
 function BestOfMe(c,prefix){
-  const size=256,y=850;
+  const size=164;
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),600,y,size,size);
-  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),44,y,size,size);
+  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),694,1144,size,size);
+  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),42,42,size,size);
   c.restore();
 }
 
