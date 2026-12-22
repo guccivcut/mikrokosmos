@@ -1635,7 +1635,9 @@ async function DearMyFriend(p){
     el.addEventListener('click',()=>YourEyesTell(el,label));
     el.addEventListener('keydown',e=>{if(e.key==='Escape')LetGo()});
     el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%');
-    el.style.setProperty('--size','35px');el.style.setProperty('--star-color',p.color);
+    const starKey=String(p.id||`${p.x}:${p.y}:${p.color}:${p.name||''}`);
+    let starSeed=2166136261;for(let i=0;i<starKey.length;i++)starSeed=Math.imul(starSeed^starKey.charCodeAt(i),16777619);
+    el.style.setProperty('--size',(20+(starSeed>>>0)%16)+'px');el.style.setProperty('--star-color',p.color);
     el.style.setProperty('--delay',-(p.x%4)+'s');el.style.setProperty('--duration',(3+p.y%3)+'s');
     const shape=document.createElement('span');shape.className='borahae-light';el.append(shape);sky.append(el);
     const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
