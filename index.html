@@ -401,12 +401,12 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   pointer-events:none;
   z-index:0
 }
-.magic-shop-sky-content{text-align:center;max-width:680px;margin:auto;position:relative;z-index:1;pointer-events:none;padding:12px 14px;text-shadow:0 1px 8px #10081c,0 0 18px #10081c}.magic-shop-sky-content :is(button,input,label){pointer-events:auto}
-.magic-shop-sky-content .lead{margin:14px auto 26px;max-width:500px}
+.magic-shop-sky-content{text-align:center;max-width:680px;margin:auto;position:relative;z-index:1;pointer-events:none;padding:0 10px 4px;text-shadow:0 1px 8px #10081c,0 0 18px #10081c}.magic-shop-sky-content :is(button,input,label){pointer-events:auto}
+#submission-intro{position:relative;z-index:1;margin:0 0 20px;pointer-events:none}
 .submission-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .submission-actions .btn{border-color:#ba93df;background:#1c1323b8}
 .submission-actions .btn.selected{border-color:#e6caff;background:#6c3d8d}
-.submission-file{font-size:12px;color:#dccbe7;min-height:1.7em;overflow-wrap:anywhere;margin:13px auto 30px}
+.submission-file{font-size:12px;color:#dccbe7;min-height:1.7em;overflow-wrap:anywhere;margin:9px auto 18px}
 /* heading above the purple shades */
 .pied-piper {
   font:600 11px 'Montserrat',sans-serif;
@@ -414,22 +414,23 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   text-transform:uppercase;
   color:#e9d4f7
 }
-.submission-colors{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;max-width:400px;margin:17px auto}
+.submission-colors{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;max-width:400px;margin:12px auto}
 .borahae-color{width:31px;height:31px;border-radius:50%;border:2px solid #ffffff55;background:var(--swatch);box-shadow:0 0 10px color-mix(in srgb,var(--swatch),transparent 60%);padding:0}
 .borahae-color[aria-pressed="true"]{outline:2px solid #fff;outline-offset:4px}
-.submission-preview{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#eadcf5;margin:23px auto}
+.submission-preview{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#eadcf5;margin:14px auto 18px}
 .serendipity-star,.borahae-light{display:block;aspect-ratio:1;clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);background:var(--star-color,#b892ed)}
 .serendipity-star{width:25px}
 .submission-light{background:#65408f;border-color:#caa1f1;padding:13px 22px}
 .submission-light:not(:disabled):hover{background:#8052b2}
-.submission-status{min-height:1.8em;color:#f5e7ff;font-size:13px;margin:14px auto 8px}
+.submission-status{color:#f5e7ff;font-size:13px;margin:9px auto 0}
+.submission-status:empty{display:none}
 .submission-note{font-size:11px;color:#c9b7d7;max-width:420px;margin:15px auto}
 /* project hashtag */
 .apobangpo {
   font:500 13px 'Montserrat',sans-serif;
   letter-spacing:.8px;
   color:#e9d5f9;
-  margin-top:28px
+  margin:16px 0 0
 }
 .euphoria-star{position:absolute;left:var(--x);top:var(--y);width:34px;height:34px;transform:translate(-50%,-50%);display:grid;place-items:center;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer}.borahae-light{width:var(--size);filter:none;animation:moon var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}.euphoria-star{filter:drop-shadow(0 0 5px var(--star-color))}.euphoria-star:is(:hover,:focus-visible){z-index:2}.euphoria-star:is(:hover,:focus-visible) .borahae-light{animation:none;opacity:1;scale:1.25}
 .euphoria-star.just-lit .borahae-light{animation:a-brand-new-day .8s ease-out both,moon var(--duration,4s) .8s ease-in-out infinite}
@@ -444,7 +445,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 /* optional username */
 .whalien {
   max-width:310px;
-  margin:0 auto 24px;
+  margin:0 auto 16px;
   text-align:center
 }.whalien label{display:block;font-size:12px;color:#f1dff9;margin-bottom:8px}.whalien label span{color:#bfaace;font-size:11px}.whalien input{width:100%;padding:11px 13px;background:#180f24bd;border:1px solid #9978bf80;border-radius:7px;color:#f5e8ff;font-size:13px;text-align:center}.whalien input::placeholder{color:#b7a3c6}.whalien p{font-size:11px;color:#d1bedf;line-height:1.6;margin:8px 0 0}
 .whalien-name{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%);max-width:min(240px,85%);width:max-content;padding:5px 10px;border-radius:5px;background:#20142eee;color:#f8edff;border:1px solid #a688d277;font-size:12px;overflow-wrap:anywhere;text-align:center;box-shadow:0 2px 12px #0b051c80}.whalien-name[hidden]{display:none}
@@ -457,7 +458,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .you-never-walk-alone .euphoria-star{pointer-events:none;cursor:default;opacity:.82}
 .you-never-walk-alone .borahae-light{animation-delay:var(--delay,0s)}
 
-.submission-placement-area{position:relative;min-height:240px;margin:16px 0 0;text-align:center;color:#c9b2df;font-size:12px;pointer-events:none}
+.submission-placement-area{position:relative;min-height:240px;margin:8px 0 0;text-align:center;color:#c9b2df;font-size:12px;pointer-events:none}
 .submission-placement-area span{display:block;padding:10px 12px;pointer-events:none}
 #submissions.is-placing{cursor:crosshair}
 #submissions.is-placing .submission-placement-area{pointer-events:auto;cursor:crosshair;outline:none}
@@ -530,14 +531,14 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   <div class="our-mikrokosmos" id="submission-sky" role="group" aria-label="Participation stars"></div>
   <div class="whalien-name" id="submission-star-tooltip" hidden aria-hidden="true"></div>
   <h1 class="page-heading" id="submit-heading">Light Up Mikrokosmos</h1>
+  <p class="lead" id="submission-intro">Every stream and purchase adds a little light. Leave your star.</p>
   <div class="magic-shop-sky-content">
-    <p class="lead">Every stream and purchase adds a little light. Leave your star.</p>
     <div class="submission-actions" role="group" aria-label="Choose screenshot type">
       <button class="btn alt" type="button" data-proof-type="streaming">Submit streaming screenshot</button>
       <button class="btn alt" type="button" data-proof-type="buying">Submit buying screenshot</button>
     </div>
     <input type="file" id="submission-proof" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
-    <p class="submission-file" id="submission-file" aria-live="polite">Choose a screenshot (not uploaded or verified).</p>
+    <p class="submission-file" id="submission-file" aria-live="polite">Choose a screenshot.</p>
     <div class="pied-piper">Choose your purple</div>
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="serendipity-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
@@ -1598,7 +1599,7 @@ function LifeGoesOn() {
     MovingOn();
     proof.value='';file=null;retryStar=null;
     light.disabled=true;
-    fileLabel.textContent='Choose a screenshot (not uploaded or verified).'
+    fileLabel.textContent='Choose a screenshot.'
   }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -1692,7 +1693,7 @@ function Tomorrow(force=false){
       typeButtons.forEach(b=>b.disabled=sending||Boolean(retryStar));
       picker.querySelectorAll('button').forEach(b=>b.disabled=false);
       identity.disabled=false;proof.disabled=false;light.disabled=!file||sending;
-      fileLabel.textContent='Choose a screenshot (not uploaded or verified).';
+      fileLabel.textContent='Choose a screenshot.';
       placementHint.textContent='Shine, dream, smile';
     }
   }
