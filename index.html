@@ -565,12 +565,12 @@ function PiedPiper(kind){
   const c=card.getContext('2d');
   c.translate(160,160);
   const silver=c.createLinearGradient(-125,-125,125,125);
-  [[0,'#b5b3c3'],[.12,'#fff'],[.29,'#d0ceda'],[.42,'#fcfcff'],[.57,'#a6a4b5'],[.71,'#f8f8ff'],[.84,'#c1bfce'],[1,'#fff']].forEach(([p,v])=>silver.addColorStop(p,v));
+  [[0,'#d0cedc'],[.12,'#fff'],[.29,'#e4e2ed'],[.42,'#fff'],[.57,'#c4c1d0'],[.71,'#fff'],[.84,'#d8d6e2'],[1,'#fff']].forEach(([p,v])=>silver.addColorStop(p,v));
   c.lineJoin='round';c.lineCap='round';
   // foil outlines, leave the photograph visible through the seal
-  for(const [rad,width] of [[121,6],[111,2],[78,2]]){
+  for(const [rad,width] of [[121,8],[111,3],[78,3]]){
     c.beginPath();c.arc(0,0,rad,0,Math.PI*2);
-    c.strokeStyle='#171320b5';c.lineWidth=width+2;c.stroke();
+    c.strokeStyle='#171320e0';c.lineWidth=width+4;c.stroke();
     c.strokeStyle=silver;c.lineWidth=width;c.stroke();
   }
   // leave a transparent gap in the rings for the diagonal lettering
@@ -578,9 +578,11 @@ function PiedPiper(kind){
   c.fillRect(-145,-32,290,64);c.restore();
   c.textAlign='center';c.textBaseline='middle';
   function foilText(text,x,y,maxWidth){
-    c.strokeStyle='#171320c9';c.lineWidth=1.8;
-    if(maxWidth){c.strokeText(text,x,y,maxWidth);c.fillStyle=silver;c.fillText(text,x,y,maxWidth)}
-    else{c.strokeText(text,x,y);c.fillStyle=silver;c.fillText(text,x,y)}
+    c.strokeStyle='#171320f0';c.lineWidth=5;
+    if(maxWidth)c.strokeText(text,x,y,maxWidth);else c.strokeText(text,x,y);
+    c.strokeStyle=silver;c.fillStyle=silver;c.lineWidth=1.8;
+    if(maxWidth){c.strokeText(text,x,y,maxWidth);c.fillText(text,x,y,maxWidth)}
+    else{c.strokeText(text,x,y);c.fillText(text,x,y)}
   }
   function arcText(text,top,size){
     c.font='600 '+size+'px "Cormorant Garamond", Georgia, serif';
@@ -594,24 +596,24 @@ function PiedPiper(kind){
       angle+=delta;
     });
   }
-  arcText(kind==='bought'?'BOUGHT':'STREAMING',true,33);
-  if(kind==='bought')arcText('ON iTUNES',false,28);
+  arcText(kind==='bought'?'BOUGHT':'STREAMING',true,35);
+  if(kind==='bought')arcText('ON iTUNES',false,30);
   c.save();c.rotate(-.16);
   for(const y of [-31,31]){
     c.beginPath();c.moveTo(-139,y);c.lineTo(139,y);
-    c.strokeStyle='#171320b5';c.lineWidth=5;c.stroke();
-    c.strokeStyle=silver;c.lineWidth=3;c.stroke();
+    c.strokeStyle='#171320e0';c.lineWidth=8;c.stroke();
+    c.strokeStyle=silver;c.lineWidth=4;c.stroke();
   }
-  c.font='600 37px "Cormorant Garamond", Georgia, serif';
+  c.font='600 40px "Cormorant Garamond", Georgia, serif';
   foilText('MIKROKOSMOS',0,1,260);
   c.restore();
   stickerCache.set(kind,card);
   return card;
 }
 function BestOfMe(c,prefix){
-  const size=164,y=1166;
-  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),706,y,size,size);
-  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),30,y,size,size);
+  const size=208,y=1129;
+  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),668,y,size,size);
+  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),24,y,size,size);
 }
 
 const themes=[
