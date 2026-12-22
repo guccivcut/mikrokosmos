@@ -632,7 +632,7 @@ function PiedPiper(kind){
   const card=document.createElement('canvas');card.width=card.height=1280;
   const c=card.getContext('2d'),bought=kind==='bought';
   c.scale(4,4);c.translate(160,160);
-  const ink=bought?'#292733':'#422b59';
+  const engraving=bought?['#747480','#555561','#777784','#62626e']:['#85728f','#685572','#927d9f','#75617f'];
   const foil=c.createLinearGradient(-145,-135,140,145);
   const rim=c.createLinearGradient(-140,100,145,-100);
   const face=c.createLinearGradient(-100,-145,115,145);
@@ -669,22 +669,27 @@ function PiedPiper(kind){
   c.textAlign='center';c.textBaseline='middle';
   function foilText(text,y,size,maxWidth,italic=false){
     c.font=(italic?'italic ':'')+'700 '+size+'px Georgia,serif';
-    c.fillStyle='rgba(255,255,255,.75)';c.fillText(text,0,y+1.4,maxWidth);
-    c.fillStyle=ink;c.fillText(text,0,y,maxWidth);
+    const metal=c.createLinearGradient(0,y-size*.48,0,y+size*.48);
+    engraving.forEach((v,i)=>metal.addColorStop(i/3,v));
+    // light catches the lower edge of the recessed lettering
+    c.fillStyle='rgba(255,255,255,.85)';c.fillText(text,0,y+1.6,maxWidth);
+    c.fillStyle=bought?'rgba(81,79,91,.55)':'rgba(103,83,117,.55)';
+    c.fillText(text,0,y-.8,maxWidth);
+    c.fillStyle=metal;c.fillText(text,0,y,maxWidth);
   }
   if(bought){
-    foilText('BOUGHT',-49,44,214);
-    foilText('MIKROKOSMOS',0,40,248,true);
-    foilText('ON iTUNES',49,34,204);
+    foilText('BOUGHT',-40,35,184);
+    foilText('MIKROKOSMOS',0,34,212,true);
+    foilText('ON iTUNES',40,30,174);
   }else{
-    foilText('STREAMING',-26,44,232);
-    foilText('MIKROKOSMOS',26,40,248,true);
+    foilText('STREAMING',-22,35,196);
+    foilText('MIKROKOSMOS',22,34,212,true);
   }
   stickerCache.set(kind,card);
   return card;
 }
 function BestOfMe(c,prefix){
-  const size=144;
+  const size=156;
   let y=48;
   function stamp(kind){
     c.save();
