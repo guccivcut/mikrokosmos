@@ -417,6 +417,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .submission-colors{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;max-width:400px;margin:12px auto}
 .borahae-color{width:31px;height:31px;border-radius:50%;border:2px solid #ffffff55;background:var(--swatch);box-shadow:0 0 10px color-mix(in srgb,var(--swatch),transparent 60%);padding:0}
 .borahae-color[aria-pressed="true"]{outline:2px solid #fff;outline-offset:4px}
+#submission-name:disabled{opacity:.48;cursor:default}
 .submission-preview{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#eadcf5;margin:14px auto 18px}
 .serendipity-star,.borahae-light{display:block;aspect-ratio:1;clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);background:var(--star-color,#b892ed)}
 .serendipity-star{width:25px}
@@ -542,7 +543,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
     <div class="pied-piper">Choose your purple</div>
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="serendipity-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
-    <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">Public on your star. Leave blank to stay anonymous.</p></div>
+    <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" disabled maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">Public on your star. Leave blank to stay anonymous.</p></div>
     <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position</button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
     <p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p><button class="btn alt slim" id="share-test-stars" type="button" hidden>Share my previous test stars</button>
@@ -1585,8 +1586,16 @@ async function DearMyFriend(p){
     finally{importing=false;shareTest.disabled=false}
   });
   function choose(i){selected=i;picker.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));preview.style.setProperty('--star-color',palette[i][1]);name.textContent=palette[i][0]}
-  palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='borahae-color';b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>choose(i));picker.append(b)});
+  palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='borahae-color';b.disabled=true;b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>{if(!b.disabled)choose(i)});picker.append(b)});
   choose(selected);
+  // unlock the star controls only after choosing a screenshot
+  function LoveMaze(){
+    const open=campaignPhase()==='open',ready=open&&Boolean(file)&&Boolean(kind)&&!sending&&!retryStar;
+    identity.disabled=!ready;
+    picker.querySelectorAll('button').forEach(b=>b.disabled=!ready);
+    light.disabled=!(ready||(open&&Boolean(retryStar)&&!sending));
+  }
+  LoveMaze();
   // finish placing the star
   function MovingOn(){
     pending=null;keyboardPoint=null;section.classList.remove('is-placing');ghost.hidden=true;
@@ -1598,12 +1607,12 @@ async function DearMyFriend(p){
 function LifeGoesOn() {
     MovingOn();
     proof.value='';file=null;retryStar=null;
-    light.disabled=true;
+    LoveMaze();
     fileLabel.textContent='Choose a screenshot.'
   }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
-  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'){proof.value='';return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';light.disabled=false;status.textContent=''});
+  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';LoveMaze();status.textContent=''});
   // get the position as a percentage
   const ZeroOClock=(clientX,clientY)=>{
     const b=sky.getBoundingClientRect(), mx=17/b.width*100,my=17/b.height*100;
@@ -1632,7 +1641,7 @@ async function MyUniverse(point){
 // save the star and confirm it
 async function Stay(){
     if(campaignPhase()!=='open'||sending||importing||!retryStar)return;
-    sending=true;light.disabled=true;typeButtons.forEach(b=>b.disabled=true);
+    sending=true;LoveMaze();typeButtons.forEach(b=>b.disabled=true);
     status.textContent='Lighting your star…';
     try{
       const row=await DearMyFriend(retryStar);YouNeverWalkAlone(row,true);
@@ -1641,8 +1650,8 @@ async function Stay(){
       placementHint.textContent='Your star is shining. Thank you for participating!';
     }catch(e){
       status.textContent=e.message||'Could not connect. Please retry.';
-      light.textContent='Retry lighting my star ✦';light.disabled=false;
-    }finally{sending=false;typeButtons.forEach(b=>b.disabled=campaignPhase()!=='open'||Boolean(retryStar));if(campaignPhase()!=='open'){light.disabled=true;Tomorrow(true)}}
+      light.textContent='Retry lighting my star ✦';
+    }finally{sending=false;LoveMaze();typeButtons.forEach(b=>b.disabled=campaignPhase()!=='open'||Boolean(retryStar));if(campaignPhase()!=='open')Tomorrow(true)}
   }
   light.addEventListener('click',()=>{
     if(campaignPhase()!=='open'||sending||importing)return;
@@ -1691,8 +1700,7 @@ function Tomorrow(force=false){
       placementHint.textContent=phase==='closed'?'Thank you for lighting up our universe.':'Our sky is waiting for you.';
     }else{
       typeButtons.forEach(b=>b.disabled=sending||Boolean(retryStar));
-      picker.querySelectorAll('button').forEach(b=>b.disabled=false);
-      identity.disabled=false;proof.disabled=false;light.disabled=!file||sending;
+      proof.disabled=false;LoveMaze();
       fileLabel.textContent='Choose a screenshot.';
       placementHint.textContent='Shine, dream, smile';
     }
