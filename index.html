@@ -1503,7 +1503,7 @@ const campaignDate='';
     const path=d3.geoPath(projection), land=node('g'), stars=node('g',{'aria-hidden':'true'}), markers=node('g');
     svg.append(land,stars,markers);
     const seen=new Set();
-    const spark=(x,y,r,seed)=>{const p=node('path',{class:'lights-world-spark',d:'M '+x+' '+(y-r*1.45)+' Q '+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q '+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r*1.45)+' Q '+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q '+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r*1.45)+' Z',style:'--delay:-'+((seed%33)/10)+'s'});stars.append(p)};
+    const spark=(x,y,r,seed)=>{r*=2.6;const p=node('path',{class:'lights-world-spark',d:'M '+x+' '+(y-r*1.45)+' Q '+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q '+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r*1.45)+' Q '+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q '+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r*1.45)+' Z',style:'--delay:-'+((seed%33)/10)+'s'});stars.append(p)};
     const marker=(xy,name,a)=>{const [x,y]=xy;const el=node('circle',{class:'world-marker',cx:x,cy:y,r:3.3});interactive(el,name,a);markers.append(el);spark(x,y,3.3,Math.floor(x+y))};
     for(const f of features){
       const id=f.id==null?'':String(f.id).padStart(3,'0'), a=entries.get(id)||[...entries.values()].find(x=>x.country.toLowerCase()===String(f.properties.name).toLowerCase()), name=a?.country||f.properties.name;
