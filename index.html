@@ -565,47 +565,53 @@ function PiedPiper(kind){
   const c=card.getContext('2d');
   c.translate(160,160);
   const silver=c.createLinearGradient(-125,-125,125,125);
-  [[0,'#797984'],[.15,'#f8f8ff'],[.31,'#b2b2c2'],[.48,'#fff'],[.64,'#9493a2'],[.83,'#e6e6ef'],[1,'#888894']].forEach(([p,v])=>silver.addColorStop(p,v));
-  const face=c.createLinearGradient(-90,-130,100,130);
-  [[0,'#d9d9e2'],[.23,'#f6f6fa'],[.43,'#aaaab9'],[.62,'#e8e6ef'],[.8,'#fafaff'],[1,'#a1a0ad']].forEach(([p,v])=>face.addColorStop(p,v));
-  c.save();
-  c.shadowColor='#080612a0';c.shadowBlur=9;c.shadowOffsetY=4;
-  c.beginPath();c.arc(0,0,122,0,Math.PI*2);c.fillStyle=face;c.fill();
-  c.restore();
-  for(const [rad,width] of [[121,7],[111,2],[78,2]]){
-    c.beginPath();c.arc(0,0,rad,0,Math.PI*2);c.strokeStyle='#545363';c.lineWidth=width+2;c.stroke();
+  [[0,'#b5b3c3'],[.12,'#fff'],[.29,'#d0ceda'],[.42,'#fcfcff'],[.57,'#a6a4b5'],[.71,'#f8f8ff'],[.84,'#c1bfce'],[1,'#fff']].forEach(([p,v])=>silver.addColorStop(p,v));
+  c.lineJoin='round';c.lineCap='round';
+  // foil outlines, leave the photograph visible through the seal
+  for(const [rad,width] of [[121,6],[111,2],[78,2]]){
+    c.beginPath();c.arc(0,0,rad,0,Math.PI*2);
+    c.strokeStyle='#171320b5';c.lineWidth=width+2;c.stroke();
     c.strokeStyle=silver;c.lineWidth=width;c.stroke();
   }
-  c.fillStyle='#3b3a49';c.textAlign='center';c.textBaseline='middle';
-  // follow the upper and lower rings
-  function arcText(text, top, size){
+  // leave a transparent gap in the rings for the diagonal lettering
+  c.save();c.rotate(-.16);c.globalCompositeOperation='destination-out';
+  c.fillRect(-145,-32,290,64);c.restore();
+  c.textAlign='center';c.textBaseline='middle';
+  function foilText(text,x,y,maxWidth){
+    c.strokeStyle='#171320c9';c.lineWidth=1.8;
+    if(maxWidth){c.strokeText(text,x,y,maxWidth);c.fillStyle=silver;c.fillText(text,x,y,maxWidth)}
+    else{c.strokeText(text,x,y);c.fillStyle=silver;c.fillText(text,x,y)}
+  }
+  function arcText(text,top,size){
     c.font='600 '+size+'px "Cormorant Garamond", Georgia, serif';
     const chars=Array.from(text),widths=chars.map(ch=>c.measureText(ch).width+1.5),rad=94;
     const span=widths.reduce((a,b)=>a+b,0)/rad;
     let angle=-span/2;
     chars.forEach((ch,i)=>{
       const delta=widths[i]/rad,mid=angle+delta/2;
-      c.save();c.translate(rad*Math.sin(mid), (top?-1:1)*rad*Math.cos(mid));c.rotate(top?mid:-mid);c.fillText(ch,0,0);c.restore();
+      c.save();c.translate(rad*Math.sin(mid),(top?-1:1)*rad*Math.cos(mid));
+      c.rotate(top?mid:-mid);foilText(ch,0,0);c.restore();
       angle+=delta;
     });
   }
-  arcText(kind==='bought'?'BOUGHT':'STREAMING',true,30);
-  if(kind==='bought')arcText('ON iTUNES',false,25);
+  arcText(kind==='bought'?'BOUGHT':'STREAMING',true,33);
+  if(kind==='bought')arcText('ON iTUNES',false,28);
   c.save();c.rotate(-.16);
-  c.shadowColor='#35314077';c.shadowBlur=4;c.shadowOffsetY=2;
-  c.fillStyle=face;c.fillRect(-139,-29,278,58);
-  c.shadowBlur=0;c.shadowOffsetY=0;
-  c.strokeStyle='#777685';c.lineWidth=1.5;c.strokeRect(-139,-29,278,58);
-  c.strokeStyle=silver;c.lineWidth=3;c.strokeRect(-137,-27,274,54);
-  c.font='600 36px "Cormorant Garamond", Georgia, serif';c.fillStyle='#343240';c.fillText('MIKROKOSMOS',0,1,260);
+  for(const y of [-31,31]){
+    c.beginPath();c.moveTo(-139,y);c.lineTo(139,y);
+    c.strokeStyle='#171320b5';c.lineWidth=5;c.stroke();
+    c.strokeStyle=silver;c.lineWidth=3;c.stroke();
+  }
+  c.font='600 37px "Cormorant Garamond", Georgia, serif';
+  foilText('MIKROKOSMOS',0,1,260);
   c.restore();
   stickerCache.set(kind,card);
   return card;
 }
 function BestOfMe(c,prefix){
-  const size=246,y=880;
-  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),608,y,size,size);
-  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),46,y,size,size);
+  const size=164,y=1166;
+  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),706,y,size,size);
+  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),30,y,size,size);
 }
 
 const themes=[
