@@ -666,16 +666,6 @@ function PiedPiper(kind){
   const shine=c.createLinearGradient(-90,-120,95,120);
   [[0,'rgba(255,255,255,0)'],[.2,'rgba(255,255,255,.08)'],[.27,'rgba(255,255,255,.48)'],[.36,'rgba(255,255,255,0)'],[.66,'rgba(255,255,255,0)'],[.73,'rgba(255,255,255,.30)'],[.83,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']].forEach(([p,v])=>shine.addColorStop(p,v));
   c.fillStyle=shine;c.fillRect(-160,-160,320,320);c.restore();
-  // seven equal stars, one for each member
-  function sevenStars(){
-    for(let i=0;i<7;i++){
-      const x=(i-3)*23,y=-87+Math.abs(i-3)*2;
-      c.beginPath();c.moveTo(x,y-8);c.lineTo(x+2.6,y-2.6);c.lineTo(x+8,y);c.lineTo(x+2.6,y+2.6);
-      c.lineTo(x,y+8);c.lineTo(x-2.6,y+2.6);c.lineTo(x-8,y);c.lineTo(x-2.6,y-2.6);c.closePath();
-      c.fillStyle=ink;c.fill();
-    }
-  }
-  sevenStars();
   c.textAlign='center';c.textBaseline='middle';
   function foilText(text,y,size,maxWidth,italic=false){
     c.font=(italic?'italic ':'')+'700 '+size+'px Georgia,serif';
@@ -683,21 +673,30 @@ function PiedPiper(kind){
     c.fillStyle=ink;c.fillText(text,0,y,maxWidth);
   }
   if(bought){
-    foilText('BOUGHT',-39,44,214);
-    foilText('MIKROKOSMOS',8,40,248,true);
-    foilText('ON iTUNES',57,34,204);
+    foilText('BOUGHT',-49,44,214);
+    foilText('MIKROKOSMOS',0,40,248,true);
+    foilText('ON iTUNES',49,34,204);
   }else{
-    foilText('STREAMING',-24,44,232);
-    foilText('MIKROKOSMOS',28,40,248,true);
+    foilText('STREAMING',-26,44,232);
+    foilText('MIKROKOSMOS',26,40,248,true);
   }
   stickerCache.set(kind,card);
   return card;
 }
 function BestOfMe(c,prefix){
-  const size=164;
+  const size=144;
+  let y=48;
+  function stamp(kind){
+    c.save();
+    c.translate(48+size/2,y+size/2);
+    c.rotate(-Math.PI/18);
+    c.drawImage(PiedPiper(kind),-size/2,-size/2,size,size);
+    c.restore();
+    y+=size+8;
+  }
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  if($(prefix+'-bought').checked)c.drawImage(PiedPiper('bought'),694,1144,size,size);
-  if($(prefix+'-streaming').checked)c.drawImage(PiedPiper('streaming'),42,42,size,size);
+  if($(prefix+'-bought').checked)stamp('bought');
+  if($(prefix+'-streaming').checked)stamp('streaming');
   c.restore();
 }
 
