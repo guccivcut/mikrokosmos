@@ -390,7 +390,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .come-to-magic-shop{border:0;background:none;padding:4px 0;color:#efd9ff;font:600 16px 'Montserrat',Arial,sans-serif;display:inline-flex;align-items:center;gap:8px;text-align:left;text-shadow:0 0 12px #ba86ff99}
 .come-to-magic-shop:hover,.come-to-magic-shop:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .come-to-magic-shop span:first-child{font-size:20px;color:#dcbaff}
-#submissions{position:relative;isolation:isolate;min-height:max(76vh,680px);padding:64px 0 85px;overflow:hidden}
+#submissions{position:relative;isolation:isolate;min-height:max(76vh,680px);padding:46px 0 85px;overflow:hidden}
+#submit-heading{position:relative;z-index:1;text-align:left;pointer-events:none}
 
 /* everyone's stars */
 .our-mikrokosmos {
@@ -436,7 +437,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @keyframes moon{0%,100%{opacity:.48;scale:.82}50%{opacity:1;scale:1.17}}
 /* when a new star lights up */
 @keyframes a-brand-new-day{0%{opacity:0;scale:.2}55%{opacity:1;scale:2}100%{opacity:.9;scale:1}}
-@media(max-width:480px){#submissions{padding:42px 0 85px}.submission-actions .btn{font-size:11px;padding:11px 10px}.borahae-color{width:29px;height:29px}.come-to-magic-shop{font-size:13px}}
+@media(max-width:480px){#submissions{padding:46px 0 85px}.submission-actions .btn{font-size:11px;padding:11px 10px}.borahae-color{width:29px;height:29px}.come-to-magic-shop{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.euphoria-star .borahae-light,.euphoria-star.just-lit .borahae-light{animation:none;opacity:.9}}
 
 
@@ -528,8 +529,8 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 <section class="page" id="submissions" aria-labelledby="submit-heading">
   <div class="our-mikrokosmos" id="submission-sky" role="group" aria-label="Participation stars"></div>
   <div class="whalien-name" id="submission-star-tooltip" hidden aria-hidden="true"></div>
+  <h1 class="page-heading" id="submit-heading">Light Up Mikrokosmos</h1>
   <div class="magic-shop-sky-content">
-    <h1 class="page-heading" id="submit-heading">Light Up Mikrokosmos</h1>
     <p class="lead">Every stream and purchase adds a little light. Leave your star.</p>
     <div class="submission-actions" role="group" aria-label="Choose screenshot type">
       <button class="btn alt" type="button" data-proof-type="streaming">Submit streaming screenshot</button>
