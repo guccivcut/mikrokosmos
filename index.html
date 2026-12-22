@@ -507,7 +507,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .pied-piper-stickers input{width:16px;height:16px;accent-color:#c9b1e4;margin:0;flex:none}
 #edition-stickers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #edition-card.is-back #edition-stickers{visibility:hidden}
-#shop .page-heading,#studio .page-heading{color:#e7b2bc}
+#shop .page-heading,#studio .page-heading,#submissions .page-heading{color:#e7b2bc}
 </style></head><body>
 <div aria-hidden="true" class="_134340"></div>
 <header><div class="shell top"><div class="logo">Mikrokosmos</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="mine">My Mikrokosmos</button><button data-page="submissions">Submissions</button></nav><a class="take-two" href="https://geo.itunes.apple.com/us/album/map-of-the-soul-persona/1599171924?i=1599172213&amp;app=itunes" target="_blank" rel="noopener noreferrer" aria-label="Buy Mikrokosmos by BTS on iTunes (opens in a new tab)">Buy Mikrokosmos on iTunes <span aria-hidden="true">↗</span></a></div></header>
@@ -529,26 +529,25 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
   <div class="our-mikrokosmos" id="submission-sky" role="group" aria-label="Participation stars"></div>
   <div class="whalien-name" id="submission-star-tooltip" hidden aria-hidden="true"></div>
   <div class="magic-shop-sky-content">
-    <div class="eyebrow">Every light matters</div>
     <h1 class="page-heading" id="submit-heading">Light Up Mikrokosmos</h1>
-    <p class="lead">Every stream, every purchase, every little effort matters. Choose a shade of purple and leave a star in the sky.</p>
+    <p class="lead">Every stream and purchase adds a little light. Leave your star.</p>
     <div class="submission-actions" role="group" aria-label="Choose screenshot type">
       <button class="btn alt" type="button" data-proof-type="streaming">Submit streaming screenshot</button>
       <button class="btn alt" type="button" data-proof-type="buying">Submit buying screenshot</button>
     </div>
     <input type="file" id="submission-proof" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
-    <p class="submission-file" id="submission-file" aria-live="polite">Choose a streaming or buying screenshot.</p>
+    <p class="submission-file" id="submission-file" aria-live="polite">Choose a screenshot (not uploaded or verified).</p>
     <div class="pied-piper">Choose your purple</div>
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="serendipity-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
-    <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">This name will appear when someone hovers over or taps your star. Leave blank to stay anonymous.</p></div>
+    <div class="whalien"><label for="submission-name">Name or username <span>(optional)</span></label><input id="submission-name" type="text" maxlength="40" placeholder="Your name or @username" autocomplete="off" aria-describedby="submission-name-help"><p id="submission-name-help">Public on your star. Leave blank to stay anonymous.</p></div>
     <button class="btn submission-light" type="button" id="submission-light" disabled>Choose my star’s position <span aria-hidden="true">✦</span></button>
     <p class="submission-status" id="submission-status" role="status" aria-live="polite"></p>
-    <p class="submission-note" id="mikrokosmos-submission-note">Preview mode: choose a screenshot to participate; the image stays on your device and is not stored or verified. Stars are currently visible only in your browser.</p><p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p><button class="btn alt slim" id="share-test-stars" type="button" hidden>Share my previous test stars</button>
+    <p class="submission-note" id="mikrokosmos-live-status" role="status" hidden></p><button class="btn alt slim" id="share-test-stars" type="button" hidden>Share my previous test stars</button>
     <p class="apobangpo">#LetItShine</p>
   </div>
   <div id="submission-placement-area" class="submission-placement-area" tabindex="-1" aria-label="Star placement area. Use arrow keys to choose a position, then Enter to place.">
-    <span id="submission-placement-hint">A little piece of our sky, waiting for your light.</span>
+    <span id="submission-placement-hint">Shine, dream, smile</span>
   </div>
   <span id="submission-placement-preview" class="scenery" aria-hidden="true" hidden></span>
 </section>
@@ -1545,7 +1544,6 @@ async function DearMyFriend(p){
     const homeShape=document.createElement('span');homeShape.className='borahae-light';decoration.append(homeShape);HOME.append(decoration);
   }
   if(liveMode){
-    document.getElementById('mikrokosmos-submission-note').textContent=(previewMode?'Testing sky: all test stars will be cleared before launch. ':'')+'Your screenshot stays on your device and is not uploaded, retained or verified. Your star and optional display name are public. No account needed.';
 
   }else [...ourMikrokosmos,...stars].forEach(p=>paint(p));
   window.addEventListener('storage',e=>{if(liveMode)return;
@@ -1591,7 +1589,7 @@ async function DearMyFriend(p){
   function MovingOn(){
     pending=null;keyboardPoint=null;section.classList.remove('is-placing');ghost.hidden=true;
     Dimple.tabIndex=-1;light.textContent='Choose my star’s position ✦';
-    placementHint.textContent='A little piece of our sky, waiting for your light.';
+    placementHint.textContent='Shine, dream, smile';
   }
   
 // reset the submission form
@@ -1599,7 +1597,7 @@ function LifeGoesOn() {
     MovingOn();
     proof.value='';file=null;retryStar=null;
     light.disabled=true;
-    fileLabel.textContent='Choose a streaming or buying screenshot.'
+    fileLabel.textContent='Choose a screenshot (not uploaded or verified).'
   }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -1693,8 +1691,8 @@ function Tomorrow(force=false){
       typeButtons.forEach(b=>b.disabled=sending||Boolean(retryStar));
       picker.querySelectorAll('button').forEach(b=>b.disabled=false);
       identity.disabled=false;proof.disabled=false;light.disabled=!file||sending;
-      fileLabel.textContent='Choose a streaming or buying screenshot.';
-      placementHint.textContent='A little piece of our sky, waiting for your light.';
+      fileLabel.textContent='Choose a screenshot (not uploaded or verified).';
+      placementHint.textContent='Shine, dream, smile';
     }
   }
   
