@@ -524,6 +524,10 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 #submissions.is-placing .submission-placement-area{pointer-events:auto;cursor:crosshair;outline:none}
 #submissions.is-placing .submission-placement-area:focus-visible{outline:1px dashed #bfa4e1;outline-offset:-3px}
 #submissions.is-placing .euphoria-star{pointer-events:none}
+#submissions.is-placing .magic-shop-sky-content :is(button,input,label):not(#submission-light){pointer-events:none}
+#submissions.is-placing .magic-shop-sky-content :is(button,input):disabled{opacity:.45}
+html.star-placement-active :is(header,.music){pointer-events:none;opacity:.55}
+html.star-placement-active :is(header,.music) :is(a,button){pointer-events:none}
 /* preview before placing a star */
 .scenery {
   position:absolute;
@@ -1770,8 +1774,23 @@ async function DearMyFriend(p){
     light.disabled=!(ready||(open&&Boolean(retryStar)&&!sending));
   }
   LoveMaze();
+  let placementControls=[],placementRegions=[];
+  function lockStarPlacement(){
+    placementControls=[...section.querySelectorAll('.magic-shop-sky-content button,.magic-shop-sky-content input')].filter(el=>el!==light).map(el=>[el,el.disabled]);
+    for(const [el] of placementControls)el.disabled=true;
+    placementRegions=[document.querySelector('header'),document.querySelector('.music'),sky].filter(Boolean).map(el=>[el,el.inert]);
+    for(const [el] of placementRegions)el.inert=true;
+    document.documentElement.classList.add('star-placement-active');
+  }
+  function unlockStarPlacement(){
+    for(const [el,disabled] of placementControls)el.disabled=disabled;
+    for(const [el,inert] of placementRegions)el.inert=inert;
+    placementControls=[];placementRegions=[];
+    document.documentElement.classList.remove('star-placement-active');
+  }
   // finish placing the star
   function MovingOn(){
+    unlockStarPlacement();
     pending=null;keyboardPoint=null;section.classList.remove('is-placing');ghost.hidden=true;
     Dimple.tabIndex=-1;light.textContent='Choose my star’s position';
     placementHint.textContent='Shine, dream, smile';
@@ -1832,16 +1851,16 @@ async function Stay(){
     if(retryStar){Stay();return}
     if(pending){MovingOn();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
     if(!file||!kind)return;
-    LetGo();pending={color:palette[selected][1],name:Whalien(identity.value)};section.classList.add('is-placing');
+    LetGo();pending={color:palette[selected][1],name:Whalien(identity.value)};section.classList.add('is-placing');lockStarPlacement();
     light.textContent='Cancel placement';Dimple.tabIndex=0;
-    status.textContent='Click or tap an open spot in the sky. Once placed, your star cannot be moved.';
-    placementHint.textContent='Tap or click anywhere in the open sky to place your star permanently.';
+    status.textContent='Click or tap anywhere in the sky to place your star. Other controls are paused until you place or cancel.';
+    placementHint.textContent='Tap or click anywhere in the sky to place your star permanently.';
+    Dimple.focus({preventScroll:true});
     if(matchMedia('(pointer:coarse)').matches)Dimple.scrollIntoView({block:'center',behavior:'smooth'});
-    else Dimple.focus({preventScroll:true});
   });
-  section.addEventListener('pointermove',e=>{if(!pending||e.pointerType==='touch')return;if(e.target.closest('button,input,label')){ghost.hidden=true;return}Serendipity(ZeroOClock(e.clientX,e.clientY))});
+  section.addEventListener('pointermove',e=>{if(!pending||e.pointerType==='touch')return;if(e.target.closest('#submission-light')){ghost.hidden=true;return}Serendipity(ZeroOClock(e.clientX,e.clientY))});
   section.addEventListener('pointerleave',()=>{ghost.hidden=true});
-  section.addEventListener('click',e=>{if(!pending||e.target.closest('button,input,label'))return;MyUniverse(ZeroOClock(e.clientX,e.clientY))});
+  section.addEventListener('click',e=>{if(!pending||e.target.closest('#submission-light'))return;MyUniverse(ZeroOClock(e.clientX,e.clientY))});
   Dimple.addEventListener('keydown',e=>{
     if(!pending)return;
     if(e.key==='Escape'){MovingOn();status.textContent='Placement cancelled.';light.focus();return}
