@@ -1510,13 +1510,34 @@ const campaignDate='';
       const el=node('path',{class:'purple-ocean-country'+(a?' is-lit':''),d:path(f)||''});interactive(el,name,a);land.append(el);
       if(!a)continue;
       seen.add(String(a.id).padStart(3,'0'));
-      const bounds=path.bounds(f),area=path.area(f);let positions=[];
+      const bounds=path.bounds(f),area=path.area(f),positions=[],candidates=[];
       const center=path.centroid(f);
-      if(center.every(Number.isFinite)&&d3.geoContains(f,projection.invert(center)))positions.push(center);
       const maxStars=Math.max(1,Math.min(16,Math.ceil(area/220)));
-      const step=Math.max(4,Math.sqrt(Math.max(area,1)/Math.max(maxStars*3,1)));
-      for(let y=bounds[0][1]+step*.5;y<bounds[1][1]&&positions.length<maxStars;y+=step)for(let x=bounds[0][0]+step*.5;x<bounds[1][0]&&positions.length<maxStars;x+=step){const ll=projection.invert([x,y]);if(ll&&d3.geoContains(f,ll)&&positions.every(p=>Math.hypot(p[0]-x,p[1]-y)>step*.65))positions.push([x,y])}
-      if(!positions.length&&center.every(Number.isFinite))positions.push(center);
+      let seed=2166136261;
+      for(const ch of String(a.id))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+      const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+      const inside=(x,y)=>{const ll=projection.invert([x,y]);if(!ll||!ll.every(Number.isFinite)||!d3.geoContains(f,ll))return false;const xy=projection(ll);return xy&&Math.hypot(xy[0]-x,xy[1]-y)<.01};
+      // Scatter decorative lights across the country, independently of submissions.
+      for(let tries=0;tries<Math.min(30000,Math.max(1200,maxStars*1500))&&candidates.length<maxStars*90;tries++){
+        const x=bounds[0][0]+random()*(bounds[1][0]-bounds[0][0]);
+        const y=bounds[0][1]+random()*(bounds[1][1]-bounds[0][1]);
+        if(inside(x,y))candidates.push([x,y]);
+      }
+      if(center.every(Number.isFinite)&&inside(...center))candidates.push(center);
+      // Choose dispersed random points without favouring the top of the map.
+      if(candidates.length)positions.push(candidates.splice(Math.floor(random()*candidates.length),1)[0]);
+      while(positions.length<maxStars&&candidates.length){
+        let best=-1,bestScore=-1;
+        for(let i=0;i<candidates.length;i++){
+          const [x,y]=candidates[i];
+          const distance=Math.min(...positions.map(p=>Math.hypot(p[0]-x,p[1]-y)));
+          const score=distance*(.8+random()*.4);
+          if(score>bestScore){best=i;bestScore=score}
+        }
+        if(best<0||bestScore<1)break;
+        positions.push(candidates.splice(best,1)[0]);
+      }
+      if(!positions.length&&center.every(Number.isFinite)&&inside(...center))positions.push(center);
       if(area<12&&positions.length)marker(positions[0],name,a);
       else positions.forEach(([x,y],i)=>spark(x,y,2.1+(i%3)*.55,Math.floor(x+y)+i*7));
     }
