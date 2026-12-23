@@ -1462,9 +1462,10 @@ const campaignDate='';
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
   const entries=new Map(confirmed);
   if(!campaignDate&&!entries.has('840'))entries.set('840',{id:'840',country:'United States',preview:true});
+  if(!campaignDate&&!entries.has('356'))entries.set('356',{id:'356',country:'India',preview:true});
   const isPreview=[...entries.values()].some(a=>a.preview);
   if(isPreview){
-    count.nextElementSibling.textContent=' country lit up (preview)';
+    count.nextElementSibling.textContent=entries.size===1?' country lit up (preview)':' countries lit up (preview)';
     document.getElementById('recent-no1-title').textContent='Latest #1s on iTunes (preview)';
     list.setAttribute('aria-label','Preview number one achievements');
   }
