@@ -1512,13 +1512,13 @@ const campaignDate='';
       seen.add(String(a.id).padStart(3,'0'));
       const bounds=path.bounds(f),area=path.area(f),positions=[],candidates=[];
       const center=path.centroid(f);
-      const maxStars=Math.max(1,Math.min(16,Math.ceil(area/220)));
+      const maxStars=Math.max(1,Math.min(80,Math.ceil(area/55)));
       let seed=2166136261;
       for(const ch of String(a.id))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
       const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
       const inside=(x,y)=>{const ll=projection.invert([x,y]);if(!ll||!ll.every(Number.isFinite)||!d3.geoContains(f,ll))return false;const xy=projection(ll);return xy&&Math.hypot(xy[0]-x,xy[1]-y)<.01};
       // Scatter decorative lights across the country, independently of submissions.
-      for(let tries=0;tries<Math.min(30000,Math.max(1200,maxStars*1500))&&candidates.length<maxStars*90;tries++){
+      for(let tries=0;tries<Math.min(30000,Math.max(1200,maxStars*1500))&&candidates.length<Math.min(1800,maxStars*45);tries++){
         const x=bounds[0][0]+random()*(bounds[1][0]-bounds[0][0]);
         const y=bounds[0][1]+random()*(bounds[1][1]-bounds[0][1]);
         if(inside(x,y))candidates.push([x,y]);
@@ -1526,16 +1526,19 @@ const campaignDate='';
       if(center.every(Number.isFinite)&&inside(...center))candidates.push(center);
       // Choose dispersed random points without favouring the top of the map.
       if(candidates.length)positions.push(candidates.splice(Math.floor(random()*candidates.length),1)[0]);
+      const distances=candidates.map(()=>Infinity);
       while(positions.length<maxStars&&candidates.length){
         let best=-1,bestScore=-1;
+        const last=positions[positions.length-1];
         for(let i=0;i<candidates.length;i++){
           const [x,y]=candidates[i];
-          const distance=Math.min(...positions.map(p=>Math.hypot(p[0]-x,p[1]-y)));
-          const score=distance*(.8+random()*.4);
+          distances[i]=Math.min(distances[i],Math.hypot(last[0]-x,last[1]-y));
+          const score=distances[i]*(.8+random()*.4);
           if(score>bestScore){best=i;bestScore=score}
         }
         if(best<0||bestScore<1)break;
         positions.push(candidates.splice(best,1)[0]);
+        distances.splice(best,1);
       }
       if(!positions.length&&center.every(Number.isFinite)&&inside(...center))positions.push(center);
       if(area<12&&positions.length)marker(positions[0],name,a);
