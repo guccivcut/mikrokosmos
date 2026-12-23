@@ -558,7 +558,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .take-two{font-size:16px;font-weight:600}
 @media(max-width:950px){#home .home-of-seven{grid-template-columns:1fr;gap:20px;align-content:center}#home .home-of-seven h1{font-size:clamp(54px,9vw,90px)}.purple-ocean-recent{justify-self:start;max-width:100%;margin:0 0 12px;padding-left:15px}.purple-ocean-recent h2{font-size:23px}.nav button{font-size:12px;padding:8px}.take-two{font-size:14px}}
 @media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.take-two{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:flex;flex-wrap:wrap;gap:8px 15px}.purple-ocean-recent li{font-size:12px}#world-shine-title{scroll-margin-top:180px}}
-.mikrokosmos-sleeping .borahae-light,.mikrokosmos-sleeping .lights-world-spark{animation-play-state:paused!important}
+.mikrokosmos-sleeping .borahae-light,.mikrokosmos-sleeping .lights-world-spark,#world-shine-map.map-offscreen .lights-world-spark{animation-play-state:paused!important}
 #submissions.campaign-readonly .submission-actions,#submissions.campaign-readonly .pied-piper,#submissions.campaign-readonly .submission-colors,#submissions.campaign-readonly .submission-preview,#submissions.campaign-readonly .whalien,#submissions.campaign-readonly .submission-light{visibility:hidden;pointer-events:none}
 #home .mikrokosmos-goal{font-size:clamp(16px,2vw,22px);line-height:1.5;margin:0;color:#f2dce8;font-weight:500}
 #edition-license[hidden],#edition-nasa[hidden],#edition-credit-note[hidden]{display:none!important}
@@ -1502,7 +1502,14 @@ const campaignDate='';
     const projection=d3.geoEqualEarth().fitExtent([[12,12],[948,467]],{type:'FeatureCollection',features});
     const path=d3.geoPath(projection), land=node('g'), stars=node('g',{'aria-hidden':'true'}), markers=node('g');
     svg.append(land,stars,markers);
+    if('IntersectionObserver' in window){
+      svg.classList.add('map-offscreen');
+      new IntersectionObserver(([entry])=>svg.classList.toggle('map-offscreen',!entry.isIntersecting)).observe(svg);
+    }
     const seen=new Set();
+    const mask=document.createElement('canvas');
+    mask.width=960;mask.height=480;
+    const maskCtx=mask.getContext('2d',{willReadFrequently:true});
     const spark=(x,y,r,seed)=>{r*=2.6;const p=node('path',{class:'lights-world-spark',d:'M '+x+' '+(y-r*1.45)+' Q '+(x+r*.16)+' '+(y-r*.16)+' '+(x+r)+' '+y+' Q '+(x+r*.16)+' '+(y+r*.16)+' '+x+' '+(y+r*1.45)+' Q '+(x-r*.16)+' '+(y+r*.16)+' '+(x-r)+' '+y+' Q '+(x-r*.16)+' '+(y-r*.16)+' '+x+' '+(y-r*1.45)+' Z',style:'--delay:-'+((seed%33)/10)+'s'});stars.append(p)};
     const marker=(xy,name,a)=>{const [x,y]=xy;const el=node('circle',{class:'world-marker',cx:x,cy:y,r:3.3});interactive(el,name,a);markers.append(el);spark(x,y,3.3,Math.floor(x+y))};
     for(const f of features){
@@ -1516,7 +1523,26 @@ const campaignDate='';
       let seed=2166136261;
       for(const ch of String(a.id))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
       const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-      const inside=(x,y)=>{const ll=projection.invert([x,y]);if(!ll||!ll.every(Number.isFinite)||!d3.geoContains(f,ll))return false;const xy=projection(ll);return xy&&Math.hypot(xy[0]-x,xy[1]-y)<.01};
+      const shape=maskCtx&&typeof Path2D==='function'?new Path2D(el.getAttribute('d')):null;
+      let pixels=null;
+      const left=Math.max(0,Math.floor(bounds[0][0])),top=Math.max(0,Math.floor(bounds[0][1]));
+      const width=Math.min(mask.width-left,Math.ceil(bounds[1][0])-left+1),height=Math.min(mask.height-top,Math.ceil(bounds[1][1])-top+1);
+      if(shape&&width>0&&height>0&&area>=12){
+        maskCtx.clearRect(left,top,width,height);
+        maskCtx.fill(shape);
+        pixels=maskCtx.getImageData(left,top,width,height).data;
+      }
+      const inside=(x,y)=>{
+        if(pixels){
+          const px=Math.floor(x)-left,py=Math.floor(y)-top;
+          if(px<0||py<0||px>=width||py>=height)return false;
+          const alpha=pixels[(py*width+px)*4+3];
+          if(alpha===0)return false;
+          if(alpha===255)return true;
+        }
+        if(shape)return maskCtx.isPointInPath(shape,x,y);
+        const ll=projection.invert([x,y]);return !!(ll&&ll.every(Number.isFinite)&&d3.geoContains(f,ll));
+      };
       // Scatter decorative lights across the country, independently of submissions.
       for(let tries=0;tries<Math.min(30000,Math.max(1200,maxStars*1500))&&candidates.length<Math.min(1800,maxStars*45);tries++){
         const x=bounds[0][0]+random()*(bounds[1][0]-bounds[0][0]);
