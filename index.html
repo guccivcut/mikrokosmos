@@ -1512,7 +1512,7 @@ const campaignDate='';
       seen.add(String(a.id).padStart(3,'0'));
       const bounds=path.bounds(f),area=path.area(f),positions=[],candidates=[];
       const center=path.centroid(f);
-      const maxStars=Math.max(1,Math.min(80,Math.ceil(area/55)));
+      const maxStars=Math.max(1,Math.ceil(area/55));
       let seed=2166136261;
       for(const ch of String(a.id))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
       const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
