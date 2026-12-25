@@ -47,7 +47,7 @@ async function sitePage(request,env,preview=false){
   const asset=await env.ASSETS.fetch(new Request(new URL("/",request.url),{method:"GET"}));
   if(!asset.ok)return asset;
   const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview)headers.set("X-Robots-Tag","noindex");
-  const body=(await asset.text()).replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";</script></head>");
+  const body=(await asset.text()).replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
   return new Response(body,{status:asset.status,headers});
 }
 function reply(request, data, status=200) {
@@ -119,9 +119,17 @@ export default {
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if(url.pathname==="/api/owner/stars"){
-      if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers:{"Cache-Control":"no-store"}});
+      if(!["GET","DELETE"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{"Cache-Control":"no-store"}});
       const denied=await ownerGate(request,env);if(denied)return denied;
-      try{return await YouNeverWalkAlone(request,env,url,true)}catch{return Response.json({message:"The shared sky is temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store"}})}
+      try{
+        if(request.method==="GET")return await YouNeverWalkAlone(request,env,url,true);
+        const headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex"};
+        if(request.headers.get("Origin")!==url.origin||request.headers.get("X-Mikrokosmos-Owner")!=="1")return Response.json({message:"Origin not allowed."},{status:403,headers});
+        const id=url.searchParams.get("id");
+        if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return Response.json({message:"Invalid star ID."},{status:400,headers});
+        const result=await env.purpleOceanDatabase.prepare("DELETE FROM mikrokosmos_stars WHERE id=?").bind(id.toLowerCase()).run();
+        return Response.json({deleted:Number(result.meta?.changes)===1},{headers});
+      }catch{return Response.json({message:"The shared sky is temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store"}})}
     }
     if (request.method==="OPTIONS") {
       const origin=request.headers.get("Origin");
