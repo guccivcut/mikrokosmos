@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Mikrokosmos | An ARMY Project</title>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Mikrokosmos | An ARMY Project</title><script>if(location.hostname==="guccivcut.github.io")location.replace("https://mikrokosmos.guccivcut.workers.dev/"+location.hash);</script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Montserrat:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--wine:#9d394a;--paper:#f3edf0;--muted:#d2c7d2;--line:#f9e9f033;--glass:#140e20b9}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#110b1b;color:var(--paper);font-family:'DM Sans',Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f4c2d2;outline-offset:3px}button:disabled{opacity:.48;cursor:default}a{color:#f6ccd2}h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}p{line-height:1.65}small{color:var(--muted)}
@@ -1483,7 +1483,7 @@ render();ForYouth();
 <script>
 
 // Set campaign date here.
-const campaignDate='';
+const campaignDate='2027-01-01';
 (() => {
   // Update countries here.
   const purpleOceanNo1 = [
@@ -1644,17 +1644,17 @@ function YourEyesTell(el, label) {
   window.addEventListener('resize',LetGo);
   const storageKey='mikrokosmos-participation-stars-v1';
   // shared sky API
-  const purpleOceanDatabase={url:'https://mikrokosmos.guccivcut.workers.dev/api'};
+  const purpleOceanDatabase={url:location.hostname.endsWith('.workers.dev')?location.origin+'/api':'https://mikrokosmos.guccivcut.workers.dev/api'};
   const liveMode=true;
   const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   
 // when the campaign opens
-const IntroPersona=Number.isFinite(dayStart)?dayStart-14*3600000:-Infinity;
+const IntroPersona=Number.isFinite(window.mikrokosmosLaunchAt)?window.mikrokosmosLaunchAt:new Date(2027,0,1).getTime();
   
 // when the campaign ends
 const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinity;
-  const campaignPhase=()=>Date.now()<IntroPersona?'before':Date.now()>=EpilogueYoungForever?'closed':'open';
+  const campaignPhase=()=>window.mikrokosmosOwnerPreview?'before':Date.now()>=EpilogueYoungForever?'closed':Date.now()<IntroPersona?'before':'open';
   const refreshInterval=120000,idleLimit=300000;
   let lastActivity=Date.now(),lastSyncAt=0,away=document.hidden||!document.hasFocus(),idlePaused=false,finalReadDone=false,phaseShown=null;
   const isViewingSky=()=>document.querySelector('#home.active,#submissions.active')!==null;
@@ -1886,7 +1886,7 @@ function Tomorrow(force=false){
       typeButtons.forEach(b=>{b.disabled=true;b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
       picker.querySelectorAll('button').forEach(b=>b.disabled=true);
       identity.disabled=true;proof.disabled=true;light.disabled=true;
-      fileLabel.textContent=phase==='closed'?'Our campaign has ended. Every light remains part of our Mikrokosmos.':'Our sky opens when the campaign date begins in the first time zone.';
+      fileLabel.textContent=phase==='closed'?'Our campaign has ended. Every light remains part of our Mikrokosmos.':'Our sky opens at midnight on January 1 in your timezone.';
       status.textContent='';
       placementHint.textContent=phase==='closed'?'Thank you for lighting up our universe.':'Our sky is waiting for you.';
     }else{
