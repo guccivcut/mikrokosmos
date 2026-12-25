@@ -1491,9 +1491,6 @@ const campaignDate='';
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
   const entries=new Map(confirmed);
-  if(!campaignDate&&!entries.has('840'))entries.set('840',{id:'840',country:'United States',preview:true});
-  if(!campaignDate&&!entries.has('356'))entries.set('356',{id:'356',country:'India',preview:true});
-  if(!campaignDate&&!entries.has('706'))entries.set('706',{id:'706',country:'Somalia',preview:true,lon:46.2,lat:5.2});
   const isPreview=[...entries.values()].some(a=>a.preview);
   if(isPreview){
     count.nextElementSibling.textContent=entries.size===1?' country lit up (preview)':' countries lit up (preview)';
