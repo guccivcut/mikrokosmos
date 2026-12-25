@@ -1646,6 +1646,7 @@ function YourEyesTell(el, label) {
   // shared sky API
   const purpleOceanDatabase={url:location.hostname.endsWith('.workers.dev')?location.origin+'/api':'https://mikrokosmos.guccivcut.workers.dev/api'};
   const liveMode=true;
+  const ownerView=window.mikrokosmosOwnerPreview===true;
   const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   
@@ -1658,7 +1659,7 @@ const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinit
   const refreshInterval=120000,idleLimit=300000;
   let lastActivity=Date.now(),lastSyncAt=0,away=document.hidden||!document.hasFocus(),idlePaused=false,finalReadDone=false,phaseShown=null;
   const isViewingSky=()=>document.querySelector('#home.active,#submissions.active')!==null;
-  const canPollSky=()=>campaignPhase()==='open'&&!document.hidden&&!away&&!idlePaused&&Date.now()-lastActivity<idleLimit&&isViewingSky();
+  const canPollSky=()=>(ownerView||campaignPhase()==='open')&&!document.hidden&&!away&&!idlePaused&&Date.now()-lastActivity<idleLimit&&isViewingSky();
   // keep the shared stars here
   const ourMikrokosmos=[];
   const connectionNote=document.getElementById('mikrokosmos-live-status');
@@ -1680,9 +1681,9 @@ function YouNeverWalkAlone(p,animate=false){
     try{
       let page;
       do{
-        const res=await fetch(apiPath('stars?after='+lastSequence),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+        const res=await fetch(ownerView?location.origin+'/api/owner/stars?after='+lastSequence:apiPath('stars?after='+lastSequence),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000)});
         if(!res.ok)throw Error('Sky temporarily unavailable');
-        const data=await res.json();if((data.phase==='preview')!==previewMode)throw Error('The sky has changed. Refresh the page.');page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
+        const data=await res.json();if(ownerView?data.phase!=='owner':(data.phase==='preview')!==previewMode)throw Error('The sky has changed. Refresh the page.');page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
@@ -1938,7 +1939,7 @@ function Awake(){
     const previousPhase=phaseShown;Tomorrow();
     if(!away&&!idlePaused&&Date.now()-lastActivity>=idleLimit){idlePaused=true;document.documentElement.classList.add('mikrokosmos-sleeping')}
     if(phaseShown!==previousPhase&&phaseShown==='closed'){if(!idlePaused)YetToCome(true);return}
-    if(phaseShown==='open')YetToCome(false);
+    if(ownerView||phaseShown==='open')YetToCome(false);
   },1000);
 })();
 
