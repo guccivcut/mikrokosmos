@@ -28,7 +28,7 @@ function countdown(request){
   const body=countdownHTML.replace("__LAUNCH_AT__",String(launchAt(request))).replace("__SERVER_NOW__",String(Date.now()));
   return new Response(body,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
 }
-async function ownerPreview(request,env){
+async function ownerGate(request,env){
   if(!env.MIKROKOSMOS_PREVIEW_PASSWORD)return new Response("Owner preview is not configured.",{status:404,headers:{"Cache-Control":"no-store"}});
   let supplied="";
   try {const auth=request.headers.get("Authorization")||"";if(auth.startsWith("Basic "))supplied=atob(auth.slice(6));} catch {}
@@ -37,7 +37,11 @@ async function ownerPreview(request,env){
   const [a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(supplied)),crypto.subtle.digest("SHA-256",encoder.encode(expected))]);
   const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
   if(diff!==0)return new Response("Owner preview requires authentication.",{status:401,headers:{"WWW-Authenticate":'Basic realm="Mikrokosmos owner preview", charset="UTF-8"',"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
-  return sitePage(request,env,true);
+  return null;
+}
+async function ownerPreview(request,env){
+  const denied=await ownerGate(request,env);
+  return denied||sitePage(request,env,true);
 }
 async function sitePage(request,env,preview=false){
   const asset=await env.ASSETS.fetch(new Request(new URL("/",request.url),{method:"GET"}));
@@ -73,13 +77,13 @@ async function smallJSON(request) {
   } finally {reader.releaseLock();}
 }
 // read up to 500 stars at a time
-async function YouNeverWalkAlone(request, env, url) {
-  const phase=Tomorrow(request);
+async function YouNeverWalkAlone(request, env, url, owner=false) {
+  const phase=owner?"owner":Tomorrow(request);
   const after=url.searchParams.get("after")||"0";
   if (!/^\d{1,12}$/.test(after)||!Number.isSafeInteger(Number(after))) return reply(request,{message:"Invalid star cursor."},400);
   if (phase==="before") return reply(request,{phase,stars:[]});
   const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
-  return reply(request,{phase,stars:results});
+  return owner?Response.json({phase,stars:results},{headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}}):reply(request,{phase,stars:results});
 }
 // save once even if they retry
 async function Stay(request, env, url) {
@@ -114,6 +118,11 @@ export default {
       return Tomorrow(request)==="before"?countdown(request):sitePage(request,env);
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if(url.pathname==="/api/owner/stars"){
+      if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers:{"Cache-Control":"no-store"}});
+      const denied=await ownerGate(request,env);if(denied)return denied;
+      try{return await YouNeverWalkAlone(request,env,url,true)}catch{return Response.json({message:"The shared sky is temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store"}})}
+    }
     if (request.method==="OPTIONS") {
       const origin=request.headers.get("Origin");
       if (!origins.has(origin)) return new Response(null,{status:403});
