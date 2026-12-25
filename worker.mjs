@@ -2,7 +2,6 @@ const origins = new Set(["https://guccivcut.github.io", "https://mikrokosmos.guc
 const colors = new Set(["#e4c8ff","#cfb3ff","#bea0ed","#a9a0f8","#d598ef","#bd87cc","#b892ed","#a57aef","#8e83eb","#9f68c9","#8d55dd","#cf75ee","#ae65b8","#9860a8","#7864d4","#764cbd","#e9dfff","#dea5eb"]);
 const fields = "seq,id,x,y,color,name,created_at";
 const capacity = 250000;
-const previewCapacity = 1000;
 
 const campaignDate = "2027-01-01";
 const globalStart = Date.parse(campaignDate+"T00:00:00Z");
@@ -105,7 +104,8 @@ async function Stay(request, env, url) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
-    if (url.pathname==="/preview"||url.pathname==="/preview/") {
+    if(url.pathname==="/preview/")return new Response(null,{status:302,headers:{"Location":"/preview","Cache-Control":"no-store"}});
+    if (url.pathname==="/preview") {
       if(request.method!=="GET")return new Response("Method not allowed",{status:405});
       return ownerPreview(request,env);
     }
