@@ -502,6 +502,25 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 @media(prefers-reduced-motion:reduce){.euphoria-star .borahae-light,.euphoria-star.just-lit .borahae-light{animation:none;opacity:.9}}
 
 
+
+/* OT7 crystalline lights */
+.ot7-constellation{position:relative;width:170px;height:158px;margin:0 0 12px auto;z-index:2;pointer-events:none}
+.ot7-constellation[hidden]{display:none!important}
+.ot7-crystal{position:absolute;width:46.25px;height:46.25px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;overflow:visible}
+.ot7-crystal svg{display:block;width:100%;height:100%;overflow:visible}
+.ot7-crystal .ot7-light{animation:ot7-shine var(--period,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+@keyframes ot7-shine{0%,100%{opacity:.42}50%{opacity:1}}
+.mikrokosmos-sleeping .ot7-light{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ot7-crystal .ot7-light{animation:none;opacity:.8}}
+#home .ot7-constellation{margin:0 12px 12px auto}
+#submissions .ot7-constellation{margin:8px 18px 0 auto}
+.owner-sky-tools{padding:12px;margin:10px 0;border:1px solid #9d394a;border-radius:8px;background:#21142fee;position:relative;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
+.owner-sky-tools input[type=search],.owner-sky-tools select{min-width:0;max-width:100%;padding:7px;color:#f3edf0;background:#180f24;border:1px solid #9978bf;border-radius:5px}
+.owner-sky-tools select{width:min(100%,290px)}
+.owner-sky-tools p{width:100%;margin:0;color:#e7b2bc}
+.owner-sky-tools[hidden]{display:none!important}
+.owner-selected-star{outline:1px solid #e7b2bc;outline-offset:-5px;border-radius:50%}
+
 /* optional username */
 .whalien {
   max-width:310px;
@@ -1647,6 +1666,7 @@ function YourEyesTell(el, label) {
   const purpleOceanDatabase={url:location.hostname.endsWith('.workers.dev')?location.origin+'/api':'https://mikrokosmos.guccivcut.workers.dev/api'};
   const liveMode=true;
   const ownerView=window.mikrokosmosOwnerPreview===true;
+  const ot7Public=window.mikrokosmosOT7Enabled===true;
   const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
   
@@ -1664,13 +1684,14 @@ const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinit
   const ourMikrokosmos=[];
   const connectionNote=document.getElementById('mikrokosmos-live-status');
   let lastSequence=0,syncing=false,sending=false,retryStar=null;
-  const starIds=new Set();
+  const starIds=new Set(),removedIds=new Set(),starElements=new Map();
+  let ownerSelection=null,ownerList=null,ownerSearch=null,ownerStatus=null,ownerDelete=null,ownerBusy=false;
   const apiPath=path=>purpleOceanDatabase.url+'/'+path;
   const validStar=p=>p&&Number.isFinite(p.x)&&p.x>=0&&p.x<=100&&Number.isFinite(p.y)&&p.y>=0&&p.y<=100&&palette.some(c=>c[1]===p.color);
   
 // add a new star from the database
 function YouNeverWalkAlone(p,animate=false){
-    if(!validStar(p)||!p.id||starIds.has(p.id))return;
+    if(!validStar(p)||!p.id||starIds.has(p.id)||removedIds.has(p.id))return;
     starIds.add(p.id);ourMikrokosmos.push(p);paint(p,animate);
   }
   // fetch the stars we haven't seen yet
@@ -1687,7 +1708,7 @@ function YouNeverWalkAlone(p,animate=false){
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
-      connectionNote.hidden=true;
+      connectionNote.hidden=true;if(ownerView)refreshOwnerList();
     }catch(e){connectionNote.hidden=false;connectionNote.textContent='The shared sky is reconnecting.'}
     finally{syncing=false}
   }
@@ -1712,7 +1733,7 @@ async function DearMyFriend(p){
     el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')YourEyesTell(el,label)});
     el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&document.activeElement!==el)LetGo()});
     el.addEventListener('focus',()=>YourEyesTell(el,label));el.addEventListener('blur',()=>{if(activeStar===el)LetGo()});
-    el.addEventListener('click',()=>YourEyesTell(el,label));
+    el.addEventListener('click',()=>{YourEyesTell(el,label);if(ownerView)selectOwnerStar(p.id)});
     el.addEventListener('keydown',e=>{if(e.key==='Escape')LetGo()});
     el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%');
     const starKey=String(p.id||`${p.x}:${p.y}:${p.color}:${p.name||''}`);
@@ -1722,7 +1743,98 @@ async function DearMyFriend(p){
     const shape=document.createElement('span');shape.className='borahae-light';el.append(shape);sky.append(el);
     const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
     const homeShape=document.createElement('span');homeShape.className='borahae-light';decoration.append(homeShape);HOME.append(decoration);
+    if(ownerView&&p.id)starElements.set(p.id,[el,decoration]);
   }
+
+  // The constellation is decorative, separate from participation records.
+  const ot7Names=['Kim Namjoon','Kim Seokjin','Min Yoongi','Jung Hoseok','Park Jimin','Kim Taehyung','Jeon Jungkook'];
+  const ot7Positions=[[23,23],[64,23],[105,23],[146,23],[119,61],[92,99],[65,137]];
+  const ot7Layers=[];
+  function buildOT7(parent,key){
+    const layer=document.createElement('div');layer.className='ot7-constellation';layer.setAttribute('aria-label','Seven BTS crystalline stars');parent.append(layer);ot7Layers.push(layer);
+    const ns='http://www.w3.org/2000/svg';
+    function el(tag,attrs,p){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);p.append(e);return e}
+    const pts=Array.from({length:14},(_,j)=>{const a=j*Math.PI/7-Math.PI/2,r=j%2?4.8:15;return [Math.cos(a)*r,Math.sin(a)*r]});
+    const outline=pts.map(p=>p.join(',')).join(' ');
+    ot7Positions.forEach(([x,y],i)=>{
+      const b=document.createElement('button');b.type='button';b.className='ot7-crystal';b.style.cssText='left:'+x+'px;top:'+y+'px;--period:'+(3.6+i%3*.5)+'s;--delay:-'+i*.73+'s';b.setAttribute('aria-label',ot7Names[i]);b.title=ot7Names[i];layer.append(b);
+      const svg=el('svg',{viewBox:'-18.75 -18.75 37.5 37.5','aria-hidden':'true'},b),defs=el('defs',{},svg),prefix='ot7-'+key+'-'+i+'-';
+      const url=id=>'url(#'+prefix+id+')';
+      function grad(id,stops,tag='radialGradient',attrs={}){const g=el(tag,{id:prefix+id,...attrs},defs);for(const [offset,color,opacity] of stops)el('stop',{offset,'stop-color':color,'stop-opacity':opacity??1},g)}
+      grad('base',[[0,'#f4b7cc'],[.22,'#b95d79'],[.7,'#9d394a'],[1,'#66253c']]);
+      grad('lit',[[0,'#ffe3ed'],[.18,'#d385a1'],[.55,'#9d394a'],[1,'#c87691']]);
+      grad('dark',[[0,'#d489a3'],[.3,'#8a344d'],[1,'#471a30']]);
+      grad('core',[[0,'#fff1f4'],[.3,'#f4b0c7',.85],[1,'#e08aa5',0]]);
+      grad('tip',[[0,'#c87691',0],[.72,'#e7b2bc',.25],[1,'#ffe7ef']],'linearGradient',{x1:0,y1:1,x2:0,y2:0});
+      const edge=el('filter',{id:prefix+'edge',x:'-80%',y:'-80%',width:'260%',height:'260%'},defs);el('feGaussianBlur',{stdDeviation:2.3},edge);
+      const tips=el('filter',{id:prefix+'tips',x:'-150%',y:'-150%',width:'400%',height:'400%'},defs);el('feGaussianBlur',{stdDeviation:1.15},tips);
+      el('polygon',{points:outline,fill:'#9d394a',stroke:'#d37c9a','stroke-width':'.8',opacity:'.85',filter:url('edge')},svg);
+      el('polygon',{points:outline,fill:url('base')},svg);
+      for(let j=0;j<14;j++)el('polygon',{points:'0,0 '+pts[j].join(',')+' '+pts[(j+1)%14].join(','),fill:url(j%2===0?'lit':'dark')},svg);
+      el('polygon',{points:outline,fill:'none',stroke:'#e7b2bc','stroke-width':'.22',opacity:'.85'},svg);
+      for(let j=0;j<7;j++){const g=el('g',{transform:'rotate('+j*360/7+')'},svg);el('path',{d:'M0 0 L0 -14.9',stroke:'#e7b2bc','stroke-width':'.18',opacity:'.6'},g)}
+      const glow=el('g',{class:'ot7-light'},svg);
+      for(let j=0;j<7;j++){const g=el('g',{transform:'rotate('+j*360/7+')'},glow);el('path',{d:'M-1.1 -10.7 L0 -15 L1.1 -10.7 Z',fill:'#f1b5cc',filter:url('tips')},g);el('path',{d:'M-1.3 -9.4 L0 -15 L1.3 -9.4 Z',fill:url('tip')},g)}
+      el('circle',{r:'4.1',fill:url('core')},glow);
+      b.addEventListener('click',e=>{e.stopPropagation();if(parent===section)YourEyesTell(b,ot7Names[i]);else b.title=ot7Names[i]});
+    });
+    return layer;
+  }
+  if(ownerView||ot7Public){
+    const home=document.getElementById('home');
+    const layer=buildOT7(home,'home');home.insertBefore(layer,home.querySelector('.home-of-seven'));
+    buildOT7(section,'submissions');
+  }
+  function showOT7(on){for(const layer of ot7Layers)layer.hidden=!on}
+  function refreshOwnerList(){
+    if(!ownerList)return;
+    const q=ownerSearch.value.trim().toLowerCase();
+    const matches=ourMikrokosmos.filter(p=>!removedIds.has(p.id)&&(!q||((p.name||'Anonymous ARMY')+' '+p.id).toLowerCase().includes(q)));
+    const rows=matches.slice(0,100);
+    const selected=ourMikrokosmos.find(p=>p.id===ownerSelection&&!removedIds.has(p.id));
+    if(selected&&!rows.some(p=>p.id===selected.id))rows.unshift(selected);
+    ownerList.replaceChildren(new Option('Select a star ('+matches.length+' matches)', ''));
+    for(const p of rows)ownerList.add(new Option((Whalien(p.name)||'Anonymous ARMY')+' · '+p.id.slice(0,8)+' · '+p.x.toFixed(1)+', '+p.y.toFixed(1),p.id));
+    ownerList.value=ownerSelection||'';ownerDelete.disabled=ownerBusy||!selected;
+  }
+  function selectOwnerStar(id){
+    if(!ownerView||ownerBusy)return;
+    for(const e of starElements.get(ownerSelection)||[])e.classList.remove('owner-selected-star');
+    ownerSelection=ourMikrokosmos.some(p=>p.id===id&&!removedIds.has(p.id))?id:null;
+    for(const e of starElements.get(ownerSelection)||[])e.classList.add('owner-selected-star');
+    refreshOwnerList();
+    if(ownerSelection&&ownerStatus)ownerStatus.textContent='Selected: '+(Whalien(ourMikrokosmos.find(p=>p.id===ownerSelection)?.name)||'Anonymous ARMY');
+  }
+  async function deleteOwnerStar(){
+    const p=ourMikrokosmos.find(p=>p.id===ownerSelection&&!removedIds.has(p.id));
+    if(!ownerView||ownerBusy||!p)return;
+    if(!confirm('Permanently delete the star by '+(Whalien(p.name)||'Anonymous ARMY')+' ('+p.id.slice(0,8)+') from the shared sky? This cannot be undone.'))return;
+    ownerBusy=true;refreshOwnerList();ownerStatus.textContent='Deleting selected star…';
+    try{
+      const res=await fetch(location.origin+'/api/owner/stars?id='+encodeURIComponent(p.id),{method:'DELETE',credentials:'same-origin',headers:{'X-Mikrokosmos-Owner':'1'},cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(!res.ok)throw Error('Could not delete star. Please retry.');
+      const result=await res.json();if(!result.deleted)throw Error('Star was not found. Refresh to check the current sky.');
+      removedIds.add(p.id);for(const e of starElements.get(p.id)||[])e.remove();starElements.delete(p.id);
+      const idx=ourMikrokosmos.findIndex(s=>s.id===p.id);if(idx>=0)ourMikrokosmos.splice(idx,1);
+      ownerSelection=null;LetGo();ownerStatus.textContent='Selected star deleted.';
+    }catch(e){ownerStatus.textContent=e.message||'Could not delete star.'}
+    finally{ownerBusy=false;refreshOwnerList()}
+  }
+  if(ownerView){
+    const panel=document.createElement('div');panel.className='owner-sky-tools';
+    const heading=document.createElement('strong');heading.textContent='Private owner controls';panel.append(heading);
+    const label=document.createElement('label'),toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=true;label.append(toggle,document.createTextNode(' Preview OT7 constellation'));panel.append(label);
+    const homeToggle=document.createElement('label');homeToggle.className='owner-sky-tools';const ht=document.createElement('input');ht.type='checkbox';ht.checked=true;homeToggle.append(ht,document.createTextNode(' Preview OT7 constellation (private only)'));document.getElementById('home').prepend(homeToggle);
+    function setPreview(on){toggle.checked=ht.checked=on;showOT7(on)}
+    toggle.addEventListener('change',()=>setPreview(toggle.checked));ht.addEventListener('change',()=>setPreview(ht.checked));setPreview(true);
+    ownerSearch=document.createElement('input');ownerSearch.type='search';ownerSearch.placeholder='Search star name or ID';ownerSearch.setAttribute('aria-label','Search stars');panel.append(ownerSearch);
+    ownerList=document.createElement('select');ownerList.setAttribute('aria-label','Select a specific star');panel.append(ownerList);
+    ownerDelete=document.createElement('button');ownerDelete.type='button';ownerDelete.className='btn slim';ownerDelete.textContent='Delete selected star';ownerDelete.disabled=true;panel.append(ownerDelete);
+    ownerStatus=document.createElement('p');ownerStatus.setAttribute('role','status');ownerStatus.textContent='Tap an existing star or search by name. Deletion is permanent.';panel.append(ownerStatus);
+    section.insertBefore(panel,section.querySelector('.magic-shop-sky-content'));
+    ownerSearch.addEventListener('input',refreshOwnerList);ownerList.addEventListener('change',()=>selectOwnerStar(ownerList.value));ownerDelete.addEventListener('click',deleteOwnerStar);refreshOwnerList();
+  }
+
   if(liveMode){
 
   }else [...ourMikrokosmos,...stars].forEach(p=>paint(p));
