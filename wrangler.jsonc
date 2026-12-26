@@ -12,7 +12,9 @@
       "/index.html",
       "/index",
       "/preview",
-      "/preview/"
+      "/preview/",
+      "/review",
+      "/review/"
     ]
   },
   "d1_databases": [
