@@ -6,7 +6,6 @@ const capacity = 250000;
 const campaignDate = "2027-01-01";
 const globalStart = Date.parse(campaignDate+"T00:00:00Z");
 const globalEnd = globalStart+36*3600000;
-// Cloudflare's geographic timezone and server clock control opening.
 function launchAt(request) {
   let tz=request.cf?.timezone||"UTC",fmt;
   try {fmt=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});}
@@ -57,7 +56,6 @@ function reply(request, data, status=200) {
   if (origins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return Response.json(data,{status,headers});
 }
-// test the database connection
 async function Awake(env) {
   await env.purpleOceanDatabase.prepare("SELECT seq FROM mikrokosmos_stars ORDER BY seq DESC LIMIT 1").first();
 }
@@ -77,7 +75,6 @@ async function smallJSON(request) {
     return JSON.parse(body+decoder.decode());
   } finally {reader.releaseLock();}
 }
-// read up to 500 stars at a time
 async function YouNeverWalkAlone(request, env, url, owner=false, review=false) {
   const phase=review?"review":owner?"owner":Tomorrow(request);
   const table=review?"mikrokosmos_review_stars":"mikrokosmos_stars";
@@ -87,7 +84,6 @@ async function YouNeverWalkAlone(request, env, url, owner=false, review=false) {
   const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM "+table+" WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
   return (owner||review)?Response.json({phase,stars:results},{headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}}):reply(request,{phase,stars:results});
 }
-// save once even if they retry
 async function Stay(request, env, url, review=false) {
   if (!origins.has(request.headers.get("Origin"))) return reply(request,{message:"Origin not allowed."},403);
   const phase=review?"review":Tomorrow(request),mode=url.searchParams.get("mode");
