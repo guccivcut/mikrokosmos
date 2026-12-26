@@ -1447,7 +1447,7 @@ render();ForYouth();
 </script>
 <script id="mikrokosmos-local-collection">
 (()=>{
- const DB='mikrokosmos-collection-v1',STORE='saved-cards';
+ const DB=window.mikrokosmosReviewerPreview?'mikrokosmos-review-collection-v1':'mikrokosmos-collection-v1',STORE='saved-cards';
  const open=()=>new Promise((resolve,reject)=>{
    if(!window.indexedDB){reject(new Error('Browser storage unavailable'));return}
    const r=indexedDB.open(DB,1);
@@ -1666,6 +1666,7 @@ function YourEyesTell(el, label) {
   const purpleOceanDatabase={url:location.hostname.endsWith('.workers.dev')?location.origin+'/api':'https://mikrokosmos.guccivcut.workers.dev/api'};
   const liveMode=true;
   const ownerView=window.mikrokosmosOwnerPreview===true;
+  const reviewerView=window.mikrokosmosReviewerPreview===true;
   const ot7Public=window.mikrokosmosOT7Enabled===true;
   const previewMode=!campaignDate;
   const dayStart=campaignDate?Date.parse(campaignDate+'T00:00:00Z'):NaN;
@@ -1675,7 +1676,7 @@ const IntroPersona=Number.isFinite(window.mikrokosmosLaunchAt)?window.mikrokosmo
   
 // when the campaign ends
 const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinity;
-  const campaignPhase=()=>window.mikrokosmosOwnerPreview?'before':Date.now()>=EpilogueYoungForever?'closed':Date.now()<IntroPersona?'before':'open';
+  const campaignPhase=()=>reviewerView?'open':ownerView?'before':Date.now()>=EpilogueYoungForever?'closed':Date.now()<IntroPersona?'before':'open';
   const refreshInterval=120000,idleLimit=300000;
   let lastActivity=Date.now(),lastSyncAt=0,away=document.hidden||!document.hasFocus(),idlePaused=false,finalReadDone=false,phaseShown=null;
   const isViewingSky=()=>document.querySelector('#home.active,#submissions.active')!==null;
@@ -1702,9 +1703,9 @@ function YouNeverWalkAlone(p,animate=false){
     try{
       let page;
       do{
-        const res=await fetch(ownerView?location.origin+'/api/owner/stars?after='+lastSequence:apiPath('stars?after='+lastSequence),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000)});
+        const res=await fetch(reviewerView?location.origin+'/review?api=stars&after='+lastSequence:ownerView?location.origin+'/api/owner/stars?after='+lastSequence:apiPath('stars?after='+lastSequence),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000)});
         if(!res.ok)throw Error('Sky temporarily unavailable');
-        const data=await res.json();if(ownerView?data.phase!=='owner':(data.phase==='preview')!==previewMode)throw Error('The sky has changed. Refresh the page.');page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
+        const data=await res.json();if(reviewerView?data.phase!=='review':ownerView?data.phase!=='owner':(data.phase==='preview')!==previewMode)throw Error('The sky has changed. Refresh the page.');page=data.stars;if(!Array.isArray(page))throw Error('Invalid sky response');
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
@@ -1715,7 +1716,7 @@ function YouNeverWalkAlone(p,animate=false){
   
 // send their star to the database
 async function DearMyFriend(p){
-    const res=await fetch(apiPath('stars?mode='+(previewMode?'preview':'campaign')),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,x:p.x,y:p.y,color:p.color,name:p.name}),signal:AbortSignal.timeout(15000)});
+    const res=await fetch(reviewerView?location.origin+'/review?api=stars':apiPath('stars?mode='+(previewMode?'preview':'campaign')),{method:'POST',credentials:'same-origin',headers:reviewerView?{'Content-Type':'application/json','X-Mikrokosmos-Review':'1'}:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,x:p.x,y:p.y,color:p.color,name:p.name}),signal:AbortSignal.timeout(15000)});
     if(!res.ok){let message='Could not connect. Please retry.';try{const e=await res.json();if(typeof e.message==='string')message=e.message}catch(e){}throw Error(message)}
     const data=await res.json();const row=Array.isArray(data)?data[0]:data;
     if(!validStar(row)||!row.id)throw Error('The server did not confirm your star. Please retry.');
