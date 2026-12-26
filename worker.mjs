@@ -28,26 +28,27 @@ function countdown(request){
   const body=countdownHTML.replace("__LAUNCH_AT__",String(launchAt(request))).replace("__SERVER_NOW__",String(Date.now()));
   return new Response(body,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
 }
-async function ownerGate(request,env){
-  if(!env.MIKROKOSMOS_PREVIEW_PASSWORD)return new Response("Owner preview is not configured.",{status:404,headers:{"Cache-Control":"no-store"}});
+async function ownerGate(request,env,review=false){
+  const secret=review?env.MIKROKOSMOS_REVIEW_PASSWORD:env.MIKROKOSMOS_PREVIEW_PASSWORD;
+  if(!secret)return new Response(review?"Reviewer access is not configured.":"Owner preview is not configured.",{status:404,headers:{"Cache-Control":"no-store"}});
   let supplied="";
   try {const auth=request.headers.get("Authorization")||"";if(auth.startsWith("Basic "))supplied=atob(auth.slice(6));} catch {}
-  const expected="preview:"+env.MIKROKOSMOS_PREVIEW_PASSWORD;
+  const expected=(review?"review:":"preview:")+secret;
   const encoder=new TextEncoder();
   const [a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(supplied)),crypto.subtle.digest("SHA-256",encoder.encode(expected))]);
   const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
-  if(diff!==0)return new Response("Owner preview requires authentication.",{status:401,headers:{"WWW-Authenticate":'Basic realm="Mikrokosmos owner preview", charset="UTF-8"',"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
+  if(diff!==0)return new Response("Authentication required.",{status:401,headers:{"WWW-Authenticate":'Basic realm="Mikrokosmos '+(review?'review':'owner preview')+'", charset="UTF-8"',"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
   return null;
 }
 async function ownerPreview(request,env){
   const denied=await ownerGate(request,env);
   return denied||sitePage(request,env,true);
 }
-async function sitePage(request,env,preview=false){
+async function sitePage(request,env,preview=false,review=false){
   const asset=await env.ASSETS.fetch(new Request(new URL("/",request.url),{method:"GET"}));
   if(!asset.ok)return asset;
-  const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview)headers.set("X-Robots-Tag","noindex");
-  const body=(await asset.text()).replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
+  const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview||review)headers.set("X-Robots-Tag","noindex");
+  const body=(await asset.text()).replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosReviewerPreview="+review+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
   return new Response(body,{status:asset.status,headers});
 }
 function reply(request, data, status=200) {
@@ -77,37 +78,51 @@ async function smallJSON(request) {
   } finally {reader.releaseLock();}
 }
 // read up to 500 stars at a time
-async function YouNeverWalkAlone(request, env, url, owner=false) {
-  const phase=owner?"owner":Tomorrow(request);
+async function YouNeverWalkAlone(request, env, url, owner=false, review=false) {
+  const phase=review?"review":owner?"owner":Tomorrow(request);
+  const table=review?"mikrokosmos_review_stars":"mikrokosmos_stars";
   const after=url.searchParams.get("after")||"0";
   if (!/^\d{1,12}$/.test(after)||!Number.isSafeInteger(Number(after))) return reply(request,{message:"Invalid star cursor."},400);
   if (phase==="before") return reply(request,{phase,stars:[]});
-  const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
-  return owner?Response.json({phase,stars:results},{headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}}):reply(request,{phase,stars:results});
+  const {results}=await env.purpleOceanDatabase.prepare("SELECT "+fields+" FROM "+table+" WHERE seq>? ORDER BY seq LIMIT 500").bind(Number(after)).all();
+  return (owner||review)?Response.json({phase,stars:results},{headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}}):reply(request,{phase,stars:results});
 }
 // save once even if they retry
-async function Stay(request, env, url) {
+async function Stay(request, env, url, review=false) {
   if (!origins.has(request.headers.get("Origin"))) return reply(request,{message:"Origin not allowed."},403);
-  const phase=Tomorrow(request),mode=url.searchParams.get("mode");
-  if (!(phase==="open"&&mode==="campaign")) return reply(request,{message:"Shared submissions are not open for this version of the sky."},403);
+  const phase=review?"review":Tomorrow(request),mode=url.searchParams.get("mode");
+  if (!review&&!(phase==="open"&&mode==="campaign")) return reply(request,{message:"Shared submissions are not open for this version of the sky."},403);
   if (!(request.headers.get("Content-Type")||"").toLowerCase().startsWith("application/json")) return reply(request,{message:"Expected JSON."},415);
   let p;
   try {p=await smallJSON(request);} catch {return reply(request,{message:"Invalid submission."},400);}
   if (!p||typeof p.id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.id)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>100||p.y<0||p.y>100||!colors.has(p.color)||typeof p.name!=="string"||p.name.length>40) return reply(request,{message:"Invalid star."},400);
   const id=p.id.toLowerCase(),name=p.name.replace(/[\u0000-\u001f\u007f]/g,"").trim();
-  if (Tomorrow(request)!==phase) return reply(request,{message:"The sky has changed. Refresh the page."},403);
+  if (!review&&Tomorrow(request)!==phase) return reply(request,{message:"The sky has changed. Refresh the page."},403);
   const db=env.purpleOceanDatabase;
-  const limit=capacity;
+  const limit=review?5000:capacity,table=review?"mikrokosmos_review_stars":"mikrokosmos_stars";
   const [,read]=await db.batch([
-    db.prepare("INSERT INTO mikrokosmos_stars(id,x,y,color,name) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM mikrokosmos_stars WHERE id=?) AND COALESCE((SELECT MAX(seq) FROM mikrokosmos_stars),0) < ? ON CONFLICT(id) DO NOTHING").bind(id,p.x,p.y,p.color,name,id,limit),
-    db.prepare("SELECT "+fields+" FROM mikrokosmos_stars WHERE id=?").bind(id)
+    db.prepare("INSERT INTO "+table+"(id,x,y,color,name) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM "+table+" WHERE id=?) AND COALESCE((SELECT MAX(seq) FROM "+table+"),0) < ? ON CONFLICT(id) DO NOTHING").bind(id,p.x,p.y,p.color,name,id,limit),
+    db.prepare("SELECT "+fields+" FROM "+table+" WHERE id=?").bind(id)
   ]);
   const row=read.results[0];
   return row?reply(request,row):reply(request,{message:"Campaign submission capacity reached."},409);
 }
+async function reviewPage(request,env,url){
+  const denied=await ownerGate(request,env,true);if(denied)return denied;
+  const headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex"};
+  if(url.searchParams.get("api")!=="stars")return request.method==="GET"?sitePage(request,env,false,true):new Response("Method not allowed",{status:405,headers});
+  if(!["GET","POST"].includes(request.method))return new Response("Method not allowed",{status:405,headers});
+  if(request.method==="POST"&&(request.headers.get("Origin")!==url.origin||request.headers.get("X-Mikrokosmos-Review")!=="1"))return Response.json({message:"Origin not allowed."},{status:403,headers});
+  try{
+    await env.purpleOceanDatabase.prepare("CREATE TABLE IF NOT EXISTS mikrokosmos_review_stars (seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE,x REAL NOT NULL,y REAL NOT NULL,color TEXT NOT NULL,name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+    return request.method==="GET"?await YouNeverWalkAlone(request,env,url,false,true):await Stay(request,env,url,true);
+  }catch{return Response.json({message:"Review sky temporarily unavailable."},{status:503,headers})}
+}
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
+    if(url.pathname==="/review/")return new Response(null,{status:302,headers:{"Location":"/review"+url.search,"Cache-Control":"no-store"}});
+    if(url.pathname==="/review")return reviewPage(request,env,url);
     if(url.pathname==="/preview/")return new Response(null,{status:302,headers:{"Location":"/preview","Cache-Control":"no-store"}});
     if (url.pathname==="/preview") {
       if(request.method!=="GET")return new Response("Method not allowed",{status:405});
