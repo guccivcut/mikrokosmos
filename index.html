@@ -586,7 +586,6 @@ html.star-placement-active :is(header,.music) :is(a,button){pointer-events:none}
 #submissions.campaign-readonly .submission-actions,#submissions.campaign-readonly .pied-piper,#submissions.campaign-readonly .submission-colors,#submissions.campaign-readonly .submission-preview,#submissions.campaign-readonly .whalien,#submissions.campaign-readonly .submission-light{visibility:hidden;pointer-events:none}
 #home .mikrokosmos-goal{font-size:clamp(16px,2vw,22px);line-height:1.5;margin:0;color:#f2dce8;font-weight:500}
 #edition-license[hidden],#edition-nasa[hidden],#edition-credit-note[hidden]{display:none!important}
-/* optional participation seals */
 .pied-piper-stickers{margin:17px 0;padding:0;border:0;min-width:0}
 .pied-piper-stickers legend{font-size:12px;color:#f4e7ef;margin-bottom:8px}
 .pied-piper-stickers label{display:flex;align-items:center;gap:8px;font-size:12px;color:#f4e7ef;margin:8px 0;cursor:pointer}
@@ -676,7 +675,6 @@ html.star-placement-active :is(header,.music) :is(a,button){pointer-events:none}
 'use strict';
 const $=id=>document.getElementById(id);
 
-// silver seals for the front of either card
 const stickerCache = new Map();
 function PiedPiper(kind){
   if(stickerCache.has(kind))return stickerCache.get(kind);
@@ -694,7 +692,6 @@ function PiedPiper(kind){
   stops.forEach(([p,v])=>rim.addColorStop(p,v));
   (bought?[[0,'#b0afbd'],[.18,'#f7f7fc'],[.43,'#d3d2dc'],[.66,'#f0eff5'],[1,'#a9a8b8']]
     :[[0,'#b7a4d0'],[.18,'#f4e7fa'],[.43,'#d8c6e8'],[.66,'#eadbf8'],[1,'#b8a3d3']]).forEach(([p,v])=>face.addColorStop(p,v));
-  // a little foil sticker with soft, rounded scallops
   function scallops(radius,depth){
     c.beginPath();
     for(let i=0;i<=560;i++){
@@ -712,7 +709,6 @@ function PiedPiper(kind){
   c.beginPath();c.arc(0,0,124,0,Math.PI*2);c.fillStyle=face;c.fill();
   c.strokeStyle=bought?'#777582':'#947aad';c.lineWidth=3;c.stroke();
   c.beginPath();c.arc(0,0,121,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.stroke();
-  // soft glossy reflection, kept beneath the lettering
   c.save();scallops(145,7);c.clip();
   const shine=c.createLinearGradient(-90,-120,95,120);
   [[0,'rgba(255,255,255,0)'],[.2,'rgba(255,255,255,.08)'],[.27,'rgba(255,255,255,.48)'],[.36,'rgba(255,255,255,0)'],[.66,'rgba(255,255,255,0)'],[.73,'rgba(255,255,255,.30)'],[.83,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,0)']].forEach(([p,v])=>shine.addColorStop(p,v));
@@ -722,7 +718,6 @@ function PiedPiper(kind){
     c.font=(italic?'italic ':'')+'700 '+size+'px Georgia,serif';
     const metal=c.createLinearGradient(0,y-size*.48,0,y+size*.48);
     engraving.forEach((v,i)=>metal.addColorStop(i/3,v));
-    // light catches the lower edge of the recessed lettering
     c.fillStyle='rgba(255,255,255,.85)';c.fillText(text,0,y+1.6,maxWidth);
     c.fillStyle=bought?'rgba(81,79,91,.55)':'rgba(103,83,117,.55)';
     c.fillText(text,0,y-.8,maxWidth);
@@ -823,7 +818,6 @@ function foilGradient(ctx,x,y,w,h,angle){
  return ctx.createLinearGradient(cx-dx*span/2,cy-dy*span/2,cx+dx*span/2,cy+dy*span/2);
 }
 // draw the metallic back
-// i'm gonna die. why is making metal this hard
 function SilverSpoon(ctx,x,y,w,h,colors){
  ctx.save();const base=foilGradient(ctx,x,y,w,h,135);
  [[0,colors.start],[.48,colors.mid],[1,colors.end]].forEach(([at,col])=>base.addColorStop(at,col));
@@ -971,7 +965,6 @@ const records = [
   },
 
   {
-    // IT IS A SWAN. why is this so hard
     song: 'Black Swan',
     lyric: ["가장 깊은 곳에서","나는 날 봤어"],
     lyricMember: "j-hope",
@@ -1007,7 +1000,6 @@ const records = [
   },
 
   {
-    // fuck off horse. genuinely.
     song: 'Blue & Grey',
     lyric: ["Where is my angel?","하루의 끝을 드리운"],
     lyricMember: "V",
@@ -1175,7 +1167,6 @@ $('edition-grid').addEventListener('click',e=>{const tile=e.target.closest('[dat
 $('back-shop').onclick=()=>{cancelAnimationFrame(raf);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='shop'));window.scrollTo(0,0)};
 $('edition-themes').innerHTML=palettes.map((p,i)=>`<button class="edition-choice" data-frame="${i}" title="${p.name}"><i style="background:linear-gradient(135deg,${p.a} 0%,${p.mid} 48%,${p.b} 100%)"></i>${p.name}</button>`).join('');
 $('edition-themes').addEventListener('click',e=>{let el=e.target.closest('[data-frame]');if(el){frame=+el.dataset.frame;render()}});
-// bro why does the whale keep looking like a fish
 function whaleStarField(ctx,im,left,top,w,h){
  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
  const field=document.createElement('canvas');field.width=Math.round(w);field.height=Math.round(h);
@@ -1244,7 +1235,6 @@ function editionBackMotif(r){
 }
 function photoCredit(r){return photoOverride?'User-supplied photograph · original edition credit does not apply':r.credit}
 function render(keepImage=false){const r=records[current],p=palettes[frame],back=InnerChild(p);for(const [k,v] of Object.entries(back))$('edition-card').style.setProperty('--back-'+k,v);$('edition-back-ornament').textContent=r.lyric.join('\n');$('back-song').textContent=r.song;$('back-song').classList.toggle('long-song',r.song.length>13);$('back-astro').textContent=r.obj;$('back-credit').textContent='Astronomical photograph:\n'+photoCredit(r);$('edition-back-preview').hidden=!showingEditionBack;$('edition-card').classList.toggle('is-back',showingEditionBack);$('edition-card').style.setProperty('--edition-back-deep',p.b);$('edition-card').style.setProperty('--edition-back-soft',p.a);$('edition-title').textContent=r.song;$('edition-song').textContent=r.song;$('edition-object').textContent=r.obj;$('edition-astro').textContent=r.obj;$('edition-credit').textContent=photoCredit(r);$('edition-copy').textContent='“'+r.note+'”';$('edition-naming-source').href=r.namingSource;$('edition-naming-source').textContent='Source: '+r.namingCredit+' ↗';$('edition-nasa').href=r.source;$('edition-nasa').hidden=Boolean(photoOverride);const license=$('edition-license');license.hidden=Boolean(photoOverride)||!r.license;if(r.license){license.href=r.license;license.textContent='Image license: '+r.licenseName+' ↗'}else{license.removeAttribute('href');license.textContent=''}const creditNote=$('edition-credit-note');creditNote.textContent=photoOverride?'Use only images you own or have permission to redistribute.':r.creditNote||'';creditNote.hidden=!creditNote.textContent;$('edition-number').textContent=`Edition ${String(current+1).padStart(2,'0')} / 08`;$('edition-card').classList.toggle('butterfly-edition',r.type==='butterfly');$('edition-card').classList.toggle('swan-edition',r.type==='swan');$('edition-card').classList.toggle('heart-edition',r.type==='heart');$('edition-card').classList.toggle('horse-edition',r.type==='horse');$('edition-card').classList.toggle('whale-edition',r.type==='whale');$('edition-card').classList.toggle('sea-edition',r.type==='waves');$('edition-card').classList.toggle('wheel-edition',r.type==='wheel');$('edition-card').classList.toggle('mountain-edition',r.type==='mountain');$('edition-card').style.setProperty('--constellation-line',p.c);$('edition-card').style.setProperty('--constellation-star',p.c);$('edition-card').style.setProperty('--constellation-glow',p.a);$('edition-card').style.setProperty('--edition-frame',p.a);$('edition-card').style.borderColor=p.a;$('edition-card').style.boxShadow=`0 16px 50px #0007, 0 0 0 1px ${p.b}`;$('edition-themes').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.frame===frame));$('edition-stars').innerHTML=mikrO7kosmosSVG();if(!keepImage)paintImage()}
-// the same seals on the shop preview and its downloads
 function ForYouth(){
   const canvas=$('edition-stickers'),c=canvas.getContext('2d');
   c.clearRect(0,0,canvas.width,canvas.height);
@@ -1591,14 +1581,12 @@ const campaignDate='2027-01-01';
         if(shape)return maskCtx.isPointInPath(shape,x,y);
         const ll=projection.invert([x,y]);return !!(ll&&ll.every(Number.isFinite)&&d3.geoContains(f,ll));
       };
-      // Scatter decorative lights across the country, independently of submissions.
       for(let tries=0;tries<Math.min(30000,Math.max(1200,maxStars*1500))&&candidates.length<Math.min(1800,maxStars*45);tries++){
         const x=bounds[0][0]+random()*(bounds[1][0]-bounds[0][0]);
         const y=bounds[0][1]+random()*(bounds[1][1]-bounds[0][1]);
         if(inside(x,y))candidates.push([x,y]);
       }
       if(center.every(Number.isFinite)&&inside(...center))candidates.push(center);
-      // Choose dispersed random points without favouring the top of the map.
       if(candidates.length)positions.push(candidates.splice(Math.floor(random()*candidates.length),1)[0]);
       const distances=candidates.map(()=>Infinity);
       while(positions.length<maxStars&&candidates.length){
