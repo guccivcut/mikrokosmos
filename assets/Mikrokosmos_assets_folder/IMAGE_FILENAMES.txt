@@ -1,5 +1,3 @@
-Place real NASA image JPGs in the assets folder, with these exact filenames:
-
 butterfly.jpg
 swan.jpg
 heart.jpg
@@ -9,5 +7,3 @@ lagoon.jpg
 cartwheel.jpg
 mystic-mountain.jpg
 site-background.jpg
-
-The photos are NOT included. Download the genuine photos from the NASA source pages listed in the Mikrokosmos README.
