@@ -33,13 +33,25 @@ async function ownerGate(request,env,review=false){
 }
 async function ownerPreview(request,env){
   const denied=await ownerGate(request,env);
-  return denied||sitePage(request,env,true);
+  if(denied)return denied;
+  const params=new URL(request.url).searchParams;
+  return params.get("visitor")==="1"?sitePage(request,env,false,false,true,params.get("section")==="stars"):sitePage(request,env,true);
 }
-async function sitePage(request,env,preview=false,review=false){
+async function sitePage(request,env,preview=false,review=false,visitor=false,visitorStars=false){
   const asset=await env.ASSETS.fetch(new Request(new URL("/",request.url),{method:"GET"}));
   if(!asset.ok)return asset;
-  const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview||review)headers.set("X-Robots-Tag","noindex");
-  const body=(await asset.text()).replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosReviewerPreview="+review+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
+  const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview||review||visitor)headers.set("X-Robots-Tag","noindex");
+  let body=await asset.text();
+  if(visitor){
+    const patches=[["const campaignPhase=()=>reviewerView?'open':ownerView?'before':","const campaignPhase=()=>true?'open':ownerView?'before':"],["async function syncPurpleOcean(archive=false){","async function syncPurpleOcean(archive=false){return;"],["async function DearMyFriend(p){","async function DearMyFriend(p){return {...p,seq:0};"],["const DB=window.mikrokosmosReviewerPreview?'mikrokosmos-review-collection-v1':'mikrokosmos-collection-v1'","const DB='mikrokosmos-visitor-preview-collection-v1'"],["const storageKey='mikrokosmos-participation-stars-v1';","const storageKey='mikrokosmos-visitor-preview-stars-v1';"],["key='mikrokosmos-spotlight-guide-v3'","key='mikrokosmos-visitor-preview-guide-v3'"],["Your star is shining in our shared sky! Its position is fixed.","Your demo star is shining! It was not added to the live sky."],["if(!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame","if(!window.mikrokosmosVisitorStars&&!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame"]];
+    for(const [from,to] of patches){
+      if(body.split(from).length!==2)return new Response("Visitor preview is not compatible with this website build.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
+      body=body.replace(from,to);
+    }
+    const safe='<script>window.mikrokosmosVisitorStars='+visitorStars+';const mkVisitorFetch=window.fetch.bind(window);window.fetch=(input,init)=>{const u=new URL(typeof input==="string"?input:input.url,location.href);if(u.pathname.startsWith("/api/")||u.pathname==="/review")return Promise.reject(new Error("Visitor preview: live API disabled"));return mkVisitorFetch(input,init)};if(window.mikrokosmosVisitorStars)window.addEventListener("DOMContentLoaded",()=>Telepathy("submissions"),{once:true});</script>';
+    body=body.replace("</head>",safe+"</head>");
+  }
+  body=body.replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosReviewerPreview="+review+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
   return new Response(body.replace("</main>",()=>mainDonationButton+"</main>").replace("</body>",()=>mainDonationHTML+"</body>"),{status:asset.status,headers});
 }
 function reply(request, data, status=200) {
