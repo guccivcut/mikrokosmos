@@ -656,13 +656,15 @@ header>.top{position:relative;padding-right:52px}
 #mk-audio-stars span.spark{font-size:9px;color:#f5d9e6}
 #mk-audio-stars span.bts{font-weight:600;color:#ffe1f2}
 @keyframes mkAudioRise{0%{transform:translate(0,0) scale(.45);opacity:0}20%{opacity:.9}65%{opacity:.8}100%{transform:translate(var(--x),var(--y));opacity:0}}
-#mk-audio-panel{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:16px;width:242px;max-width:calc(100vw - 24px);z-index:29;background:#21152ff5;color:#f3edf0;border:1px solid #bda3d56b;border-radius:9px;padding:8px;box-shadow:0 8px 28px #08051088}
+#mk-audio-panel{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(72px,calc(env(safe-area-inset-bottom) + 60px));width:200px;z-index:29;background:transparent;color:#f3edf0;border:0;padding:0;box-shadow:none;pointer-events:none}
+#mk-audio-panel[data-side="right"]{left:auto;right:max(8px,env(safe-area-inset-right))}
 #mk-audio-panel[hidden]{display:none}
-#mk-audio-panel .mk-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px;color:#e7c9e6}
-#mk-audio-panel button{color:#f3edf0;background:none;border:0;padding:2px 6px;font-size:18px}
-#mk-audio-panel iframe{display:block;width:100%;height:200px;border:0;background:#110b1b}
-#mk-audio-status,#mk-audio-panel a{font-size:10px;color:#e7b2bc;line-height:1.5}
-@media(max-width:560px){header>.top{padding-right:48px}#mk-audio-panel{bottom:72px}}
+#mk-audio-panel .mk-title{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-bottom:3px;font-size:10px;color:#e7c9e6}
+#mk-audio-panel .mk-title a{margin-right:auto;color:#e7b2bc;text-shadow:0 1px 4px #080510;font-size:10px;pointer-events:auto}
+#mk-audio-panel button{color:#f3edf0;background:#140e20a0;border:0;border-radius:4px;padding:0;width:26px;height:26px;line-height:1;font-size:15px;pointer-events:auto;cursor:pointer}
+#mk-audio-panel iframe{display:block;width:200px;height:200px;border:0;background:#110b1b;pointer-events:auto}
+#mk-audio-status{font-size:10px;color:#e7b2bc;line-height:1.35;text-shadow:0 1px 4px #080510;margin-top:3px}
+@media(max-width:560px){header>.top{padding-right:48px}}
 @media(prefers-reduced-motion:reduce){#mk-audio-stars{display:none}}
 </style>
 </head><body>
@@ -2137,7 +2139,7 @@ function Awake(){
  new MutationObserver(()=>{if(!section.classList.contains('active')||section.classList.contains('is-placing'))Lights(false)}).observe(section,{attributes:true,attributeFilter:['class']});
 })();
 </script>
-<aside id="mk-audio-panel" aria-label="Mikrokosmos YouTube player" hidden><div class="mk-title"><span>Mikrokosmos · BTS · YouTube</span><button id="mk-audio-close" type="button" aria-label="Close music player">×</button></div><div id="mk-audio-frame"></div><div id="mk-audio-status" role="status">Press play if needed.</div><a href="https://www.youtube.com/watch?v=Fw7C6IsDYgI" target="_blank" rel="noopener noreferrer">Open on YouTube</a></aside>
+<aside id="mk-audio-panel" aria-label="Mikrokosmos YouTube player" hidden><div class="mk-title"><a href="https://www.youtube.com/watch?v=Fw7C6IsDYgI" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button id="mk-audio-move" type="button" aria-label="Move player to the other side" title="Move player to the other side">↔</button><button id="mk-audio-close" type="button" aria-label="Close music player" title="Close music player">×</button></div><div id="mk-audio-frame"></div><div id="mk-audio-status" role="status">Press play if needed.</div></aside>
 <script>
 (()=>{
  const btn=document.getElementById('mk-audio-toggle'),panel=document.getElementById('mk-audio-panel'),host=document.getElementById('mk-audio-frame'),layer=document.getElementById('mk-audio-stars'),status=document.getElementById('mk-audio-status');
@@ -2151,6 +2153,7 @@ function Awake(){
  const frame=document.createElement('iframe');frame.id='mk-audio-yt';frame.title='Mikrokosmos by BTS – official YouTube player';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';const params=new URLSearchParams({autoplay:'1',loop:'1',playlist:video,playsinline:'1',enablejsapi:'1',origin:location.origin});frame.src='https://www.youtube.com/embed/'+video+'?'+params;host.replaceChildren(frame);
  api().then(YT=>{if(token!==session||panel.hidden)return;player=new YT.Player(frame,{events:{onReady:e=>{if(token!==session)return;const p=e.target;if(document.hidden){p.pauseVideo();return}const state=p.getPlayerState();playing(state===1);status.textContent=state===1?'Playing · On repeat':'Press play in the YouTube player if needed.'},onStateChange:e=>{if(token!==session)return;if(e.data===1&&document.hidden){e.target.pauseVideo();return}playing(e.data===1);status.textContent=e.data===1?'Playing · On repeat':e.data===2?'Paused · Press play to resume':e.data===3?'Buffering…':'Press play in the YouTube player if needed.'},onAutoplayBlocked:()=>{if(token===session)status.textContent='Tap play in the YouTube player to start.'},onError:()=>{if(token!==session)return;playing(false);status.textContent='Playback unavailable here. Open the official track on YouTube.'}}})}).catch(()=>{if(token===session)status.textContent='Use the YouTube player controls; animated status may be unavailable.'})}
  btn.addEventListener('click',()=>panel.hidden?open():close());document.getElementById('mk-audio-close').addEventListener('click',close);
+ document.getElementById('mk-audio-move').addEventListener('click',()=>{panel.dataset.side=panel.dataset.side==='right'?'left':'right'});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!panel.hidden){if(player&&typeof player.pauseVideo==='function'){player.pauseVideo();playing(false)}else close()}});
  window.addEventListener('pagehide',close);
 })();
