@@ -7,17 +7,7 @@ const campaignDate = "2027-01-01";
 const globalStart = Date.parse(campaignDate+"T00:00:00Z");
 const globalEnd = globalStart+36*3600000;
 function launchAt(request) {
-  let tz=request.cf?.timezone||"UTC",fmt;
-  try {fmt=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});}
-  catch {fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});}
-  let at=globalStart;
-  for(let i=0;i<4;i++){
-    const p=Object.fromEntries(fmt.formatToParts(new Date(at)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
-    const delta=globalStart-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
-    if(!delta)break;
-    at+=delta;
-  }
-  return at;
+  return globalStart;
 }
 function Tomorrow(request, now=Date.now()) {
   return now>=globalEnd?"closed":now<launchAt(request)?"before":"open";
