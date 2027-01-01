@@ -701,7 +701,19 @@ header>.top{position:relative;padding-right:52px}
 .mk-tour-arrow{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);background:#21152f;border:1px solid #bd96d2aa;z-index:1;pointer-events:none}
 .mk-tour-arrow[hidden]{display:none!important}
 
-</style><style>.mk-bcd-party{max-width:360px;margin:12px auto 0;color:#d8c5e4;font-size:11px;line-height:1.6;pointer-events:auto}.mk-bcd-party a{color:#e7b2bc;text-decoration:underline;text-underline-offset:3px}</style></head><body>
+</style><style>.mk-bcd-party{max-width:360px;margin:12px auto 0;color:#d8c5e4;font-size:11px;line-height:1.6;pointer-events:auto}.mk-bcd-party a{color:#e7b2bc;text-decoration:underline;text-underline-offset:3px}</style><style>
+#mk-proof-check{max-width:420px;margin:-8px auto 17px;color:#eadcf5;font-size:12px;line-height:1.5;pointer-events:auto}
+#mk-proof-check[hidden],#mk-proof-options[hidden]{display:none!important}
+#mk-proof-options{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:8px}
+#mk-proof-options button{font-size:10px;padding:6px 9px}
+.mk-proof-spin{display:none;margin-right:5px;color:#d6b4ff}
+#mk-proof-check[data-state=checking] .mk-proof-spin{display:inline-block;animation:mk-proof-pulse 1.3s ease-in-out infinite}
+#mk-proof-check[data-state=warning]{color:#f1c6dc}
+#mk-proof-check[data-state=matched]{color:#dbbfff}
+#submissions.campaign-readonly #mk-proof-check{display:none}
+@keyframes mk-proof-pulse{50%{opacity:.3;transform:scale(.65) rotate(60deg)}}
+@media(prefers-reduced-motion:reduce){.mk-proof-spin{animation:none!important}}
+</style></head><body>
 <div aria-hidden="true" class="_134340"></div>
 <header><div class="shell top"><div class="logo">Mikr<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>k<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>sm<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>s</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="submissions">Add your Star</button><button data-page="mine">My Mikrokosmos</button></nav><button class="take-two" type="button" id="take-two-guide" aria-haspopup="dialog" aria-controls="pied-piper-guide">Buy Mikrokosmos on iTunes</button><button type="button" id="mk-quick-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="mikrokosmos-tour">Guide</button><div id="mk-audio-wrap"><div id="mk-audio-stars" aria-hidden="true"></div><button id="mk-audio-toggle" type="button" aria-label="Open Mikrokosmos music player" aria-expanded="false" title="Play Mikrokosmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Z"/><path d="m16 9 5 6m0-6-5 6"/></svg></button></div></div></header>
 <dialog class="pied-piper-guide" id="pied-piper-guide" aria-labelledby="pied-piper-title">
@@ -745,7 +757,8 @@ header>.top{position:relative;padding-right:52px}
       <button class="btn alt" type="button" data-proof-type="buying">Submit buying screenshot</button>
     </div>
     <input type="file" id="submission-proof" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
-    <p class="submission-file" id="submission-file" aria-live="polite">Choose a screenshot.</p>
+    <p class="submission-file" id="submission-file" aria-live="polite">Choose a screenshot showing Mikrokosmos (소우주).</p>
+    <div id="mk-proof-check" hidden><span class="mk-proof-spin" aria-hidden="true">✦</span><span id="mk-proof-message" role="status" aria-live="polite"></span><div id="mk-proof-options" hidden><button class="btn alt slim" type="button" id="mk-proof-retry">Choose another screenshot</button><button class="btn alt slim" type="button" id="mk-proof-continue">Continue anyway</button></div></div>
     <div class="pied-piper">Choose your purple</div>
     <div class="submission-colors" id="submission-colors" role="group" aria-label="Choose a star color"></div>
     <div class="submission-preview"><span class="serendipity-star" id="submission-preview-star" aria-hidden="true"></span><span id="submission-color-name">Amethyst</span></div>
@@ -1927,8 +1940,68 @@ async function DearMyFriend(p){
   palette.forEach(([label,color],i)=>{const b=document.createElement('button');b.type='button';b.className='borahae-color';b.disabled=true;b.style.setProperty('--swatch',color);b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',()=>{if(!b.disabled)choose(i)});picker.append(b)});
   choose(selected);
   // unlock the star controls only after choosing a screenshot
+
+  const checkBox=document.getElementById('mk-proof-check'),checkMessage=document.getElementById('mk-proof-message'),checkOptions=document.getElementById('mk-proof-options');
+  let checkState='idle',scanGeneration=0,ocrLibrary=null,scanWorker=null;
+  const ocrURL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  function loadOCR(){
+    if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
+    if(ocrLibrary)return ocrLibrary;
+    ocrLibrary=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=ocrURL;script.async=true;script.crossOrigin='anonymous';script.referrerPolicy='no-referrer';
+      const stop=setTimeout(()=>{script.remove();reject(Error('Scanner download timed out'))},10000);
+      script.onload=()=>{clearTimeout(stop);if(window.Tesseract?.createWorker)resolve(window.Tesseract);else reject(Error('Scanner unavailable'))};
+      script.onerror=()=>{clearTimeout(stop);script.remove();reject(Error('Scanner unavailable'))};
+      document.head.append(script);
+    }).catch(e=>{ocrLibrary=null;throw e});
+    return ocrLibrary;
+  }
+  function proofResult(state,message){
+    checkState=state;checkBox.hidden=state==='idle';checkBox.dataset.state=state;checkMessage.textContent=message||'';
+    checkOptions.hidden=state!=='warning';
+    LoveMaze();
+  }
+  function stopOCR(){
+    scanGeneration++;
+    const worker=scanWorker;scanWorker=null;
+    if(worker)worker.terminate().catch(()=>{});
+  }
+  function titleDetected(text){
+    const normalized=String(text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    return normalized.includes('mikrokosmos')||normalized.includes('소우주');
+  }
+  async function scanProof(image){
+    stopOCR();const generation=scanGeneration;
+    const current=()=>generation===scanGeneration&&file===image&&campaignPhase()==='open';
+    proofResult('checking','Checking your screenshot…');
+    let worker=null,timeout;
+    const guard=()=>{if(!current())throw Error('Cancelled')};
+    try{
+      const task=(async()=>{
+        const lib=await loadOCR();guard();
+        worker=await lib.createWorker(['eng','kor'],1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',langPath:'https://tessdata.projectnaptha.com/4.0.0_fast',errorHandler:()=>{}});
+        if(!current()){await worker.terminate().catch(()=>{});worker=null;throw Error('Cancelled')}
+        scanWorker=worker;
+        await worker.setParameters({tessedit_pageseg_mode:'11'});guard();
+        const result=await worker.recognize(image);guard();
+        return titleDetected(result.data.text);
+      })();
+      const matched=await Promise.race([task,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Scanner timed out')),18000)})]);
+      if(current())proofResult(matched?'matched':'warning',matched?'Mikrokosmos detected ✦':'We couldn’t find Mikrokosmos (소우주). Please check your screenshot or continue if it is correct.');
+    }catch(e){
+      if(current())proofResult('warning','We couldn’t check this screenshot. Choose another, or continue if it shows Mikrokosmos.');
+    }finally{
+      clearTimeout(timeout);
+      if(generation===scanGeneration){scanGeneration++;if(scanWorker===worker)scanWorker=null;}
+      if(worker)worker.terminate().catch(()=>{});
+    }
+  }
+  document.getElementById('mk-proof-continue').addEventListener('click',()=>{if(checkState==='warning'&&file&&campaignPhase()==='open')proofResult('accepted','Screenshot accepted manually. Please make sure it shows Mikrokosmos.')});
+  document.getElementById('mk-proof-retry').addEventListener('click',()=>{if(checkState!=='warning'||campaignPhase()!=='open')return;proof.value='';proof.click()});
+
   function LoveMaze(){
-    const open=campaignPhase()==='open',ready=open&&Boolean(file)&&Boolean(kind)&&!sending&&!retryStar;
+    const open=campaignPhase()==='open',ready=open&&Boolean(file)&&Boolean(kind)&&!sending&&!retryStar&&(checkState==='matched'||checkState==='accepted');
     identity.disabled=!ready;
     picker.querySelectorAll('button').forEach(b=>b.disabled=!ready);
     light.disabled=!(ready||(open&&Boolean(retryStar)&&!sending));
@@ -1960,12 +2033,12 @@ async function DearMyFriend(p){
 function LifeGoesOn() {
     MovingOn();
     proof.value='';file=null;retryStar=null;
-    LoveMaze();
-    fileLabel.textContent='Choose a screenshot.'
+    stopOCR();proofResult('idle','');
+    fileLabel.textContent='Choose a screenshot showing Mikrokosmos (소우주).'
   }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
-  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';LoveMaze();status.textContent=''});
+  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';status.textContent='';scanProof(file)});
   // get the position as a percentage
   const ZeroOClock=(clientX,clientY)=>{
     const b=sky.getBoundingClientRect(), mx=28/b.width*100,my=28/b.height*100;
@@ -2010,7 +2083,7 @@ async function Stay(){
     if(campaignPhase()!=='open'||sending||importing)return;
     if(retryStar){Stay();return}
     if(pending){MovingOn();status.textContent='Placement cancelled. Choose your position whenever you are ready.';return}
-    if(!file||!kind)return;
+    if(!file||!kind||!(checkState==='matched'||checkState==='accepted'))return;
     LetGo();pending={color:palette[selected][1],name:Whalien(identity.value)};section.classList.add('is-placing');lockStarPlacement();
     light.textContent='Cancel placement';Dimple.tabIndex=0;
     status.textContent='Click or tap anywhere in the sky to place your star. Other controls are paused until you place or cancel.';
@@ -2054,7 +2127,7 @@ function Tomorrow(force=false){
     }else{
       typeButtons.forEach(b=>b.disabled=sending||Boolean(retryStar));
       proof.disabled=false;LoveMaze();
-      fileLabel.textContent='Choose a screenshot.';
+      fileLabel.textContent='Choose a screenshot showing Mikrokosmos (소우주).';
       placementHint.textContent='Shine, dream, smile';
     }
   }
