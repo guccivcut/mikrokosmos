@@ -65,10 +65,51 @@ async function ownerDashboard(request,env,url){
   return Response.json(data,{headers});
 }
 
+
+const countryCodeTable="AD020 AE784 AF004 AG028 AI660 AL008 AM051 AO024 AQ010 AR032 AS016 AT040 AU036 AW533 AX248 AZ031 BA070 BB052 BD050 BE056 BF854 BG100 BH048 BI108 BJ204 BL652 BM060 BN096 BO068 BQ535 BR076 BS044 BT064 BV074 BW072 BY112 BZ084 CA124 CC166 CD180 CF140 CG178 CH756 CI384 CK184 CL152 CM120 CN156 CO170 CR188 CU192 CV132 CW531 CX162 CY196 CZ203 DE276 DJ262 DK208 DM212 DO214 DZ012 EC218 EE233 EG818 EH732 ER232 ES724 ET231 FI246 FJ242 FK238 FM583 FO234 FR250 GA266 GB826 GD308 GE268 GF254 GG831 GH288 GI292 GL304 GM270 GN324 GP312 GQ226 GR300 GS239 GT320 GU316 GW624 GY328 HK344 HM334 HN340 HR191 HT332 HU348 ID360 IE372 IL376 IM833 IN356 IO086 IQ368 IR364 IS352 IT380 JE832 JM388 JO400 JP392 KE404 KG417 KH116 KI296 KM174 KN659 KP408 KR410 KW414 KY136 KZ398 LA418 LB422 LC662 LI438 LK144 LR430 LS426 LT440 LU442 LV428 LY434 MA504 MC492 MD498 ME499 MF663 MG450 MH584 MK807 ML466 MM104 MN496 MO446 MP580 MQ474 MR478 MS500 MT470 MU480 MV462 MW454 MX484 MY458 MZ508 NA516 NC540 NE562 NF574 NG566 NI558 NL528 NO578 NP524 NR520 NU570 NZ554 OM512 PA591 PE604 PF258 PG598 PH608 PK586 PL616 PM666 PN612 PR630 PS275 PT620 PW585 PY600 QA634 RE638 RO642 RS688 RU643 RW646 SA682 SB090 SC690 SD729 SE752 SG702 SH654 SI705 SJ744 SK703 SL694 SM674 SN686 SO706 SR740 SS728 ST678 SV222 SX534 SY760 SZ748 TC796 TD148 TF260 TG768 TH764 TJ762 TK772 TL626 TM795 TN788 TO776 TR792 TT780 TV798 TW158 TZ834 UA804 UG800 UM581 US840 UY858 UZ860 VA336 VC670 VE862 VG092 VI850 VN704 VU548 WF876 WS882 YE887 YT175 ZA710 ZM894 ZW716";
+const countryAliases={KR:"South Korea",KP:"North Korea",US:"United States",GB:"United Kingdom",TW:"Taiwan",HK:"Hong Kong",MO:"Macau",CZ:"Czechia",VN:"Vietnam",PS:"Palestine",BO:"Bolivia",VE:"Venezuela",TZ:"Tanzania",IR:"Iran",LA:"Laos",MD:"Moldova",SY:"Syria",BN:"Brunei",RU:"Russia"};
+const tinyCountryPositions={SG:[103.8198,1.3521],HK:[114.1694,22.3193],MO:[113.5439,22.1987],BH:[50.55,26.07],MT:[14.38,35.94],MV:[73.51,4.18],AD:[1.52,42.51],MC:[7.42,43.73],SM:[12.46,43.94],LI:[9.55,47.16],VA:[12.45,41.90],GI:[-5.35,36.14],BM:[-64.75,32.30],KY:[-81.25,19.31],AG:[-61.8,17.1],DM:[-61.36,15.42],KN:[-62.78,17.30],LC:[-60.98,13.91],VC:[-61.2,13.25],GD:[-61.67,12.12],BB:[-59.54,13.19],SC:[55.45,-4.62],MU:[57.55,-20.2],TV:[179.2,-8.5],NR:[166.93,-0.52],PW:[134.48,7.5],MH:[171.18,7.09],FM:[158.2,6.9],TO:[-175.2,-21.1],WS:[-171.75,-13.76],KI:[173.0,1.87],GU:[144.79,13.44],FO:[-6.91,62.0],AX:[19.92,60.17],JE:[-2.13,49.21],GG:[-2.58,49.46],IM:[-4.55,54.23],TC:[-71.8,21.7],VG:[-64.62,18.43],VI:[-64.9,18.34],AI:[-63.06,18.22],MS:[-62.19,16.74],AW:[-69.97,12.52],CW:[-68.99,12.17],SX:[-63.05,18.04],BL:[-62.83,17.9],MF:[-63.08,18.08],RE:[55.53,-21.13],YT:[45.15,-12.8],PF:[-149.4,-17.65],NC:[165.5,-21.3],WF:[-176.2,-13.3],CK:[-159.77,-21.23],NU:[-169.87,-19.05],TK:[-171.85,-9.2],NF:[167.95,-29.03],CX:[105.63,-10.49],CC:[96.83,-12.16]};
+function countryCatalog(){
+  const names=new Intl.DisplayNames(["en"],{type:"region"});
+  return countryCodeTable.split(" ").map(code=>{const alpha=code.slice(0,2),id=code.slice(2),pos=tinyCountryPositions[alpha];return {id,alpha,country:countryAliases[alpha]||names.of(alpha),...(pos?{lon:pos[0],lat:pos[1]}:{})}}).sort((a,b)=>a.country.localeCompare(b.country));
+}
+const achievementPattern=/const purpleOceanNo1\s*=\s*(\[[\s\S]*?\]);/;
+function originalAchievements(body){const m=body.match(achievementPattern);if(!m)throw Error("Map data missing");return JSON.parse(m[1])}
+let countryTableReady;
+function prepareCountryTable(db){if(!countryTableReady)countryTableReady=db.prepare("CREATE TABLE IF NOT EXISTS mikrokosmos_country_edits_v1 (id TEXT PRIMARY KEY, country TEXT NOT NULL, date TEXT NOT NULL, lon REAL, lat REAL, lit INTEGER NOT NULL, changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run().catch(e=>{countryTableReady=null;throw e});return countryTableReady}
+async function publishedAchievements(db,base){
+  await prepareCountryTable(db);
+  const {results}=await db.prepare("SELECT id,country,date,lon,lat,lit FROM mikrokosmos_country_edits_v1 ORDER BY changed_at,id").all();
+  const map=new Map(base.map(r=>[String(r.id).padStart(3,"0"),r]));
+  for(const row of results){if(!row.lit){map.delete(row.id);continue}const {id,country,date,lon,lat}=row;map.set(id,{id,country,date,...(lon!==null&&lat!==null?{lon,lat}:{})})}
+  return [...map.values()];
+}
+async function ownerCountries(request,env,url){
+  const denied=await ownerGate(request,env);if(denied)return denied;
+  const headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","X-Frame-Options":"DENY"};
+  const send=(data,status=200)=>Response.json(data,{status,headers});
+  if(!["GET","POST"].includes(request.method))return send({message:"Method not allowed."},405);
+  if(request.method==="POST"&&(request.headers.get("Origin")!==url.origin||request.headers.get("X-Mikrokosmos-Owner")!=="1"||!(request.headers.get("Content-Type")||"").startsWith("application/json")))return send({message:"Origin not allowed."},403);
+  try{
+    const asset=await env.ASSETS.fetch(new Request(new URL("/",request.url),{method:"GET"}));if(!asset.ok)throw Error("Map unavailable");
+    const base=originalAchievements(await asset.text()),db=env.purpleOceanDatabase,catalog=countryCatalog();
+    if(request.method==="POST"){
+      let p;try{p=await smallJSON(request)}catch{return send({message:"Invalid data."},400)}
+      const country=catalog.find(c=>c.id===p?.id);if(!country||typeof p?.lit!=="boolean")return send({message:"Choose a valid country."},400);
+      await prepareCountryTable(db);
+      const date=new Date().toISOString().slice(0,10);
+      await db.prepare("INSERT INTO mikrokosmos_country_edits_v1(id,country,date,lon,lat,lit) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET country=excluded.country,date=excluded.date,lon=excluded.lon,lat=excluded.lat,lit=excluded.lit,changed_at=CURRENT_TIMESTAMP").bind(country.id,country.country,date,country.lon??null,country.lat??null,p.lit?1:0).run();
+    }
+    return send({countries:await publishedAchievements(db,base),catalog});
+  }catch{return send({message:"Country editor temporarily unavailable."},503)}
+}
+const countryEditorPage="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Manage #1 countries · Mikrokosmos</title><style>*{box-sizing:border-box}body{margin:0;background:#140e20;color:#f3edf0;font:14px/1.6 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 18px 45px}a{color:#e7b2bc}h1{font:500 32px Georgia,serif;margin:16px 0 4px}p{color:#cbb9d6}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;border:1px solid #a88bbc77;border-radius:7px;padding:10px;color:#f3edf0;background:#271a36}input,select{width:100%}button{cursor:pointer}button:disabled{opacity:.5}#add{width:100%;margin-top:12px;background:#713a63}.panel{padding:16px;background:#20152e;border:1px solid #c4a6dc33;border-radius:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #d9bfe322}.row button{font-size:12px;padding:5px 9px;background:none;color:#e7b2bc}.row small{display:block;color:#bda9cc}#status{min-height:1.5em;color:#e7b2bc}h2{font:500 22px Georgia,serif}.small{font-size:12px}</style></head><body><main><a href=\"/preview\">← Owner preview</a> · <a href=\"/\" target=\"_blank\" rel=\"noopener\">Public map ↗</a><h1>Light up a country</h1><p>Private owner controls · #LetItShine</p><div class=\"panel\"><form id=\"form\"><label for=\"search\">Search for a country or region</label><input id=\"search\" autocomplete=\"off\" placeholder=\"e.g. South Korea\"><label for=\"country\">Choose a country</label><select id=\"country\" required size=\"5\"></select><button id=\"add\" type=\"submit\" disabled>Light it up ✦</button></form><p id=\"status\" role=\"status\" aria-live=\"polite\">Loading achievements…</p></div><h2>Currently shining · <span id=\"count\">—</span></h2><div id=\"list\" class=\"panel\"></div><p class=\"small\">Changes are saved to the live map. Visitors see the updated map on refresh; new map exports check the latest published achievements. Only owner credentials can change this list.</p></main><script>\n(()=>{const $=id=>document.getElementById(id),api='/api/owner/countries';let rows=[],catalog=[],busy=false;const aliases={'GB':'UK United Kingdom Great Britain','US':'USA United States America','KR':'South Korea Republic of Korea','TW':'Taiwan','HK':'Hong Kong','AE':'UAE United Arab Emirates','CZ':'Czech Republic Czechia','VN':'Vietnam Viet Nam','CO':'Columbia Colombia','PH':'Philippines','MO':'Macau Macao'};function filter(){const q=$('search').value.trim().toLowerCase(),prior=$('country').value,existing=new Set(rows.map(r=>r.id));$('country').replaceChildren();for(const c of catalog){if(existing.has(c.id)||!(c.country+' '+c.alpha+' '+(aliases[c.alpha]||'')).toLowerCase().includes(q))continue;$('country').append(new Option(c.country,c.id))}if([...$('country').options].some(o=>o.value===prior))$('country').value=prior;else $('country').selectedIndex=0;$('add').disabled=busy||!$('country').value}function render(){ $('count').textContent=rows.length;$('list').replaceChildren();for(const r of rows){const div=document.createElement('div'),name=document.createElement('div'),small=document.createElement('small'),remove=document.createElement('button');div.className='row';name.textContent=r.country;small.textContent=r.date||'';name.append(small);remove.type='button';remove.textContent='Remove';remove.disabled=busy;remove.onclick=()=>{if(confirm('Remove '+r.country+' from the public map?'))change(r.id,false)};div.append(name,remove);$('list').append(div)}filter()}async function load(){const res=await fetch(api,{cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('Could not load countries');const data=await res.json();rows=data.countries;catalog=data.catalog;render()}async function change(id,lit){if(busy)return;busy=true;render();$('status').textContent='Saving…';try{const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','X-Mikrokosmos-Owner':'1'},credentials:'same-origin',body:JSON.stringify({id,lit})});const data=await res.json();if(!res.ok)throw Error(data.message||'Could not save');rows=data.countries;$('search').value='';$('status').textContent=lit?'Country is shining!':'Country removed.'}catch(e){$('status').textContent=e.message+' · refresh and try again.'}finally{busy=false;render()}}$('search').oninput=filter;$('country').onchange=filter;$('form').onsubmit=e=>{e.preventDefault();if($('country').value)change($('country').value,true)};load().then(()=>$('status').textContent='Ready to light up the world.').catch(e=>$('status').textContent=e.message+' · refresh and try again.')})();\n</script></body></html>";
+
 async function ownerPreview(request,env){
   const denied=await ownerGate(request,env);
   if(denied)return denied;
   const params=new URL(request.url).searchParams;
+  if(params.get("countries")==="1")return new Response(countryEditorPage,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","X-Frame-Options":"DENY"}});
   if(params.get("dashboard")==="1")return ownerDashboard(request,env,new URL(request.url));
   return params.get("visitor")==="1"?sitePage(request,env,false,false,true,params.get("section")==="stars"):sitePage(request,env,true);
 }
@@ -77,6 +118,7 @@ async function sitePage(request,env,preview=false,review=false,visitor=false,vis
   if(!asset.ok)return asset;
   const headers=new Headers(asset.headers);headers.set("Cache-Control","no-store");headers.delete("Content-Length");headers.delete("Content-Encoding");headers.delete("ETag");if(preview||review||visitor)headers.set("X-Robots-Tag","noindex");
   let body=await asset.text();
+  try{const countries=await publishedAchievements(env.purpleOceanDatabase,originalAchievements(body));const json=JSON.stringify(countries).replace(/</g,"\\u003c");body=body.replace(achievementPattern,()=>"const purpleOceanNo1 = "+json+";")}catch(e){console.warn("Country achievements unavailable",e)}
   if(visitor){
     const patches=[["const campaignPhase=()=>reviewerView?'open':ownerView?'before':","const campaignPhase=()=>true?'open':ownerView?'before':"],["async function syncPurpleOcean(archive=false){","async function syncPurpleOcean(archive=false){return;"],["async function DearMyFriend(p){","async function DearMyFriend(p){return {...p,seq:0};"],["const DB=window.mikrokosmosReviewerPreview?'mikrokosmos-review-collection-v1':'mikrokosmos-collection-v1'","const DB='mikrokosmos-visitor-preview-collection-v1'"],["const storageKey='mikrokosmos-participation-stars-v1';","const storageKey='mikrokosmos-visitor-preview-stars-v1';"],["key='mikrokosmos-spotlight-guide-v3'","key='mikrokosmos-visitor-preview-guide-v3'"],["Your star is shining in our shared sky! Its position is fixed.","Your demo star is shining! It was not added to the live sky."],["if(!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame","if(!window.mikrokosmosVisitorStars&&!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame"]];
     for(const [from,to] of patches){
@@ -87,7 +129,7 @@ async function sitePage(request,env,preview=false,review=false,visitor=false,vis
     body=body.replace("</head>",safe+"</head>");
   }
   body=body.replace("</head>","<script>window.mikrokosmosLaunchAt="+launchAt(request)+";window.mikrokosmosOwnerPreview="+preview+";window.mikrokosmosReviewerPreview="+review+";window.mikrokosmosOT7Enabled="+(env.MIKROKOSMOS_OT7_ENABLED==="true")+";</script></head>");
-  if(preview)body=body.replace('id="mk-quick-open"', 'id="mk-quick-open"').replace('</nav>','</nav><a href="/preview?dashboard=1" style="color:#e7b2bc;font-size:12px;text-decoration:underline">Private dashboard ↗</a>');
+  if(preview)body=body.replace('id="mk-quick-open"', 'id="mk-quick-open"').replace('</nav>','</nav><a href="/preview?dashboard=1" style="color:#e7b2bc;font-size:12px;text-decoration:underline">Private dashboard ↗</a> <a href="/preview?countries=1" style="color:#e7b2bc;font-size:12px;text-decoration:underline">Manage #1 countries ↗</a>');
   if(!preview&&!review&&!visitor&&Tomorrow(request)==="open")body=body.replace("</head>",()=>"<script>"+activityClient+"</script></head>");
   return new Response(body.replace("</main>",()=>mainDonationButton+"</main>").replace("</body>",()=>mainDonationHTML+"</body>"),{status:asset.status,headers});
 }
@@ -171,6 +213,7 @@ export default {
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if(url.pathname==="/api/activity")return recordActivity(request,env,url);
+    if(url.pathname==="/api/owner/countries")return ownerCountries(request,env,url);
     if(url.pathname==="/api/owner/stars"){
       if(!["GET","DELETE"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{"Cache-Control":"no-store"}});
       const denied=await ownerGate(request,env);if(denied)return denied;
