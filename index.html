@@ -513,7 +513,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 }
 .euphoria-star{position:absolute;left:var(--x);top:var(--y);width:56px;height:56px;transform:translate(-50%,-50%);display:grid;place-items:center;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer}.borahae-light{width:var(--size);filter:none;animation:moon var(--duration,4s) ease-in-out infinite;animation-delay:var(--delay,0s)}.euphoria-star{filter:drop-shadow(0 0 5px var(--star-color))}.euphoria-star:is(:hover,:focus-visible){z-index:2}.euphoria-star:is(:hover,:focus-visible) .borahae-light{animation:none;opacity:1;scale:1.25}
 .euphoria-star.just-lit .borahae-light{animation:a-brand-new-day .8s ease-out both,moon var(--duration,4s) .8s ease-in-out infinite}
-.mk-sky-count{font-size:12px;color:#e1c9f8;margin:6px auto 0;line-height:1.5}.euphoria-star{width:34px;height:34px}.euphoria-star.mk-decorative-star{width:15px;height:15px;filter:drop-shadow(0 0 2px var(--star-color))}@media(max-width:600px){.euphoria-star{width:26px;height:26px}.euphoria-star.mk-decorative-star{width:12px;height:12px}.mk-decorative-star .borahae-light{max-width:9px}}
+.mk-sky-count{font-size:12px;color:#e1c9f8;margin:6px auto 0;line-height:1.5}.euphoria-star{width:36px;height:36px}.euphoria-star.mk-decorative-star{width:22px;height:22px;filter:drop-shadow(0 0 3px var(--star-color))}@media(max-width:600px){.euphoria-star{width:30px;height:30px}.euphoria-star.mk-decorative-star{width:19px;height:19px}.mk-decorative-star .borahae-light{max-width:15px}}
 /* twinkle on the shared sky */
 @keyframes moon{0%,100%{opacity:.48;scale:.82}50%{opacity:1;scale:1.17}}
 /* when a new star lights up */
@@ -2141,7 +2141,7 @@ const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinit
 // add a new star from the database
 function YouNeverWalkAlone(p,animate=false){
     if(!validStar(p)||!p.id||starIds.has(p.id)||removedIds.has(p.id))return;
-    starIds.add(p.id);ourMikrokosmos.push(p);paint(p,animate);if(animate)skyCountReady=true;updateSkyCount();
+    starIds.add(p.id);ourMikrokosmos.push(p);paint(p,animate);if(animate){skyCountReady=true;fillSkyGaps()}updateSkyCount();
   }
   // fetch the stars we haven't seen yet
   async function syncPurpleOcean(archive=false){
@@ -2157,7 +2157,7 @@ function YouNeverWalkAlone(p,animate=false){
         for(const p of page){YouNeverWalkAlone(p);lastSequence=Math.max(lastSequence,Number(p.seq)||0)}
       }while(page.length===500&&!document.hidden&&!away&&(archive||canPollSky()));
       if(archive&&page.length<500)finalReadDone=true;
-      connectionNote.hidden=true;skyCountReady=true;updateSkyCount();if(ownerView)refreshOwnerList();
+      connectionNote.hidden=true;skyCountReady=true;fillSkyGaps();updateSkyCount();if(ownerView)refreshOwnerList();
     }catch(e){connectionNote.hidden=false;connectionNote.textContent='The shared sky is reconnecting.'}
     finally{syncing=false}
   }
@@ -2187,7 +2187,7 @@ async function DearMyFriend(p){
     el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%');
     const starKey=String(p.id||`${p.x}:${p.y}:${p.color}:${p.name||''}`);
     let starSeed=2166136261;for(let i=0;i<starKey.length;i++)starSeed=Math.imul(starSeed^starKey.charCodeAt(i),16777619);
-    el.style.setProperty('--size',(decorative?6+(starSeed>>>0)%6:14+(starSeed>>>0)%10)+'px');el.style.setProperty('--star-color',p.color);
+    el.style.setProperty('--size',(decorative?10+(starSeed>>>0)%8:17+(starSeed>>>0)%11)+'px');el.style.setProperty('--star-color',p.color);
     el.style.setProperty('--delay',-(p.x%4)+'s');el.style.setProperty('--duration',(3+p.y%3)+'s');
     const shape=document.createElement('span');shape.className='borahae-light';el.append(shape);(decorative?section.querySelector('.mk-sky-sparkles'):sky).append(el);
     const decoration=document.createElement('span');decoration.className=el.className;decoration.style.cssText=el.style.cssText;
@@ -2212,6 +2212,29 @@ async function DearMyFriend(p){
     }
   }
   songConstellation.forEach(p=>paint(p,false,true));
+  // Reposition decorative stars into the largest gaps, never moving submitted stars.
+  const decorativeSkyNodes=[...section.querySelectorAll('.mk-sky-sparkles .euphoria-star')];
+  const decorativeHomeNodes=[...document.querySelectorAll('#home-song-sky .euphoria-star')];
+  let lastGapLayout='';
+  function fillSkyGaps(){
+    const real=ourMikrokosmos.filter(p=>!removedIds.has(p.id));
+    const signature=real.map(p=>p.id).sort().join('|');
+    if(signature===lastGapLayout)return;lastGapLayout=signature;
+    let seed=613590;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+    const cols=42,rows=52,candidates=[];
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      candidates.push({x:2+(col+.18+random()*.64)*96/cols,y:2+(row+.18+random()*.64)*96/rows,d:Infinity});
+    }
+    const update=p=>{for(const c of candidates){if(c.d===-1)continue;const dx=(c.x-p.x)*.85,dy=c.y-p.y;c.d=Math.min(c.d,dx*dx+dy*dy)}};
+    real.forEach(update);songConstellation.slice(0,17).forEach(update);
+    for(let i=17;i<songConstellation.length;i++){
+      let best=null;for(const c of candidates)if(!best||c.d>best.d)best=c;
+      if(!best||best.d<0)break;
+      const p=songConstellation[i];p.x=best.x;p.y=best.y;
+      best.d=-1;update(p);
+      for(const el of [decorativeSkyNodes[i],decorativeHomeNodes[i]])if(el){el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')}
+    }
+  }
   if(window.mikrokosmosVisitorStars){skyCount.textContent=decorativeCount+' decorative lights · isolated visitor demo';}
 
   // Save the sky as it exists at the moment of export, using the same star geometry and palette.
@@ -2375,7 +2398,7 @@ async function DearMyFriend(p){
       if(!res.ok)throw Error('Could not delete star. Please retry.');
       const result=await res.json();if(!result.deleted)throw Error('Star was not found. Refresh to check the current sky.');
       removedIds.add(p.id);for(const e of starElements.get(p.id)||[])e.remove();starElements.delete(p.id);
-      const idx=ourMikrokosmos.findIndex(s=>s.id===p.id);if(idx>=0)ourMikrokosmos.splice(idx,1);updateSkyCount();
+      const idx=ourMikrokosmos.findIndex(s=>s.id===p.id);if(idx>=0)ourMikrokosmos.splice(idx,1);fillSkyGaps();updateSkyCount();
       ownerSelection=null;LetGo();ownerStatus.textContent='Selected star deleted.';
     }catch(e){ownerStatus.textContent=e.message||'Could not delete star.'}
     finally{ownerBusy=false;refreshOwnerList()}
