@@ -2004,8 +2004,8 @@ async function DearMyFriend(p){
         if(!started){started=true;ascii('GIF89a');word(w);word(h);bytes(247,0,0);chunks.push(Uint8Array.from(palette.flat()));bytes(33,255,11);ascii('NETSCAPE2.0');bytes(3,1,0,0,0)}
         bytes(33,249,4,4);word(Math.max(1,Math.round(delay/10)));bytes(0,0);bytes(44);word(0);word(0);word(w);word(h);bytes(0,8);
         const data=[];let bits=0,acc=0;const emit=code=>{acc|=code<<bits;bits+=9;while(bits>=8){data.push(acc&255);acc>>>=8;bits-=8}};
-        let dict=new Map(),next=258;emit(256);let prefix=indices[0];
-        for(let i=1;i<indices.length;i++){const v=indices[i],key=prefix*256+v,found=dict.get(key);if(found!==undefined){prefix=found;continue}emit(prefix);if(next<510){dict.set(key,next++)}else{emit(256);dict.clear();next=258}prefix=v}
+        const dict=new Uint16Array(512*256),marks=new Uint32Array(512*256);let generation=1,next=258;emit(256);let prefix=indices[0];
+        for(let i=1;i<indices.length;i++){const v=indices[i],key=prefix*256+v;if(marks[key]===generation){prefix=dict[key];continue}emit(prefix);if(next<510){marks[key]=generation;dict[key]=next++}else{emit(256);generation++;next=258}prefix=v}
         emit(prefix);emit(257);if(bits)data.push(acc&255);
         for(let i=0;i<data.length;i+=255){const part=Uint8Array.from(data.slice(i,i+255));bytes(part.length);chunks.push(part)}bytes(0);
       }
@@ -2022,11 +2022,39 @@ async function DearMyFriend(p){
     c.shadowColor=color;c.shadowBlur=25;c.fillStyle=color;c.fill(shape);c.shadowBlur=13;c.fill(shape);c.shadowBlur=0;c.fill(shape);
     return canvas;
   }
+  // Portrait composition uses all stars, compacting only the exported layout.
+  function composeSkyPortrait(stars){
+    if(!stars.length)return [];
+    const ordered=stars.map((p,i)=>({...p,order:i})).sort((a,b)=>a.y-b.y||a.x-b.x);
+    const low=ordered[0].y,high=ordered[ordered.length-1].y,span=Math.max(.05,high-low);
+    return ordered.map((p,i)=>{
+      const relative=Math.max(0,Math.min(1,(p.y-low)/span)),rank=ordered.length===1?.5:i/(ordered.length-1);
+      return {...p,x:.065+.87*p.x,y:.19+.70*(.58*relative+.42*rank)};
+    });
+  }
+  function drawSkyBrand(ctx,w,h){
+    const word='Mikrokosmos',font=Math.round(w*.089),tracking=-font*.044;
+    ctx.save();ctx.globalAlpha=1;ctx.font='500 '+font+'px Montserrat,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const widths=[...word].map(ch=>ctx.measureText(ch).width),total=widths.reduce((a,b)=>a+b,0)+tracking*(word.length-1),baseline=h*.103;
+    let x=(w-total)/2;
+    const orbitPaths=[['M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19',2.2],['M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19',1.45]];
+    [...word].forEach((ch,i)=>{
+      ctx.fillStyle='#f3edf0';ctx.fillText(ch,x,baseline);
+      if(ch==='o'){
+        const metrics=ctx.measureText(ch),orbitWidth=widths[i]*1.82,scale=orbitWidth/48;
+        ctx.save();ctx.translate(x+widths[i]/2,baseline-(metrics.actualBoundingBoxAscent||font*.54)*.43);ctx.scale(scale,scale);ctx.rotate(-31*Math.PI/180);ctx.translate(-24,-19);
+        ctx.strokeStyle='#e7b2bc';ctx.lineCap='round';for(const [d,sw] of orbitPaths){ctx.lineWidth=sw;ctx.stroke(new Path2D(d))}ctx.restore();
+      }
+      x+=widths[i]+tracking;
+    });
+    ctx.textAlign='center';ctx.fillStyle='#e7b2bc';ctx.font='500 '+Math.round(w*.024)+'px Montserrat,Arial,sans-serif';ctx.fillText('A N  A R M Y  P R O J E C T',w/2,h*.134);
+    ctx.restore();
+  }
   skyGifButton.addEventListener('click',async()=>{
     if(skyGifBusy||section.classList.contains('is-placing'))return;
     skyGifBusy=true;skyGifButton.disabled=true;skyGifSave.hidden=true;
     if(skyGifURL){URL.revokeObjectURL(skyGifURL);skyGifURL=null}
-    skyGifStatus.textContent='Preparing high-resolution sky…';
+    skyGifStatus.textContent='Preparing 4K portrait sky…';
     try{
       if(campaignPhase()==='open'||ownerView)await syncPurpleOcean();else if(campaignPhase()==='closed')await syncPurpleOcean(true);
       const bounds=sky.getBoundingClientRect();if(!bounds.width||!bounds.height)throw Error('Open the sky first');
@@ -2035,18 +2063,19 @@ async function DearMyFriend(p){
         size:parseFloat(el.style.getPropertyValue('--size'))||25,color:el.style.getPropertyValue('--star-color')||'#b892ed',
         delay:parseFloat(el.style.getPropertyValue('--delay'))||0,duration:parseFloat(el.style.getPropertyValue('--duration'))||4
       })).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
-      const count=sky.children.length,captured=new Date(),factor=Math.min(3,1080/bounds.width,2400/bounds.height,Math.sqrt(2200000/(bounds.width*bounds.height))),w=Math.max(1,Math.round(bounds.width*factor)),h=Math.max(1,Math.round(bounds.height*factor));
-      const [{GIFEncoder,quantize,applyPalette},img]=await Promise.all([skyGIFLibrary(),skyBackground()]);
+      const captured=new Date(),w=2160,h=3840,portrait=composeSkyPortrait(snapshot),factor=w/430;
+      const [{GIFEncoder,quantize,applyPalette},img]=await Promise.all([skyGIFLibrary(),skyBackground(),Promise.race([document.fonts?.load('500 120px Montserrat').catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1800))])]);
       const base=document.createElement('canvas');base.width=w;base.height=h;const b=base.getContext('2d');if(!b)throw Error('Canvas unavailable');
       b.fillStyle='#110b1b';b.fillRect(0,0,w,h);
       if(img&&img.naturalWidth&&img.naturalHeight){const cover=Math.max(w/img.naturalWidth,h/img.naturalHeight);b.drawImage(img,(w-img.naturalWidth*cover)/2,(h-img.naturalHeight*cover)/2,img.naturalWidth*cover,img.naturalHeight*cover);b.fillStyle='rgba(10,5,20,.49)';b.fillRect(0,0,w,h);}
-      window.mikrokosmosExportCredit(b,w,h,{size:Math.max(14,Math.round(w*.019)),y:h-Math.max(11,Math.round(w*.013))});
+      drawSkyBrand(b,w,h);
+      window.mikrokosmosExportCredit(b,w,h,{size:Math.round(w*.019),y:Math.round(h*.958)});
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{willReadFrequently:true});
-      const sprites=new Map();for(const p of snapshot)if(!sprites.has(p.color))sprites.set(p.color,skySprite(p.color));
-      const gif=GIFEncoder(),frames=24,delay=150;let palette=null;
+      const sprites=new Map();for(const p of portrait)if(!sprites.has(p.color))sprites.set(p.color,skySprite(p.color));
+      const gif=GIFEncoder(),frames=18,delay=200;let palette=null;
       for(let i=0;i<frames;i++){
         c.drawImage(base,0,0);
-        for(const p of snapshot){
+        for(const p of portrait){
           const k=(1-Math.cos(2*Math.PI*(i/frames+p.delay/p.duration)))/2;
           const size=p.size*factor*(.82+.35*k)*2;
           c.globalAlpha=.48+.52*k;c.drawImage(sprites.get(p.color),p.x*w-size/2,p.y*h-size/2,size,size);
@@ -2059,7 +2088,7 @@ async function DearMyFriend(p){
       }
       gif.finish();skyGifURL=URL.createObjectURL(new Blob([gif.bytes()],{type:'image/gif'}));
       skyGifSave.href=skyGifURL;skyGifSave.download='mikrokosmos-sky-'+captured.toISOString().slice(0,16).replace(/[:T]/g,'-')+'.gif';skyGifSave.hidden=false;skyGifSave.click();
-      skyGifStatus.textContent='Ready · tap Save Sky if needed';
+      skyGifStatus.textContent='4K sky ready · tap Save Sky if needed';
     }catch(e){console.warn('Mikrokosmos sky GIF',e);skyGifStatus.textContent='Could not save sky: '+(e?.message||'unknown error').slice(0,90)}
     finally{skyGifBusy=false;skyGifButton.disabled=false}
   });
