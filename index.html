@@ -1635,7 +1635,12 @@ const campaignDate='2027-01-01';
 (() => {
   // Update countries here.
   const purpleOceanNo1 = [
-  ];
+    {
+        "id": "170",
+        "country": "Colombia",
+        "date": "2027-01-01"
+    }
+];
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
