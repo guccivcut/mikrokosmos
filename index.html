@@ -2129,9 +2129,9 @@ const EpilogueYoungForever=Number.isFinite(dayStart)?dayStart+36*3600000:Infinit
   const canPollSky=()=>(ownerView||campaignPhase()==='open')&&!document.hidden&&!away&&!idlePaused&&Date.now()-lastActivity<idleLimit&&isViewingSky();
   // keep the shared stars here
   const ourMikrokosmos=[];
-  const decorativeCount=230,skyGoal=613,skyCount=document.getElementById('mk-sky-count');
+  const decorativeCount=230,skyCount=document.getElementById('mk-sky-count');
   let skyCountReady=false;
-  function updateSkyCount(){if(!skyCountReady)return;const n=ourMikrokosmos.length,total=n+decorativeCount;skyCount.textContent=total.toLocaleString('en-US')+' / '+skyGoal+' lights · '+n.toLocaleString('en-US')+(reviewerView?' review stars':' ARMY submissions')+' + '+decorativeCount+' decorative lights'+(total>=skyGoal?' · Goal reached!':'');}
+  function updateSkyCount(){if(!skyCountReady)return;const n=ourMikrokosmos.length,total=n+decorativeCount;skyCount.textContent=total.toLocaleString('en-US')+' lights in our Mikrokosmos · includes decorative lights';}
   const connectionNote=document.getElementById('mikrokosmos-live-status');
   let lastSequence=0,syncing=false,sending=false,retryStar=null;
   const starIds=new Set(),removedIds=new Set(),starElements=new Map();
