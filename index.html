@@ -398,6 +398,9 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .world-shine-grid li{display:flex;align-items:center;gap:7px;padding:3px 0;min-width:0;color:#efdeff;line-height:1.45;overflow-wrap:anywhere}
 .world-shine-grid li::before{content:'✦';color:#c7a4ff;font-size:10px;flex:none}
 @media(max-width:600px){.world-shine-list{max-width:420px;font-size:12px}.world-shine-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}}
+@media(min-width:601px){.world-shine-grid:is([data-density=medium],[data-density=large]){grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px}}
+@media(min-width:900px){.world-shine-list:has(.world-shine-grid[data-density=large]){max-width:900px}.world-shine-grid[data-density=large]{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:380px) and (max-width:600px){.world-shine-grid:is([data-density=medium],[data-density=large]){grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}.world-shine-grid:is([data-density=medium],[data-density=large]) li{gap:5px;align-items:baseline;overflow-wrap:normal;word-break:normal}}
 .world-source{font-size:10px;color:#bcadc8;margin:16px 0 0}
 @media(max-width:480px){.let-it-shine{margin-top:32px}.world-count{font-size:12px}.world-count strong{font-size:35px}.world-intro{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.lights-world-spark{animation:none;opacity:1}}
@@ -1762,7 +1765,7 @@ const campaignDate='2027-01-01';
     recentList.append(li);
   }
   // Display achievements in the order they were recorded, in evenly stacked rows.
-  const grid=document.createElement('ul');grid.className='world-shine-grid';
+  const grid=document.createElement('ul');grid.className='world-shine-grid';grid.dataset.density=entries.size>=48?'large':entries.size>=24?'medium':'normal';
   for(const a of entries.values()){
     const item=document.createElement('li');item.textContent=a.country+(a.preview?' (preview)':'');
     if(a.date)item.title=dateLabel(a.date);
