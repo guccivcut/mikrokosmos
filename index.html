@@ -726,8 +726,8 @@ html.star-placement-active #submissions.is-placing #submission-placement-preview
 @media(max-width:480px){#mk-place-toolbar{font-size:11px;gap:7px}}
 </style><style>.mk-sky-footer{position:relative;z-index:1;text-align:center;padding:0 10px;pointer-events:none}.mk-sky-footer .mk-bcd-party{pointer-events:auto}html.lights-on #submissions .mk-sky-footer,html.star-placement-active #submissions .mk-sky-footer{visibility:hidden;opacity:0;pointer-events:none}.mk-sky-footer .apobangpo{margin-bottom:0}html.lights-on #submissions .mk-sky-footer *,html.star-placement-active #submissions .mk-sky-footer *{pointer-events:none}</style><style>#submissions.is-placing .mk-sky-sparkles{pointer-events:none}</style><style>#home .mk-project-goal{background:rgba(25,15,36,.8);backdrop-filter:none;-webkit-backdrop-filter:none}</style><style>.mk-map-export{margin:-6px auto 18px;text-align:center}.mk-map-export #mk-map-gif,.mk-map-export #mk-map-export-save{border:0;background:none;box-shadow:none;color:#e7b2bc;font-size:12px;font-weight:500;padding:5px 8px;text-decoration:underline;text-underline-offset:3px}.mk-map-export #mk-map-gif:hover,.mk-map-export #mk-map-export-save:hover{background:none;color:#f4d7e0}.mk-map-export p{margin:4px 0;color:#d9c4ec;font-size:11px}.mk-map-export p:empty{display:none}.mk-map-export a[hidden]{display:none}</style><style>.mk-sky-export{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:7;text-align:center;pointer-events:auto;max-width:90%;width:max-content;font-size:11px;line-height:1.4}.mk-sky-export button,.mk-sky-export a{display:inline-block;border:0;background:none;padding:5px 8px;color:#e7b2bc;font:500 11px 'DM Sans',Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.mk-sky-export a[hidden]{display:none}.mk-sky-export span{display:block;color:#d9c4ec;font-size:10px}.mk-sky-export span:empty{display:none}.mk-sky-export button:disabled{opacity:.55}html.star-placement-active .mk-sky-export{visibility:hidden;pointer-events:none} #submissions .lights-intro{position:static}#submissions #sky-view-toggle{position:absolute;top:12px;right:8px;border:0;background:none;padding:3px;box-shadow:none}#submissions #sky-view-toggle svg{width:30px;height:30px}html.lights-on #submissions .mk-sky-export{bottom:12px}</style><script>
 window.mikrokosmosExportCredit=function(ctx,w,h,options={}){
- const address='mikrokosmos.guccivcut.workers.dev',size=options.size||Math.max(12,Math.round(w*.018)),y=options.y||h-Math.max(10,Math.round(size*.8));
- ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='500 '+size+'px DM Sans,Arial,sans-serif';
+ const address='Visit mikrokosmos.guccivcut.workers.dev',size=options.size||Math.max(12,Math.round(w*.018)),y=options.y||h-Math.max(10,Math.round(size*.8));
+ ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=(options.weight||500)+' '+size+'px DM Sans,Arial,sans-serif';
  ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size*.16);ctx.strokeStyle='rgba(14,8,25,.82)';ctx.fillStyle='#e6d3ed';ctx.strokeText(address,w/2,y,w*.94);ctx.fillText(address,w/2,y,w*.94);ctx.restore();
 };
 </script></head><body>
@@ -1875,7 +1875,7 @@ const campaignDate='2027-01-01';
     }
     for(const el of snapshot.map.querySelectorAll('.world-marker')){c.beginPath();c.arc(+el.getAttribute('cx'),+el.getAttribute('cy'),+el.getAttribute('r'),0,Math.PI*2);c.fillStyle='#b995fb';c.fill();c.strokeStyle='#fff3ff';c.lineWidth=.8;c.stroke()}
     c.restore();c.fillStyle='#f1ddff';c.font='500 23px Georgia,serif';c.fillText(snapshot.count+' '+(snapshot.count===1?'country or region has':'countries and regions have')+' reached #1 on iTunes',360,444);
-    c.fillStyle='#bda9cf';c.font='11px system-ui,sans-serif';c.fillText(stamp+' UTC · Map: Natural Earth',360,459);window.mikrokosmosExportCredit(c,720,480,{size:11,y:473});
+    c.fillStyle='#bda9cf';c.font='11px system-ui,sans-serif';c.fillText(stamp+' UTC · Map: Natural Earth',360,459);window.mikrokosmosExportCredit(c,720,480,{size:15,weight:600,y:476});
     return base;
   }
   exportButton.addEventListener('click',async()=>{
@@ -2146,7 +2146,7 @@ async function DearMyFriend(p){
       b.fillStyle='#110b1b';b.fillRect(0,0,w,h);
       if(img&&img.naturalWidth&&img.naturalHeight){const cover=Math.max(w/img.naturalWidth,h/img.naturalHeight);b.drawImage(img,(w-img.naturalWidth*cover)/2,(h-img.naturalHeight*cover)/2,img.naturalWidth*cover,img.naturalHeight*cover);b.fillStyle='rgba(10,5,20,.49)';b.fillRect(0,0,w,h);}
       drawSkyBrand(b,w,h);
-      window.mikrokosmosExportCredit(b,w,h,{size:Math.round(w*.019),y:Math.round(h*.958)});
+      window.mikrokosmosExportCredit(b,w,h,{size:Math.round(w*.035),weight:600,y:Math.round(h*.958)});
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{willReadFrequently:true});
       const sprites=new Map();for(const p of portrait)if(!sprites.has(p.color))sprites.set(p.color,skySprite(p.color));
       const gif=GIFEncoder(),frames=18,delay=200;let palette=null;
