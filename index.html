@@ -983,7 +983,7 @@ $('undo').onclick=FilmOut;$('clear').onclick=()=>{paths=[];DreamGlow();report(''
 // animate the custom constellation
 function PermissionToDance(){cancelAnimationFrame(raf);side='front';const n=paths.reduce((s,p)=>s+p.length,0);if(!n){report('Place stars first to animate your constellation.');DreamGlow();return}let start=performance.now();function tick(now){let elapsed=(now-start)/650;progress=Math.min(n,elapsed);DreamGlow();if(elapsed<n){raf=requestAnimationFrame(tick)}else{progress=Infinity;DreamGlow()}}progress=0;raf=requestAnimationFrame(tick)}$('play').onclick=PermissionToDance;
 // download custom cards
-function TakeTwo(target){if(target==='front'&&!bg){report('Choose an image with Upload the photograph before downloading the front.');return}let old=side;side=target;progress=Infinity;DreamGlow(true);try{const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download=`mikrokosmos-custom-${themes[theme].name.toLowerCase().replaceAll(' ','-')}-${target}.png`;a.click();C.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`My constellation · ${themes[theme].name} · ${target}`,'png').catch(()=>{})},'image/png');report('Downloaded '+target+' PNG.')}catch(e){report('Export blocked by a remote image. Download that image locally, then upload it as the background.')}side=old;DreamGlow()}
+function TakeTwo(target){if(target==='front'&&!bg){report('Choose an image with Upload the photograph before downloading the front.');return}let old=side;side=target;progress=Infinity;DreamGlow(true);try{const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download=`mikrokosmos-custom-${themes[theme].name.toLowerCase().replaceAll(' ','-')}-${target}.png`;a.click();window.mikrokosmosTrack?.('custom_png');C.toBlob(blob=>{if(blob&&window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,`My constellation · ${themes[theme].name} · ${target}`,'png').catch(()=>{})},'image/png');report('Downloaded '+target+' PNG.')}catch(e){report('Export blocked by a remote image. Download that image locally, then upload it as the background.')}side=old;DreamGlow()}
 const studioDownloadToggle=$('studio-download-toggle'),studioDownloadOptions=$('studio-download-options'),studioDownloadWrap=$('studio-download-wrap');
 function studioDownloadOpen(open){studioDownloadOptions.hidden=!open;studioDownloadToggle.setAttribute('aria-expanded',String(open))}
 studioDownloadToggle.onclick=()=>studioDownloadOpen(studioDownloadOptions.hidden);
@@ -1016,7 +1016,7 @@ $('dlanimated').onclick=async()=>{
      stream.getTracks().forEach(t=>t.stop());
      if(blob.size){
        const url=URL.createObjectURL(blob),a=document.createElement('a');
-       a.href=url;a.download='mikrokosmos-animated.webm';a.click();
+       a.href=url;a.download='mikrokosmos-animated.webm';a.click();window.mikrokosmosTrack?.('custom_video');
        setTimeout(()=>URL.revokeObjectURL(url),60000);
        if(window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,'My animated constellation','webm').catch(()=>{});
        report('Video downloaded.');
@@ -1490,7 +1490,7 @@ async function takeTwoEdition(back){
    MagicShop(c,im,back,Infinity);
    const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('PNG encode failed')),'image/png'));
    const url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-'+(back?'back':'front')+'.png';a.click();
+   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-'+(back?'back':'front')+'.png';a.click();window.mikrokosmosTrack?.('edition_png');
    setTimeout(()=>URL.revokeObjectURL(url),60000);
    if(window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,r.song+' · '+p.name+' · '+(back?'back':'front'),'png').catch(()=>{});
    $('edition-status').textContent=(back?'Back':'Front')+' PNG downloaded.';
@@ -1534,7 +1534,7 @@ async function filmOutEdition(){
    const blob=await done;
    if(!blob.size)throw new Error('Empty recording');
    const url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-animated.webm';a.click();
+   a.href=url;a.download='mikrokosmos-'+editionSlug()+'-'+p.name.toLowerCase().replaceAll(' ','-')+'-animated.webm';a.click();window.mikrokosmosTrack?.('edition_video');
    setTimeout(()=>URL.revokeObjectURL(url),60000);
    if(window.mikrokosmosSaveBlob)window.mikrokosmosSaveBlob(blob,r.song+' · '+p.name+' · animated','webm').catch(()=>{});
    $('edition-status').textContent='Video downloaded.';
@@ -1595,7 +1595,7 @@ render();ForYouth();
        const date=document.createElement('small');date.textContent=new Date(item.created).toLocaleDateString();
        const actions=document.createElement('div');actions.className='my-card-actions';
        const download=document.createElement('button');download.className='btn alt slim';download.textContent='Download';
-       download.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='mikrokosmos-'+item.id+'.'+item.ext;a.click()};
+       download.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='mikrokosmos-'+item.id+'.'+item.ext;a.click();window.mikrokosmosTrack?.('redownload')};
        const remove=document.createElement('button');remove.className='btn alt slim';remove.textContent='Remove';
        remove.onclick=async()=>{if(!confirm('Remove this saved card from this browser?'))return;await erase(item.id);refresh()};
        actions.append(download,remove);card.append(media,name,date,actions);root.append(card);
@@ -2038,7 +2038,7 @@ function LifeGoesOn() {
   }
   typeButtons.forEach(b=>b.addEventListener('click',()=>{if(campaignPhase()!=='open'||sending||retryStar)return;kind=b.dataset.proofType;LifeGoesOn();typeButtons.forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});proof.click()}));
   typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
-  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';status.textContent='';scanProof(file)});
+  proof.addEventListener('change',()=>{if(campaignPhase()!=='open'||!kind||sending||retryStar){LifeGoesOn();return}file=proof.files[0]||null;if(!file)return LifeGoesOn();if(!file.type.startsWith('image/')&&!/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)){LifeGoesOn();fileLabel.textContent='Please choose an image screenshot.';return}fileLabel.textContent=(kind==='buying'?'Buying':'Streaming')+' screenshot selected · stays on your device';status.textContent='';window.mikrokosmosTrack?.(kind==='buying'?'proof_buying':'proof_streaming');scanProof(file)});
   // get the position as a percentage
   const ZeroOClock=(clientX,clientY)=>{
     const b=sky.getBoundingClientRect(), mx=28/b.width*100,my=28/b.height*100;
@@ -2070,7 +2070,7 @@ async function Stay(){
     sending=true;LoveMaze();typeButtons.forEach(b=>b.disabled=true);
     status.textContent='Lighting your star…';
     try{
-      const row=await DearMyFriend(retryStar);YouNeverWalkAlone(row,true);
+      const row=await DearMyFriend(retryStar);YouNeverWalkAlone(row,true);window.mikrokosmosTrack?.(kind==='buying'?'star_buying':'star_streaming');
       LifeGoesOn();identity.value='';kind='';typeButtons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
       status.textContent='Your star is shining in our shared sky! Its position is fixed.';
       placementHint.textContent='Your star is shining. Thank you for participating!';
