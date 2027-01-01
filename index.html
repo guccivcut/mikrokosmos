@@ -547,6 +547,7 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 /* same stars on home */
 .you-never-walk-alone{position:absolute;inset:0 auto 0 50%;width:max(100%,calc(100vw - 20px));transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:-1}
 .you-never-walk-alone .euphoria-star{pointer-events:none;cursor:default;opacity:.82}
+#home-song-sky .mk-decorative-star{opacity:.92}#home-participation-sky .euphoria-star{opacity:.9}
 .you-never-walk-alone .borahae-light{animation-delay:var(--delay,0s)}
 
 .submission-placement-area{position:relative;min-height:240px;margin:8px 0 0;text-align:center;color:#c9b2df;font-size:12px;pointer-events:none}
@@ -2215,26 +2216,41 @@ async function DearMyFriend(p){
   // Reposition decorative stars into the largest gaps, never moving submitted stars.
   const decorativeSkyNodes=[...section.querySelectorAll('.mk-sky-sparkles .euphoria-star')];
   const decorativeHomeNodes=[...document.querySelectorAll('#home-song-sky .euphoria-star')];
-  let lastGapLayout='';
+  const gapLayouts=[
+    {layer:section.querySelector('.mk-sky-sparkles'),nodes:decorativeSkyNodes,signature:null},
+    {layer:document.getElementById('home-song-sky'),nodes:decorativeHomeNodes,signature:null}
+  ];
   function fillSkyGaps(){
     const real=ourMikrokosmos.filter(p=>!removedIds.has(p.id));
     const signature=real.map(p=>p.id).sort().join('|');
-    if(signature===lastGapLayout)return;lastGapLayout=signature;
-    let seed=613590;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-    const cols=42,rows=52,candidates=[];
-    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-      candidates.push({x:2+(col+.18+random()*.64)*96/cols,y:2+(row+.18+random()*.64)*96/rows,d:Infinity});
-    }
-    const update=p=>{for(const c of candidates){if(c.d===-1)continue;const dx=(c.x-p.x)*.85,dy=c.y-p.y;c.d=Math.min(c.d,dx*dx+dy*dy)}};
-    real.forEach(update);songConstellation.slice(0,17).forEach(update);
-    for(let i=17;i<songConstellation.length;i++){
-      let best=null;for(const c of candidates)if(!best||c.d>best.d)best=c;
-      if(!best||best.d<0)break;
-      const p=songConstellation[i];p.x=best.x;p.y=best.y;
-      best.d=-1;update(p);
-      for(const el of [decorativeSkyNodes[i],decorativeHomeNodes[i]])if(el){el.style.setProperty('--x',p.x+'%');el.style.setProperty('--y',p.y+'%')}
+    for(const layout of gapLayouts){
+      const bounds=layout.layer.getBoundingClientRect();
+      if(!bounds.width||!bounds.height)continue;
+      const aspect=Math.max(.12,Math.min(4,bounds.width/bounds.height)),ratio=Math.round(aspect*100)/100;
+      const key=ratio+'|'+signature;
+      if(key===layout.signature)continue;
+      layout.signature=key;
+      let seed=613590;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+      const cols=Math.max(15,Math.round(Math.sqrt(2200*ratio))),rows=Math.max(20,Math.round(2200/cols)),candidates=[];
+      const marginX=Math.min(3,600/bounds.width),marginY=Math.min(3,600/bounds.height);
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+        candidates.push({x:marginX+(col+.12+random()*.76)*(100-2*marginX)/cols,y:marginY+(row+.12+random()*.76)*(100-2*marginY)/rows,d:Infinity});
+      }
+      const update=p=>{for(const c of candidates){if(c.d===-1)continue;const dx=(c.x-p.x)*ratio,dy=c.y-p.y;c.d=Math.min(c.d,dx*dx+dy*dy)}};
+      real.forEach(update);songConstellation.slice(0,17).forEach(update);
+      for(let i=17;i<songConstellation.length;i++){
+        let best=null;for(const c of candidates)if(!best||c.d>best.d)best=c;
+        if(!best||best.d<0)break;
+        best.d=-1;update(best);
+        const el=layout.nodes[i];if(el){el.style.setProperty('--x',best.x+'%');el.style.setProperty('--y',best.y+'%')}
+      }
     }
   }
+  let gapFrame=0;
+  function scheduleGapLayout(){if(!gapFrame)gapFrame=requestAnimationFrame(()=>{gapFrame=0;fillSkyGaps()})}
+  if('ResizeObserver' in window){const observer=new ResizeObserver(scheduleGapLayout);for(const layout of gapLayouts)observer.observe(layout.layer)}
+  window.addEventListener('resize',scheduleGapLayout,{passive:true});
+  scheduleGapLayout();
   if(window.mikrokosmosVisitorStars){skyCount.textContent=decorativeCount+' decorative lights · isolated visitor demo';}
 
   // Save the sky as it exists at the moment of export, using the same star geometry and palette.
