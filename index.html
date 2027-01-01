@@ -1785,6 +1785,36 @@ const campaignDate='2027-01-01';
 ];
   const svg=document.getElementById('world-shine-map'), detail=document.getElementById('world-shine-detail');
   const list=document.getElementById('world-shine-list'), count=document.getElementById('world-shine-count');
+  // Dim only the home background star layers directly underneath the world map.
+  // Map-country sparkles and stars elsewhere on Home retain their original brightness.
+  const mapBackdrop=svg.closest('.world-map-wrap');
+  const homeSkyLayers=[document.getElementById('home-song-sky'),document.getElementById('home-participation-sky')].filter(Boolean);
+  let backdropFrame=0;
+  function dimMapBackdrop(){
+    backdropFrame=0;
+    const m=mapBackdrop.getBoundingClientRect();
+    if(!m.width||!m.height)return;
+    for(const layer of homeSkyLayers){
+      const b=layer.getBoundingClientRect(),w=b.width,h=b.height;
+      if(!w||!h)continue;
+      const x=Math.max(0,m.left-b.left),y=Math.max(0,m.top-b.top);
+      const right=Math.min(w,m.right-b.left),bottom=Math.min(h,m.bottom-b.top);
+      if(right<=x||bottom<=y)continue;
+      const mask='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path fill="white" fill-rule="evenodd" d="M0 0H'+w+'V'+h+'H0Z M'+x+' '+y+'H'+right+'V'+bottom+'H'+x+'Z"/><rect x="'+x+'" y="'+y+'" width="'+(right-x)+'" height="'+(bottom-y)+'" fill="white" opacity=".55"/></svg>';
+      const image='url("data:image/svg+xml,'+encodeURIComponent(mask)+'")';
+      layer.style.maskImage=image;layer.style.webkitMaskImage=image;
+      layer.style.maskSize='100% 100%';layer.style.webkitMaskSize='100% 100%';
+      layer.style.maskRepeat='no-repeat';layer.style.webkitMaskRepeat='no-repeat';
+    }
+  }
+  function scheduleMapBackdrop(){if(!backdropFrame)backdropFrame=requestAnimationFrame(dimMapBackdrop)}
+  if('ResizeObserver' in window){
+    const observer=new ResizeObserver(scheduleMapBackdrop);
+    observer.observe(mapBackdrop);observer.observe(document.getElementById('home'));
+  }
+  window.addEventListener('resize',scheduleMapBackdrop,{passive:true});
+  scheduleMapBackdrop();
+
   const confirmed=new Map(purpleOceanNo1.map(a=>[String(a.id).padStart(3,'0'),a]));
   const entries=new Map(confirmed);
   const isPreview=[...entries.values()].some(a=>a.preview);
