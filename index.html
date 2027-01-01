@@ -713,7 +713,18 @@ header>.top{position:relative;padding-right:52px}
 #submissions.campaign-readonly #mk-proof-check{display:none}
 @keyframes mk-proof-pulse{50%{opacity:.3;transform:scale(.65) rotate(60deg)}}
 @media(prefers-reduced-motion:reduce){.mk-proof-spin{animation:none!important}}
-</style><style>#mk-creator-credit{margin-top:8px;color:#d2c7d2;font-size:11px;letter-spacing:.15px}#mk-creator-credit a{color:#e7b2bc;text-decoration:none;text-underline-offset:3px}#mk-creator-credit a:hover,#mk-creator-credit a:focus-visible{text-decoration:underline;color:#fff}</style></head><body>
+</style><style>#mk-creator-credit{margin-top:8px;color:#d2c7d2;font-size:11px;letter-spacing:.15px}#mk-creator-credit a{color:#e7b2bc;text-decoration:none;text-underline-offset:3px}#mk-creator-credit a:hover,#mk-creator-credit a:focus-visible{text-decoration:underline;color:#fff}</style><style>
+html.star-placement-active{overflow:hidden;overscroll-behavior:none}
+html.star-placement-active #submissions.is-placing{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;max-width:none;min-height:0;margin:0;padding:0;overflow:hidden;touch-action:manipulation;background:linear-gradient(rgba(10,5,20,.49),rgba(10,5,20,.49)),#120b20 url('assets/site-background.jpg') center/cover no-repeat}
+html.star-placement-active #submissions.is-placing :is(#submit-heading,.lights-intro,.magic-shop-sky-content){visibility:hidden;opacity:0;pointer-events:none!important}
+html.star-placement-active #submissions.is-placing #submission-placement-area{position:absolute;inset:0;margin:0;min-height:0;pointer-events:none}
+html.star-placement-active #submissions.is-placing #submission-placement-hint{visibility:hidden}
+html.star-placement-active #submissions.is-placing #submission-placement-preview{visibility:visible}
+#mk-place-toolbar[hidden]{display:none!important}
+#mk-place-toolbar{position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);width:max-content;padding:7px 8px 7px 12px;border:1px solid #d2b5ea66;border-radius:9px;background:#170f22e6;color:#e8d5fa;font-size:12px;line-height:1.4;box-shadow:0 3px 22px #09051055;cursor:default}
+#mk-place-toolbar button{flex:none;white-space:nowrap}
+@media(max-width:480px){#mk-place-toolbar{font-size:11px;gap:7px}}
+</style></head><body>
 <div aria-hidden="true" class="_134340"></div>
 <header><div class="shell top"><div class="logo">Mikr<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>k<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>sm<span class="moonchild-orbit">o<svg aria-hidden="true" focusable="false" viewBox="0 0 48 38" fill="none" stroke="currentColor" stroke-linecap="round"><g transform="rotate(-31 24 19)"><path stroke-width="2.2" d="M3 19A21 6 0 0 1 9.5 14.66M38.5 14.66A21 6 0 0 1 45 19M3 19A21 6 0 0 0 45 19"/><path stroke-width="1.45" d="M6.5 19A17.5 3.5 0 0 1 10.5 16.77M37.5 16.77A17.5 3.5 0 0 1 41.5 19M6.5 19A17.5 3.5 0 0 0 41.5 19"/></g></svg></span>s</div><nav aria-label="Main navigation" class="nav"><button class="active" data-page="home">Home</button><button data-page="shop">Mikrokosmos Shop</button><button data-page="studio">Create Your Mikrokosmos</button><button data-page="submissions">Add your Star</button><button data-page="mine">My Mikrokosmos</button></nav><button class="take-two" type="button" id="take-two-guide" aria-haspopup="dialog" aria-controls="pied-piper-guide">Buy Mikrokosmos on iTunes</button><button type="button" id="mk-quick-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="mikrokosmos-tour">Guide</button><div id="mk-audio-wrap"><div id="mk-audio-stars" aria-hidden="true"></div><button id="mk-audio-toggle" type="button" aria-label="Open Mikrokosmos music player" aria-expanded="false" title="Play Mikrokosmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Z"/><path d="m16 9 5 6m0-6-5 6"/></svg></button></div></div></header>
 <dialog class="pied-piper-guide" id="pied-piper-guide" aria-labelledby="pied-piper-title">
@@ -773,6 +784,7 @@ header>.top{position:relative;padding-right:52px}
     <span id="submission-placement-hint">Shine, dream, smile</span>
   </div>
   <span id="submission-placement-preview" class="scenery" aria-hidden="true" hidden></span>
+  <div id="mk-place-toolbar" hidden><span>Tap or click anywhere in the sky to place your star.</span><button type="button" class="btn alt slim" id="mk-place-cancel">Cancel</button></div>
 </section>
 <section class="page" id="edition"><div class="edition-bar"><button class="btn alt" id="back-shop">← Back to Mikrokosmos Shop</button><span class="eyebrow" id="edition-number">Celestial edition</span></div><div class="edition-layout"><div class="edition-photo-wrap"><div aria-label="Animated Mikrokosmos photocard preview" class="young-forever" id="edition-card"><div class="edition-image" id="edition-image"></div><div class="blue-and-grey"></div><svg aria-hidden="true" id="edition-stars" preserveaspectratio="none" viewbox="0 0 100 150"></svg><div class="inner-child"></div><div class="hidden-track" id="edition-back-preview" hidden aria-label="Back of the photocard"><div class="edition-back-inner"><div class="edition-back-heading"><div class="edition-back-eyebrow">Mikrokosmos</div><div class="edition-back-collection">CELESTIAL COLLECTION</div></div><div class="edition-back-ornament" id="edition-back-ornament"></div><div class="edition-back-song" id="back-song">Butterfly</div><div class="edition-back-astro" id="back-astro">Butterfly Nebula · NGC 6302</div><div class="edition-back-divider"></div><div class="edition-back-credit" id="back-credit"></div><div class="edition-back-footer">#LetItShine</div></div></div><canvas id="edition-stickers" width="900" height="1350" aria-hidden="true"></canvas><div class="edition-card-top">Mikrokosmos</div><div class="edition-card-bottom"><span id="edition-song">Butterfly</span><small id="edition-object">Butterfly Nebula · NGC 6302</small><small class="edition-hashtag">#LetItShine</small></div></div><div class="edition-playbar"><button class="btn alt" id="preview-edition-front">View front</button><button class="btn alt" id="preview-edition-back">View back</button><button class="btn" id="play-edition">Play the constellation</button><button class="btn alt" id="reset-edition">Show complete</button><div class="edition-download-wrap" id="edition-download-wrap"><button type="button" class="btn" id="edition-download-toggle" aria-expanded="false" aria-controls="edition-download-options">Download <span aria-hidden="true">⌄</span></button><div class="edition-actions" id="edition-download-options" hidden><button type="button" id="edition-download">Front <small>PNG</small></button><button type="button" id="edition-download-back">Back <small>PNG</small></button><button type="button" id="edition-download-animated">Animated <small>Video</small></button></div></div></div><p class="hint" id="edition-status" role="status"></p></div><div class="panel edition-detail"><p class="eyebrow">Mikrokosmos · Celestial series</p><h2 id="edition-title">Butterfly</h2><div class="edition-name-story"><span class="edition-name-heading">WHY IT HAS THIS NAME</span><p id="edition-copy"></p><a id="edition-naming-source" class="edition-naming-link" target="_blank" rel="noopener noreferrer">Read the original source</a></div><div class="edition-fact"><span>ASTRONOMICAL OBJECT</span><strong id="edition-astro"></strong></div><div class="edition-fact"><span>PHOTOGRAPH CREDIT</span><strong><a id="edition-credit" target="_blank" rel="noopener noreferrer"></a></strong></div><label style="margin-top:20px">Choose your frame</label><div class="edition-themes" id="edition-themes"></div><fieldset class="pied-piper-stickers"><legend>Add stickers</legend><label><input type="checkbox" id="edition-bought" checked> Bought Mikrokosmos on iTunes</label><label><input type="checkbox" id="edition-streaming"> Streaming Mikrokosmos</label></fieldset><a id="edition-license" class="nasa-link" rel="noopener noreferrer" target="_blank" hidden></a><p id="edition-credit-note" class="hint" hidden></p></div></div></section></main><aside class="music"><strong>Play Mikrokosmos</strong><a href="https://music.apple.com/us/album/mikrokosmos/1599171924?i=1599172213&amp;ls" rel="noopener" target="_blank"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 16V7.8l7-1.5v8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 16c0 1.3-1.2 2.1-2.5 2.1S5.4 17.5 5.4 16.6c0-1.2 1.3-2 2.6-2 .8 0 1.5.2 2 .5Zm7-1.5c0 1.3-1.2 2.1-2.5 2.1s-2.1-.6-2.1-1.5c0-1.2 1.3-2 2.6-2 .8 0 1.5.2 2 .5Z" fill="currentColor"/></svg><span>Apple Music</span></a><a href="https://open.spotify.com/track/0jSccBRnhNU4KtACMQPvco?si=CKUHgzODQ5qHF1a0PfeFZw&amp;utm_source=copy-link&amp;sci=spotify%3Acard-config%3A7K4G9QO3M7OSGKZp06qDME" rel="noopener" target="_blank"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.1 9.2c4.3-1.3 8.5-.7 12 1.3M7 12.5c3.5-.9 7-.5 9.9 1.2M8 15.5c2.7-.7 5.4-.3 7.6 1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg><span>Spotify</span></a><a class="stationhead-link" href="https://stationhead.com/megrokosmos25" target="_blank" rel="noopener noreferrer" title="Join MEGROKOSMOS25 on Stationhead" aria-label="Join MEGROKOSMOS25 on Stationhead (opens in a new tab)"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="var(--wine)"/><path fill="var(--paper)" d="M12.8 79.7V34.8C12.8 26 19.2 20.5 28.5 20.5C37.4 20.5 42.1 25.7 44.7 33.6L47.8 48.1C48.3 49.8 49.1 50.3 50 50.3C50.9 50.3 51.7 49.8 52.2 48.1L55.3 33.6C57.9 25.7 62.6 20.5 71.5 20.5C80.8 20.5 87.2 26 87.2 34.8V79.7H74.8V35.9C74.8 33.9 73.7 32.6 71.9 32.6C70.2 32.6 69.3 33.7 68.5 36.1L63.6 50.8C61 58.9 56.1 62.6 50 62.6C43.9 62.6 39 58.9 36.4 50.8L31.5 36.1C30.7 33.7 29.8 32.6 28.1 32.6C26.3 32.6 25.2 33.9 25.2 35.9V79.7Z"/></svg></a></aside><aside id="mk-audio-panel" aria-label="Mikrokosmos YouTube player" hidden><div class="mk-title"><a href="https://www.youtube.com/watch?v=Fw7C6IsDYgI" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button id="mk-audio-close" type="button" aria-label="Close music player" title="Close music player">×</button></div><div id="mk-audio-frame"></div><div id="mk-audio-status" role="status">Press play to listen.</div></aside>
 <footer>Independent ARMY fan project. Not affiliated with BTS<div id="mk-creator-credit">Made with love by <a href="https://x.com/gucci_vcut_" target="_blank" rel="noopener noreferrer">@gucci_vcut_</a> ♡</div></footer>
@@ -2007,12 +2019,15 @@ async function DearMyFriend(p){
     light.disabled=!(ready||(open&&Boolean(retryStar)&&!sending));
   }
   LoveMaze();
-  let placementControls=[],placementRegions=[];
+  let placementControls=[],placementRegions=[],placementSpacer=null;
+  const placeToolbar=document.getElementById("mk-place-toolbar"),placeCancel=document.getElementById("mk-place-cancel");
   function lockStarPlacement(){
     placementControls=[...section.querySelectorAll('.magic-shop-sky-content button,.magic-shop-sky-content input')].filter(el=>el!==light).map(el=>[el,el.disabled]);
     for(const [el] of placementControls)el.disabled=true;
     placementRegions=[document.querySelector('header'),document.querySelector('.music'),sky].filter(Boolean).map(el=>[el,el.inert]);
     for(const [el] of placementRegions)el.inert=true;
+    placementSpacer=document.createElement('div');placementSpacer.setAttribute('aria-hidden','true');placementSpacer.style.height=section.getBoundingClientRect().height+'px';section.before(placementSpacer);
+    placeToolbar.hidden=false;
     document.documentElement.classList.add('star-placement-active');
   }
   function unlockStarPlacement(){
@@ -2020,6 +2035,7 @@ async function DearMyFriend(p){
     for(const [el,inert] of placementRegions)el.inert=inert;
     placementControls=[];placementRegions=[];
     document.documentElement.classList.remove('star-placement-active');
+    placeToolbar.hidden=true;if(placementSpacer){placementSpacer.remove();placementSpacer=null;}
   }
   // finish placing the star
   function MovingOn(){
@@ -2089,22 +2105,25 @@ async function Stay(){
     status.textContent='Click or tap anywhere in the sky to place your star. Other controls are paused until you place or cancel.';
     placementHint.textContent='Tap or click anywhere in the sky to place your star permanently.';
     Dimple.focus({preventScroll:true});
-    if(matchMedia('(pointer:coarse)').matches)Dimple.scrollIntoView({block:'center',behavior:'smooth'});
+    // Full-screen placement uses the entire sky, without scrolling the page.
   });
-  section.addEventListener('pointermove',e=>{if(!pending||e.pointerType==='touch')return;if(e.target.closest('#submission-light')){ghost.hidden=true;return}Serendipity(ZeroOClock(e.clientX,e.clientY))});
+  placeCancel.addEventListener('click',e=>{e.stopPropagation();if(!pending)return;MovingOn();status.textContent='Placement cancelled. Choose your position whenever you are ready.';light.focus({preventScroll:true})});
+  placeToolbar.addEventListener('keydown',e=>{if(e.key==='Escape'&&pending){e.preventDefault();placeCancel.click()}});
+  section.addEventListener('pointermove',e=>{if(!pending||e.pointerType==='touch')return;if(e.target.closest('#submission-light,#mk-place-toolbar')){ghost.hidden=true;return}Serendipity(ZeroOClock(e.clientX,e.clientY))});
   section.addEventListener('pointerleave',()=>{ghost.hidden=true});
-  section.addEventListener('click',e=>{if(!pending||e.target.closest('#submission-light'))return;MyUniverse(ZeroOClock(e.clientX,e.clientY))});
+  section.addEventListener('click',e=>{if(!pending||e.target.closest('#submission-light,#mk-place-toolbar'))return;MyUniverse(ZeroOClock(e.clientX,e.clientY))});
   Dimple.addEventListener('keydown',e=>{
     if(!pending)return;
-    if(e.key==='Escape'){MovingOn();status.textContent='Placement cancelled.';light.focus();return}
+    if(e.key==='Escape'){MovingOn();status.textContent='Placement cancelled.';light.focus({preventScroll:true});return}
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
     e.preventDefault();
     if(!keyboardPoint){const b=Dimple.getBoundingClientRect();keyboardPoint=ZeroOClock(b.left+b.width/2,b.top+b.height/2)}
     const b=sky.getBoundingClientRect();
     const x=b.left+keyboardPoint.x*b.width/100,y=b.top+keyboardPoint.y*b.height/100;
-    if(e.key==='Enter'||e.key===' '){MyUniverse(keyboardPoint);light.focus();return}
+    if(e.key==='Enter'||e.key===' '){MyUniverse(keyboardPoint);light.focus({preventScroll:true});return}
     keyboardPoint=ZeroOClock(x+(e.key==='ArrowRight'?20:e.key==='ArrowLeft'?-20:0),y+(e.key==='ArrowDown'?20:e.key==='ArrowUp'?-20:0));Serendipity(keyboardPoint);
   });
+  new MutationObserver(()=>{if(pending&&!section.classList.contains('active'))MovingOn()}).observe(section,{attributes:true,attributeFilter:['class']});
   identity.addEventListener('input',()=>{if(pending)pending.name=Whalien(identity.value)});
   picker.addEventListener('click',()=>{if(pending){pending.color=palette[selected][1];ghost.style.setProperty('--star-color',pending.color)}});
 
