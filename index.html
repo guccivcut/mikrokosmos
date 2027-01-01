@@ -393,8 +393,13 @@ header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);back
 .world-count{font:500 17px 'Montserrat',sans-serif;color:#e7d3f4;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
 .world-count strong{font:500 43px 'Cormorant Garamond',Georgia,serif;color:#fff3ff;text-shadow:0 0 20px #c695ff}
 .world-detail{min-height:1.7em;font-size:12px;color:#e6d6ec;margin:10px auto 8px}
-.world-shine-list{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;font-size:12px;max-width:850px;margin:auto}
-.world-shine-list span{color:#efdeff}.world-shine-list small{font-size:10px;margin-left:5px}
+.world-shine-list{display:grid;gap:16px;font-size:13px;max-width:780px;margin:16px auto 0;text-align:left}
+.world-shine-group{min-width:0}
+.world-shine-date{margin:0 0 9px;color:#c4afda;font-size:11px;font-weight:500;letter-spacing:.04em;text-align:center}
+.world-shine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;padding:0;margin:0;list-style:none}
+.world-shine-grid li{display:flex;align-items:baseline;gap:7px;padding:9px 0;border-bottom:1px solid #ddc3f21c;min-width:0;color:#efdeff;line-height:1.45;overflow-wrap:anywhere}
+.world-shine-grid li::before{content:'✦';color:#c7a4ff;font-size:10px;flex:none}
+@media(max-width:600px){.world-shine-list{max-width:420px;font-size:12px}.world-shine-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}.world-shine-grid li{padding:8px 0}}
 .world-source{font-size:10px;color:#bcadc8;margin:16px 0 0}
 @media(max-width:480px){.let-it-shine{margin-top:32px}.world-count{font-size:12px}.world-count strong{font-size:35px}.world-intro{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.lights-world-spark{animation:none;opacity:1}}
@@ -586,7 +591,7 @@ html.star-placement-active :is(header,.music) :is(a,button){pointer-events:none}
 .nav button{font-size:13px;padding:12px 9px}
 .take-two{font-size:16px;font-weight:600}
 @media(max-width:950px){#home .home-of-seven{grid-template-columns:1fr;gap:20px;align-content:center}#home .home-of-seven h1{font-size:clamp(54px,9vw,90px)}.purple-ocean-recent{justify-self:start;max-width:100%;margin:0 0 12px;padding-left:15px}.purple-ocean-recent h2{font-size:23px}.nav button{font-size:12px;padding:8px}.take-two{font-size:14px}}
-@media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.take-two{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:flex;flex-wrap:wrap;gap:8px 15px}.purple-ocean-recent li{font-size:12px}#world-shine-title{scroll-margin-top:180px}}
+@media(max-width:480px){.nav button{font-size:11px;padding:7px 6px}.take-two{font-size:13px}.purple-ocean-recent h2{font-size:22px}.purple-ocean-recent ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}.purple-ocean-recent li{font-size:12px;min-width:0}#world-shine-title{scroll-margin-top:180px}}
 .mikrokosmos-sleeping .borahae-light,.mikrokosmos-sleeping .lights-world-spark,#world-shine-map.map-offscreen .lights-world-spark{animation-play-state:paused!important}
 #submissions.campaign-readonly .submission-actions,#submissions.campaign-readonly .pied-piper,#submissions.campaign-readonly .submission-colors,#submissions.campaign-readonly .submission-preview,#submissions.campaign-readonly .whalien,#submissions.campaign-readonly .submission-light{visibility:hidden;pointer-events:none}
 #home .mikrokosmos-goal{font-size:clamp(16px,2vw,22px);line-height:1.5;margin:0;color:#f2dce8;font-weight:500}
@@ -1733,10 +1738,15 @@ const campaignDate='2027-01-01';
     country.textContent=a.country+(a.preview?' (preview)':'');li.append(country);
     recentList.append(li);
   }
-  for(const a of entries.values()){
-    const item=document.createElement('span');item.textContent=a.country+(a.preview?' (preview)':'');
-    if(a.date){const date=document.createElement('small');date.textContent=dateLabel(a.date);item.append(date)}
-    list.append(item);
+  // Keep the complete achievement list alphabetical, with the date shown once per group.
+  const achievementGroups=new Map();
+  for(const a of entries.values()){const day=a.date||'';if(!achievementGroups.has(day))achievementGroups.set(day,[]);achievementGroups.get(day).push(a)}
+  for(const [day,countries] of [...achievementGroups].sort((a,b)=>b[0].localeCompare(a[0]))){
+    const group=document.createElement('div');group.className='world-shine-group';
+    if(day){const label=document.createElement('p');label.className='world-shine-date';label.textContent=dateLabel(day);group.append(label)}
+    const grid=document.createElement('ul');grid.className='world-shine-grid';
+    for(const a of countries.sort((a,b)=>a.country.localeCompare(b.country,'en'))){const item=document.createElement('li');item.textContent=a.country+(a.preview?' (preview)':'');grid.append(item)}
+    group.append(grid);list.append(group);
   }
   const defaultText=entries.size?'Hover over or tap a country to see its achievement status.':'';
   const info=(name,a)=>{detail.textContent=a?name+' · #1 on iTunes'+(a.preview?' (preview)':'')+(a.date?' · '+dateLabel(a.date):''):name+' · No campaign #1 recorded yet.'};
