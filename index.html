@@ -985,15 +985,17 @@ document.addEventListener('visibilitychange',motion);if('IntersectionObserver' i
    try{
      if(!window.mikrokosmosLocalGIF)throw Error('GIF encoder unavailable');
      const {GIFEncoder,quantize,applyPalette}=window.mikrokosmosLocalGIF();
-     const W=600,H=760,frames=26,delay=140,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+     // GIF delays are in hundredths of a second. 20 ms is a broadly supported 50 FPS cadence.
+     const W=600,H=760,frames=180,delay=20,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
      const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');
      const gif=GIFEncoder(),heartPaths=[1,2,3,4].map(i=>new Path2D(root.getElementById('thread'+i).getAttribute('d')));
      const bgStars=[...document.querySelectorAll('#submission-sky .euphoria-star,.mk-sky-sparkles .euphoria-star')].map(el=>({x:parseFloat(el.style.getPropertyValue('--x'))/100*W,y:parseFloat(el.style.getPropertyValue('--y'))/100*H,size:Math.max(1,parseFloat(el.style.getPropertyValue('--size'))*.27),color:el.style.getPropertyValue('--star-color')||'#b892ed'})).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
      let palette=null;
+     const loopStart=elapsed;
      const scale=.97,ox=(W-460*scale)/2,oy=73;
      function label(t,x,y,font,color){ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y,W-36)}
      for(let frame=0;frame<frames;frame++){
-       const t=frame/frames*Math.PI*2,ms=elapsed+(1-Math.cos(t))*2600;
+       const t=frame/frames*Math.PI*2,ms=loopStart+(1-Math.cos(t))*2600;
        const bg=ctx.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H*.7);bg.addColorStop(0,'#2b193b');bg.addColorStop(1,'#100b19');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
        bgStars.forEach((p,i)=>{const k=(1-Math.cos(t+i*.73))/2,r=p.size*(.7+.3*k);ctx.globalAlpha=.18+.30*k;ctx.fillStyle=p.color;ctx.beginPath();ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r*.17,p.y-r*.17);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x+r*.17,p.y+r*.17);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r*.17,p.y+r*.17);ctx.lineTo(p.x-r,p.y);ctx.lineTo(p.x-r*.17,p.y-r*.17);ctx.closePath();ctx.fill()});ctx.globalAlpha=1;
        label("NEW YEAR'S WITH BTS · 2027",W/2,43,'500 13px Arial','#e7b2bc');
@@ -1010,9 +1012,9 @@ document.addEventListener('visibilitychange',motion);if('IntersectionObserver' i
        label('#LetItShine',W/2,635,'500 17px Arial','#e7b2bc');
        label('An independent ARMY project',W/2,713,'12px Arial','#bda3d5');
        const pixels=ctx.getImageData(0,0,W,H).data;if(!palette)palette=quantize(pixels,256);gif.writeFrame(applyPalette(pixels,palette),W,H,{palette,delay,repeat:0});
-       status.textContent='Creating GIF · '+Math.round((frame+1)/frames*100)+'%';if(frame%2===0)await new Promise(resolve=>setTimeout(resolve,0));
+       status.textContent='Creating 50 FPS GIF · '+Math.round((frame+1)/frames*100)+'%';if(frame%3===0)await new Promise(resolve=>setTimeout(resolve,0));
      }
-     gif.finish();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(new Blob([gif.bytes()],{type:'image/gif'}));save.href=objectURL;save.download='mikrokosmos-'+page+'-closed.gif';save.hidden=false;save.click();status.textContent='GIF ready. Tap Save GIF if needed.';
+     gif.finish();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(new Blob([gif.bytes()],{type:'image/gif'}));save.href=objectURL;save.download='mikrokosmos-'+page+'-closed.gif';save.hidden=false;save.click();status.textContent='50 FPS GIF ready. Tap Save GIF if needed.';
    }catch(e){status.textContent='Unable to create GIF. Please try again.'}finally{download.disabled=false}
  });
 
