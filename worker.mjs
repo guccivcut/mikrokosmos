@@ -120,7 +120,7 @@ async function sitePage(request,env,preview=false,review=false,visitor=false,vis
   let body=await asset.text();
   try{const countries=await publishedAchievements(env.purpleOceanDatabase,originalAchievements(body));const json=JSON.stringify(countries).replace(/</g,"\\u003c");body=body.replace(achievementPattern,()=>"const purpleOceanNo1 = "+json+";")}catch(e){console.warn("Country achievements unavailable",e)}
   if(visitor){
-    const patches=[["const campaignPhase=()=>reviewerView?'open':ownerView?'before':","const campaignPhase=()=>true?'open':ownerView?'before':"],["async function syncPurpleOcean(archive=false){","async function syncPurpleOcean(archive=false){return;"],["async function DearMyFriend(p){","async function DearMyFriend(p){return {...p,seq:0};"],["const DB=window.mikrokosmosReviewerPreview?'mikrokosmos-review-collection-v1':'mikrokosmos-collection-v1'","const DB='mikrokosmos-visitor-preview-collection-v1'"],["const storageKey='mikrokosmos-participation-stars-v1';","const storageKey='mikrokosmos-visitor-preview-stars-v1';"],["key='mikrokosmos-spotlight-guide-v3'","key='mikrokosmos-visitor-preview-guide-v3'"],["Your star is shining in our shared sky! Its position is fixed.","Your demo star is shining! It was not added to the live sky."],["if(!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame","if(!window.mikrokosmosVisitorStars&&!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame"]];
+    const patches=[["async function syncPurpleOcean(archive=false){","async function syncPurpleOcean(archive=false){return;"],["async function DearMyFriend(p){","async function DearMyFriend(p){return {...p,seq:0};"],["const DB=window.mikrokosmosReviewerPreview?'mikrokosmos-review-collection-v1':'mikrokosmos-collection-v1'","const DB='mikrokosmos-visitor-preview-collection-v1'"],["const storageKey='mikrokosmos-participation-stars-v1';","const storageKey='mikrokosmos-visitor-preview-stars-v1';"],["key='mikrokosmos-spotlight-guide-v3'","key='mikrokosmos-visitor-preview-guide-v3'"],["Your star is shining in our shared sky! Its position is fixed.","Your demo star is shining! It was not added to the live sky."],["if(!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame","if(!window.mikrokosmosVisitorStars&&!window.mikrokosmosOwnerPreview&&!window.mikrokosmosReviewerPreview&&!hasSeen())requestAnimationFrame"]];
     for(const [from,to] of patches){
       if(body.split(from).length!==2)return new Response("Visitor preview is not compatible with this website build.",{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
       body=body.replace(from,to);
@@ -168,6 +168,10 @@ async function YouNeverWalkAlone(request, env, url, owner=false, review=false) {
   return (owner||review)?Response.json({phase,stars:results},{headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}}):reply(request,{phase,stars:results});
 }
 async function Stay(request, env, url, review=false) {
+  return reply(request,{message:"Star submissions are now closed. The shared sky remains available."},403);
+}
+// Archived submission implementation retained without an active route.
+async function archivedStay(request, env, url, review=false) {
   if (!origins.has(request.headers.get("Origin"))) return reply(request,{message:"Origin not allowed."},403);
   const phase=review?"review":Tomorrow(request),mode=url.searchParams.get("mode");
   if (!review&&!(phase==="open"&&mode==="campaign")) return reply(request,{message:"Shared submissions are not open for this version of the sky."},403);
